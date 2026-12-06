@@ -20,7 +20,7 @@ All stores check `if (!db.objectStoreNames.contains(...))` before creation, ensu
 
 ## 2. Branch-Isolated Delivery & Rollback Strategy
 
-- V2.2 and V3.0/V3.1 changes live on `feat/v3-spacecraft-engineering`. Production `main` and deployed Cloudflare Worker / GitHub Pages sites remain untouched until explicit authorization.
-- **PWA / Browser Cache Recovery:** New builds regenerate Workbox precache hashes (`sw.js`), evicting outdated chunks cleanly without corrupting `terrabeyond-db`.
+- V2.2 and V3.0.0 changes live on `feat/v3-spacecraft-engineering`. Production `main`, deployed GitHub Pages sites, and the production Cloudflare Worker remain untouched until every automated check and release gate passes on the exact PR candidate SHA.
+- **PWA / Browser Cache Recovery:** New builds regenerate Workbox precache hashes (`sw.js`), evicting outdated chunks cleanly without corrupting `terrabeyond-db`. When IndexedDB is blocked or unavailable, `storage.ts` falls back gracefully with user-visible persistence warnings.
 - **Cloudflare Worker Rollback:** Because the Worker endpoints (`/api/*`) remain backwards-compatible and stateless regarding IndexedDB client drafts, rolling back `apps/worker` via `wrangler rollback` (if deployed) leaves persisted browser notes and drafts intact.
-- **Manifest Portability:** Users can always export/import self-contained `terrabeyond-mission-simulation-v3` JSON manifests across versions, subject to catalog ID verification.
+- **Manifest Portability:** Users can always export/import self-contained `terrabeyond-mission-simulation-v3` SHA-256 verified JSON manifests across versions, subject to catalog ID, derived-property, and lifecycle verification.

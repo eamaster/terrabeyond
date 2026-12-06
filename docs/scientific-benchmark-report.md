@@ -1,6 +1,6 @@
 # TerraBeyond Scientific Benchmark Report
 
-- **Generated At (UTC):** `2026-12-06T11:52:29.833Z`
+- **Generated At (UTC):** `2026-12-06T16:32:51.759Z`
 - **Overall Benchmark Status:** PASS (0 failures)
 
 ## 1. Astronomical Ephemeris vs NASA/JPL Horizons DE441
@@ -69,7 +69,7 @@
 | hohmann-earth-mars      |              258.87 |                        5.594 | PASS   |
 | hohmann-earth-venus     |              146.08 |                        5.202 | PASS   |
 | hohmann-earth-jupiter   |              997.87 |                       14.437 | PASS   |
-| hohmann-earth-moon      |                4.98 |                        4.663 | PASS   |
+| hohmann-earth-moon      |                4.98 |                        3.953 | PASS   |
 | lambert-earth-mars-210d |               210.0 | 8.147 (residual 2.95e-10 AU) | PASS   |
 
 - Tsiolkovsky mass conservation: **PASS**
@@ -95,10 +95,15 @@
 - `wmts_control_points_gibs_512px_trek_256px`: **PASS**
 - `historical_and_stale_freshness_invariants`: **PASS**
 
-## 6. V3.0/V3.1 Spacecraft Systems & Mission Simulation Benchmarks
+## 6. V3.0.0 Spacecraft Systems & Mission Simulation Benchmarks
 
 - `inverse_square_solar_flux_1au_mars_jupiter`: **PASS**
+- `coupled_negative_daytime_battery_energy_conservation`: **PASS**
 - `stefan_boltzmann_radiator_rejection`: **PASS**
-- `friis_ka_band_fspl_and_light_time`: **PASS**
-- `mass_conservation_and_deterministic_replay_hash`: **PASS**
+- `friis_ka_band_fspl_light_time_and_unknown_comms_ops`: **PASS**
+- `manoeuvre_ledger_mass_conservation_and_sha256_replay`: **PASS**
+- `kepler_outbound_vis_viva_specific_energy_conservation`: **PASS**
+- `non_earth_departure_independent_return_trajectory`: **PASS**
+- `earth_moon_geocentric_cislunar_propagation`: **PASS**
+- `component_quantity_mass_power_sensitivity_coupling`: **PASS**
 - `non_impulsive_sep_explicit_unsupported_guard`: **PASS**
