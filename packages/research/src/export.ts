@@ -8,7 +8,7 @@ export interface ResearchExportInput {
   selectedBodyIds: string[];
   researchQuestion: string;
   referenceFrames: string[];
-  datasets: Array<{ id: string; version: string; sourceUrl: string }>;
+  datasets: Array<{ id: string; version: string | null; sourceUrl: string }>;
   parameters: Record<string, unknown>;
   assumptions: string[];
   limitations: string[];
@@ -113,7 +113,11 @@ export function exportResearchPackage(
       rows.push(['result', k, v].map(escapeCsvCell).join(','));
     }
     for (const ds of manifest.datasets) {
-      rows.push(['dataset', `${ds.id}@${ds.version}`, ds.sourceUrl].map(escapeCsvCell).join(','));
+      rows.push(
+        ['dataset', `${ds.id}@${ds.version ?? 'unversioned'}`, ds.sourceUrl]
+          .map(escapeCsvCell)
+          .join(','),
+      );
     }
     return {
       filename: `terrabeyond-results-${stamp}-${manifest.deterministicInputHash.slice(0, 8)}.csv`,
@@ -147,7 +151,9 @@ export function exportResearchPackage(
     '```',
     '',
     `## Datasets & Provenance`,
-    ...manifest.datasets.map((d) => `- \`${d.id}\` (v${d.version}) — ${d.sourceUrl}`),
+    ...manifest.datasets.map(
+      (d) => `- \`${d.id}\` (${d.version ? `v${d.version}` : 'unversioned'}) — ${d.sourceUrl}`,
+    ),
     '',
     `## Assumptions`,
     ...manifest.assumptions.map((a) => `- ${a}`),

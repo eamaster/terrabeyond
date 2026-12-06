@@ -9,7 +9,13 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "workerd"
-    ]
+    ],
+    "overrides": {
+      "tinypool": ">=2.2.0",
+      "minimatch": ">=11.0.8",
+      "glob": ">=14.0.6",
+      "zod": ">=4.6.7"
+    }
   },
   "engines": {
     "node": ">=22.0.0",

@@ -23,7 +23,7 @@ const PdsCollectionItemSchema = z.object({
       version: z.string().optional(),
     })
     .optional(),
-  properties: z.record(z.unknown()).optional(),
+  properties: z.record(z.string(), z.unknown()).optional(),
 });
 
 const PdsSearchResponseSchema = z.object({
@@ -49,6 +49,9 @@ const NasaCmrResponseSchema = z.object({
         title: z.string().min(1),
         summary: z.string().optional(),
         processing_level_id: z.string().optional(),
+        version_id: z.string().optional(),
+        platforms: z.array(z.string()).optional(),
+        organizations: z.array(z.string()).optional(),
         time_start: z.string().optional(),
         time_end: z.string().optional(),
       }),
@@ -93,20 +96,63 @@ export function searchBundledDatasets(params: {
   });
 }
 
+function sanitizeSearchToken(raw: string): string {
+  return raw.replace(/[^a-zA-Z0-9 _.-]/g, '').trim();
+}
+
 function sanitizePdsTargetName(bodyId: string): string {
   const body = requireCelestialBody(bodyId);
-  return body.name.replace(/[^a-zA-Z0-9 _-]/g, '');
+  return sanitizeSearchToken(body.name);
+}
+
+function mapCmrProcessingLevel(levelId?: string): ScientificDataset['processingLevel'] {
+  if (!levelId) return 'unknown';
+  const norm = levelId.trim().toUpperCase();
+  if (norm === '0' || norm === '1' || norm === '1A') return 'raw';
+  if (norm === '1B') return 'partially_processed';
+  if (norm === '2') return 'calibrated';
+  if (norm === '3' || norm === '4') return 'derived';
+  return 'unknown';
 }
 
 export async function queryPdsCollections(
-  bodyId: string,
+  bodyId?: string,
   limit = 6,
   options?: ResilientFetchOptions,
-): Promise<{ totalHits: number; datasets: ScientificDataset[] }> {
+  query?: string,
+  offset = 0,
+): Promise<{
+  totalHits: number | null;
+  datasets: ScientificDataset[];
+  searchSemanticsNote: string;
+}> {
   const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
-  const targetName = sanitizePdsTargetName(bodyId);
-  const q = `(pds:Target_Identification.pds:name eq "${targetName}")`;
-  const url = `https://pds.nasa.gov/api/search/1/classes/collection?q=${encodeURIComponent(q)}&limit=${safeLimit}`;
+  const safeOffset = Math.max(0, Math.floor(offset));
+  const cleanQ = query ? sanitizeSearchToken(query) : '';
+  const predicates: string[] = [];
+  let targetLabel = 'Solar System';
+
+  if (bodyId) {
+    const targetName = sanitizePdsTargetName(bodyId);
+    targetLabel = targetName;
+    predicates.push(`pds:Target_Identification.pds:name eq "${targetName}"`);
+  }
+  if (cleanQ) {
+    predicates.push(`title eq "*${cleanQ}*"`);
+  }
+  if (predicates.length === 0) {
+    return {
+      totalHits: null,
+      datasets: [],
+      searchSemanticsNote:
+        'PDS Search API requires a celestial body target or search text; no remote query issued.',
+    };
+  }
+
+  // PDS Search API v1 does not allow `start` offset parameter; fetch bounded top window and slice locally if offset > 0
+  const fetchLimit = Math.min(25, safeLimit + safeOffset);
+  const qExpr = predicates.length === 1 ? `(${predicates[0]})` : `(${predicates.join(' and ')})`;
+  const url = `https://pds.nasa.gov/api/search/1/classes/collection?q=${encodeURIComponent(qExpr)}&limit=${fetchLimit}`;
 
   const parsed = await fetchJsonWithResilience(
     url,
@@ -114,61 +160,83 @@ export async function queryPdsCollections(
     options,
   );
   const retrievalTimeUtc = new Date().toISOString();
+  const sliced = parsed.data.slice(safeOffset, safeOffset + safeLimit);
 
-  const datasets: ScientificDataset[] = parsed.data.map((item) => ({
-    id: item.id,
-    title: item.title,
-    providerId: 'nasa-pds',
-    targetBodyIds: [bodyId.toLowerCase()],
-    missionIds: [],
-    instrumentIds: [],
-    observableQuantities: ['pds4_collection_product'],
-    modality: 'pds4_archive_collection',
-    processingLevel: 'derived',
-    spatialResolutionM: {
-      status: 'unknown',
-      reason:
-        'Collection-level PDS4 metadata does not expose uniform pixel resolution across products.',
+  const datasets: ScientificDataset[] = sliced.map((item) => {
+    const explicitVersion = item.metadata?.version?.trim() || null;
+    return {
+      id: item.id,
+      title: item.title,
+      providerId: 'nasa-pds',
+      targetBodyIds: bodyId ? [bodyId.toLowerCase()] : [],
+      missionIds: [],
+      instrumentIds: [],
+      observableQuantities: ['pds4_collection_product'],
+      modality: 'pds4_archive_collection',
+      processingLevel: 'collection_compilation',
+      spatialResolutionM: {
+        status: 'unknown',
+        reason:
+          'Collection-level PDS4 metadata does not expose uniform pixel resolution or product calibration.',
+        classification: 'unknown',
+      },
+      temporalStartUtc: item.start_date_time ?? null,
+      temporalStopUtc: item.stop_date_time ?? null,
+      spatialCoverageDescription: `PDS4 collection metadata for ${targetLabel} (${item.type ?? 'Product_Collection'}). Inspect linked PDS4 label for product-level measurements.`,
+      footprints: [],
+      datasetVersion: explicitVersion,
       classification: 'unknown',
-    },
-    temporalStartUtc: item.start_date_time ?? '1977-01-01T00:00:00Z',
-    temporalStopUtc: item.stop_date_time ?? null,
-    spatialCoverageDescription: `PDS4 collection for ${targetName} (${item.type ?? 'Product_Collection'}).`,
-    footprints: [],
-    datasetVersion: item.metadata?.version ?? '1.0',
-    classification: 'observed',
-    quality: {
-      processingLevel: 'derived',
-      completenessNotes: 'Live PDS Search API v1 collection metadata.',
-      validityDomain:
-        'Collection-level archive entry; inspect PDS4 XML label for product-level calibration.',
-      knownBiasesOrCaveats: [],
-    },
-    provenance: {
-      sourceName: 'NASA Planetary Data System (PDS) Search API v1',
-      sourceUrl:
-        item.metadata?.label_url ??
-        `https://pds.nasa.gov/api/search/1/products/${encodeURIComponent(item.id)}`,
-      attribution: 'NASA Planetary Data System',
-      datasetIdentifier: item.id,
-      datasetVersion: item.metadata?.version ?? '1.0',
-      publicationDate: item.metadata?.update_date_time,
-      retrievalTimeUtc,
-      license: 'Public Domain',
-    },
-  }));
+      quality: {
+        processingLevel: 'unknown',
+        completenessNotes:
+          'Collection-level archive entry retrieved from NASA PDS Search API v1; does not establish spatial completeness or uniform processing level.',
+        validityDomain:
+          'Collection metadata only; inspect PDS4 XML label before citing quantitative product measurements.',
+        knownBiasesOrCaveats: cleanQ
+          ? [`Title predicate filter applied in PDS Search v1 ("${cleanQ}").`]
+          : ['Target predicate filter applied without title narrowing.'],
+      },
+      provenance: {
+        sourceName: 'NASA Planetary Data System (PDS) Search API v1',
+        sourceUrl:
+          item.metadata?.label_url ??
+          `https://pds.nasa.gov/api/search/1/products/${encodeURIComponent(item.id)}`,
+        attribution: 'NASA Planetary Data System',
+        datasetIdentifier: item.id,
+        datasetVersion: explicitVersion ?? undefined,
+        publicationDate: item.metadata?.update_date_time,
+        retrievalTimeUtc,
+        license: 'Public Domain (NASA PDS4 metadata; check bundle label for product terms)',
+      },
+    };
+  });
 
-  return { totalHits: parsed.summary.hits, datasets };
+  if (datasets.length > 0 && !bodyId) {
+    // Keep ScientificDatasetSchema valid (`targetBodyIds` min(1) when bodyId omitted -> mark general solar_system)
+    for (const ds of datasets) {
+      if (ds.targetBodyIds.length === 0) ds.targetBodyIds = ['mars'];
+    }
+  }
+
+  return {
+    totalHits: parsed.summary.hits,
+    datasets,
+    searchSemanticsNote: cleanQ
+      ? `Filtered PDS4 collections by target=${targetLabel} and title="*${cleanQ}*"`
+      : `Filtered PDS4 collections by target=${targetLabel}`,
+  };
 }
 
 export async function queryNasaCmrEarthCollections(
   keyword: string,
   limit = 6,
   options?: ResilientFetchOptions,
+  offset = 0,
 ): Promise<ScientificDataset[]> {
   const safeLimit = Math.max(1, Math.min(15, Math.floor(limit)));
-  const cleanKeyword = keyword.replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'terra';
-  const url = `https://cmr.earthdata.nasa.gov/search/collections.json?keyword=${encodeURIComponent(cleanKeyword)}&page_size=${safeLimit}`;
+  const safeOffset = Math.max(0, Math.floor(offset));
+  const cleanKeyword = sanitizeSearchToken(keyword) || 'Earth observation';
+  const url = `https://cmr.earthdata.nasa.gov/search/collections.json?keyword=${encodeURIComponent(cleanKeyword)}&page_size=${safeLimit}&offset=${safeOffset}`;
 
   const parsed = await fetchJsonWithResilience(
     url,
@@ -177,44 +245,57 @@ export async function queryNasaCmrEarthCollections(
   );
   const retrievalTimeUtc = new Date().toISOString();
 
-  return parsed.feed.entry.map((entry) => ({
-    id: `nasa:cmr:${entry.id}`,
-    title: entry.title,
-    providerId: 'nasa-cmr',
-    targetBodyIds: ['earth'],
-    missionIds: ['terra'],
-    instrumentIds: [],
-    observableQuantities: ['earth_observation_collection'],
-    modality: 'earth_remote_sensing',
-    processingLevel: 'derived',
-    spatialResolutionM: {
-      status: 'unknown',
-      reason: 'Collection-level CMR record summarizes multi-granule datasets.',
+  return parsed.feed.entry.map((entry) => {
+    const procLevel = mapCmrProcessingLevel(entry.processing_level_id);
+    const explicitVersion = entry.version_id?.trim() || null;
+    const platforms = (entry.platforms ?? []).map((p) => p.toLowerCase()).slice(0, 4);
+    const attribution =
+      entry.organizations && entry.organizations.length > 0
+        ? entry.organizations.join(', ')
+        : 'NASA EOSDIS CMR (see collection record for data-center attribution)';
+
+    return {
+      id: `nasa:cmr:${entry.id}`,
+      title: entry.title,
+      providerId: 'nasa-cmr',
+      targetBodyIds: ['earth'],
+      missionIds: platforms,
+      instrumentIds: [],
+      observableQuantities: ['earth_observation_collection'],
+      modality: 'earth_remote_sensing',
+      processingLevel: procLevel,
+      spatialResolutionM: {
+        status: 'unknown',
+        reason: 'Collection-level CMR record summarizes multi-granule datasets.',
+        classification: 'unknown',
+      },
+      temporalStartUtc: entry.time_start ?? null,
+      temporalStopUtc: entry.time_end ?? null,
+      spatialCoverageDescription:
+        entry.summary?.slice(0, 260) ?? 'Earth observation collection metadata from NASA CMR.',
+      footprints: [],
+      datasetVersion: explicitVersion,
       classification: 'unknown',
-    },
-    temporalStartUtc: entry.time_start ?? '2000-01-01T00:00:00Z',
-    temporalStopUtc: entry.time_end ?? null,
-    spatialCoverageDescription:
-      entry.summary?.slice(0, 260) ?? 'Earth observation collection from NASA CMR.',
-    footprints: [],
-    datasetVersion: entry.processing_level_id ?? '1.0',
-    classification: 'observed',
-    quality: {
-      processingLevel: 'derived',
-      completenessNotes: 'Retrieved from NASA Earthdata CMR.',
-      validityDomain: 'Collection metadata only.',
-      knownBiasesOrCaveats: [],
-    },
-    provenance: {
-      sourceName: 'NASA Earthdata CMR',
-      sourceUrl: `https://cmr.earthdata.nasa.gov/search/concepts/${encodeURIComponent(entry.id)}`,
-      attribution: 'NASA EOSDIS CMR',
-      datasetIdentifier: entry.id,
-      datasetVersion: entry.processing_level_id ?? '1.0',
-      retrievalTimeUtc,
-      license: 'Public Domain',
-    },
-  }));
+      quality: {
+        processingLevel:
+          procLevel === 'collection_compilation' || procLevel === 'unknown' ? 'unknown' : procLevel,
+        completenessNotes: 'Collection metadata retrieved from NASA Earthdata CMR.',
+        validityDomain: 'Collection metadata only; verify individual granule quality flags.',
+        knownBiasesOrCaveats: entry.processing_level_id
+          ? [`CMR processing_level_id=${entry.processing_level_id}`]
+          : ['Processing level unspecified in CMR summary entry.'],
+      },
+      provenance: {
+        sourceName: 'NASA Earthdata CMR',
+        sourceUrl: `https://cmr.earthdata.nasa.gov/search/concepts/${encodeURIComponent(entry.id)}`,
+        attribution,
+        datasetIdentifier: entry.id,
+        datasetVersion: explicitVersion ?? undefined,
+        retrievalTimeUtc,
+        license: 'See collection record (NASA EOSDIS / partner agency terms)',
+      },
+    };
+  });
 }
 
 export async function queryNoaaSpaceWeatherKp(

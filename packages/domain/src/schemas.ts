@@ -14,6 +14,18 @@ export const ScientificClassificationSchema = z.enum([
 ]);
 export type ScientificClassification = z.infer<typeof ScientificClassificationSchema>;
 
+export const DeliveryFreshnessStatusSchema = z.enum([
+  'near_real_time',
+  'recently_published',
+  'historical_observation',
+  'cached',
+  'stale',
+  'reference_texture',
+  'unavailable',
+  'not_applicable',
+]);
+export type DeliveryFreshnessStatus = z.infer<typeof DeliveryFreshnessStatusSchema>;
+
 export const AvailabilityStatusSchema = z.enum([
   'available',
   'unavailable',
@@ -265,13 +277,20 @@ export const ScientificDatasetSchema = z.object({
   instrumentIds: z.array(z.string().min(1)),
   observableQuantities: z.array(z.string().min(1)).min(1),
   modality: z.string().min(1),
-  processingLevel: z.enum(['raw', 'partially_processed', 'calibrated', 'derived']),
+  processingLevel: z.enum([
+    'raw',
+    'partially_processed',
+    'calibrated',
+    'derived',
+    'collection_compilation',
+    'unknown',
+  ]),
   spatialResolutionM: QuantifiedValueSchema,
-  temporalStartUtc: z.string().min(1),
+  temporalStartUtc: z.string().min(1).nullable(),
   temporalStopUtc: z.string().nullable(),
   spatialCoverageDescription: z.string().min(1),
   footprints: z.array(ObservationFootprintSchema),
-  datasetVersion: z.string().min(1),
+  datasetVersion: z.string().min(1).nullable(),
   classification: ScientificClassificationSchema,
   quality: DataQualityAssessmentSchema,
   provenance: SourceProvenanceSchema,
@@ -516,14 +535,14 @@ export const ResearchResultSchema = z.object({
   datasets: z.array(
     z.object({
       id: z.string().min(1),
-      version: z.string().min(1),
+      version: z.string().min(1).nullable(),
       sourceUrl: z.string().url(),
     }),
   ),
-  parameters: z.record(z.unknown()),
+  parameters: z.record(z.string(), z.unknown()),
   assumptions: z.array(z.string()),
   limitations: z.array(z.string()),
-  results: z.record(z.unknown()),
+  results: z.record(z.string(), z.unknown()),
   deterministicInputHash: z.string().min(1),
 });
 export type ResearchResult = z.infer<typeof ResearchResultSchema>;
@@ -536,8 +555,11 @@ export const ProviderCapabilitySchema = z.object({
     'astronomy_ephemeris',
     'earth_observation',
     'space_weather',
+    'solar_observatory',
+    'planetary_mapping',
     'telescope_archive',
     'human_exploration',
+    'mars_mission_imagery',
   ]),
   baseUrl: z.string().url(),
   supportedTargetTypes: z.array(z.string().min(1)),
@@ -561,3 +583,198 @@ export const ProviderCapabilitySchema = z.object({
   verificationNotes: z.string().min(1),
 });
 export type ProviderCapability = z.infer<typeof ProviderCapabilitySchema>;
+
+export const LatitudeConventionSchema = z.enum([
+  'planetocentric',
+  'planetographic',
+  'heliographic_stonyhurst',
+]);
+export type LatitudeConvention = z.infer<typeof LatitudeConventionSchema>;
+
+export const LongitudeConventionSchema = z.enum(['east_180', 'east_360', 'west_360']);
+export type LongitudeConvention = z.infer<typeof LongitudeConventionSchema>;
+
+export const PlanetaryReferenceFrameSchema = z.object({
+  id: z.string().min(1),
+  bodyId: z.string().min(1),
+  crsCode: z.string().min(1),
+  bodyFixedFrame: z.string().min(1),
+  latitudeConvention: LatitudeConventionSchema,
+  longitudeConvention: LongitudeConventionSchema,
+  equatorialRadiusKm: z.number().positive(),
+  polarRadiusKm: z.number().positive(),
+  flattening: z.number().min(0).max(0.2),
+  primeMeridianDescription: z.string().min(1),
+  authority: z.string().min(1),
+});
+export type PlanetaryReferenceFrame = z.infer<typeof PlanetaryReferenceFrameSchema>;
+
+export const TileMatrixLevelSchema = z.object({
+  zoom: z.number().int().min(0).max(16),
+  scaleDenominator: z.number().positive(),
+  resolutionDegPerPx: z.number().positive(),
+  matrixWidth: z.number().int().positive(),
+  matrixHeight: z.number().int().positive(),
+  tileWidthPx: z.number().int().positive(),
+  tileHeightPx: z.number().int().positive(),
+});
+export type TileMatrixLevel = z.infer<typeof TileMatrixLevelSchema>;
+
+export const TileMatrixDefinitionSchema = z.object({
+  id: z.string().min(1),
+  matrixSetId: z.string().min(1),
+  crs: z.string().min(1),
+  topLeftLonDeg: z.number().finite(),
+  topLeftLatDeg: z.number().finite(),
+  levels: z.array(TileMatrixLevelSchema).min(1),
+});
+export type TileMatrixDefinition = z.infer<typeof TileMatrixDefinitionSchema>;
+
+export const LayerTimeDimensionSchema = z.object({
+  isTimeVarying: z.boolean(),
+  startUtc: z.string().nullable(),
+  endUtc: z.string().nullable(),
+  cadenceLabel: z.string().min(1),
+  defaultDateStr: z.string().nullable(),
+});
+export type LayerTimeDimension = z.infer<typeof LayerTimeDimensionSchema>;
+
+export const FreshnessPolicySchema = z.object({
+  updateCadenceSeconds: z.number().nonnegative().nullable(),
+  nearRealTimeMaxAgeSeconds: z.number().nonnegative().nullable(),
+  cacheTtlSeconds: z.number().nonnegative(),
+  staleAfterSeconds: z.number().nonnegative().nullable(),
+  isNearRealTimeEligible: z.boolean(),
+});
+export type FreshnessPolicy = z.infer<typeof FreshnessPolicySchema>;
+
+export const LayerCapabilitySchema = z.object({
+  sourceFormat: z.enum(['wmts', 'wms', 'static_webp', 'observation_feed']),
+  supports3DGlobeOverlay: z.boolean(),
+  supports2DOpenLayersMap: z.boolean(),
+  supportsOpacityControl: z.boolean(),
+  supportsMissingTileFallback: z.boolean(),
+  browserDirectAllowed: z.boolean(),
+  corsSupported: z.boolean(),
+});
+export type LayerCapability = z.infer<typeof LayerCapabilitySchema>;
+
+export const PlanetaryLayerSchema = z.object({
+  id: z.string().min(1),
+  targetBodyId: z.string().min(1),
+  title: z.string().min(1),
+  providerId: z.string().min(1),
+  scientificProductId: z.string().min(1),
+  category: z.enum([
+    'reference_mosaic',
+    'natural_colour_imagery',
+    'elevation_topography',
+    'radar_surface',
+    'thermal_radiometry',
+    'atmospheric_clouds',
+    'solar_euv_corona',
+    'solar_magnetogram',
+    'cryosphere_ice',
+  ]),
+  classification: ScientificClassificationSchema,
+  deliveryStatus: DeliveryFreshnessStatusSchema,
+  referenceFrameId: z.string().min(1),
+  crs: z.string().min(1),
+  geographicBounds: z.object({
+    latMinDeg: z.number().min(-90).max(90),
+    latMaxDeg: z.number().min(-90).max(90),
+    lonMinDeg: z.number().min(-180).max(360),
+    lonMaxDeg: z.number().min(-180).max(360),
+  }),
+  spatialResolutionDescription: z.string().min(1),
+  spatialResolutionM: z.number().positive().nullable(),
+  tileMatrixDefinitionId: z.string().nullable(),
+  urlTemplate: z.string().min(1),
+  wmsParams: z
+    .object({
+      layers: z.string().min(1),
+      version: z.string().min(1),
+      srsParam: z.enum(['CRS', 'SRS']),
+      crsValue: z.string().min(1),
+      format: z.string().min(1),
+      styles: z.string(),
+    })
+    .optional(),
+  globe3dGlobalWmsUrlTemplate: z.string().optional(),
+  imageMimeType: z.string().min(1),
+  minZoom: z.number().int().min(0),
+  maxZoom: z.number().int().min(0),
+  timeDimension: LayerTimeDimensionSchema,
+  processingLevel: z.enum(['raw', 'calibrated', 'derived', 'reference_compilation']),
+  freshnessPolicy: FreshnessPolicySchema,
+  legendSummary: z.string().min(1),
+  accessRestrictions: z.string().min(1),
+  limitations: z.array(z.string().min(1)).min(1),
+  provenance: SourceProvenanceSchema,
+  capabilities: LayerCapabilitySchema,
+});
+export type PlanetaryLayer = z.infer<typeof PlanetaryLayerSchema>;
+
+export const ObservationProductSchema = z.object({
+  id: z.string().min(1),
+  providerId: z.string().min(1),
+  targetBodyId: z.string().min(1),
+  title: z.string().min(1),
+  missionName: z.string().min(1),
+  instrumentName: z.string().min(1),
+  spectralBandOrFilter: z.string().min(1),
+  wavelengthNmOrRange: z.string().nullable(),
+  observationTimestampUtc: z.string().nullable(),
+  publicationTimestampUtc: z.string().nullable(),
+  retrievalTimestampUtc: z.string().min(1),
+  freshnessExpiresAtUtc: z.string().nullable(),
+  processingLevel: z.enum([
+    'raw',
+    'partially_processed',
+    'calibrated',
+    'derived',
+    'collection_compilation',
+    'unknown',
+  ]),
+  classification: ScientificClassificationSchema,
+  deliveryStatus: DeliveryFreshnessStatusSchema,
+  colorInterpretation: z.enum([
+    'natural_human_visible',
+    'enhanced_colour',
+    'narrowband_uv_euv',
+    'infrared_false_colour',
+    'radar_backscatter',
+    'magnetogram_scalar',
+    'monochrome_greyscale',
+  ]),
+  colorDisclosure: z.string().min(1),
+  geometryType: z.enum([
+    'global_mosaic',
+    'regional_footprint',
+    'disk_hemisphere_image',
+    'in_situ_surface_frame',
+    'non_georeferenced_preview',
+  ]),
+  spatialResolutionM: z.number().positive().nullable(),
+  footprint: ObservationFootprintSchema.nullable(),
+  previewImageUrl: z.string().url().nullable(),
+  thumbnailImageUrl: z.string().url().nullable(),
+  fullSourceUrl: z.string().url(),
+  corsSupportedOnImage: z.boolean(),
+  isCalibratedQuantitative: z.boolean(),
+  limitations: z.array(z.string().min(1)).min(1),
+  provenance: SourceProvenanceSchema,
+});
+export type ObservationProduct = z.infer<typeof ObservationProductSchema>;
+
+export const TemporalContextSchema = z.object({
+  simulationEpochUtc: z.string().min(1),
+  observationTimestampUtc: z.string().nullable(),
+  publicationTimestampUtc: z.string().nullable(),
+  retrievalTimestampUtc: z.string().min(1),
+  freshnessExpiresAtUtc: z.string().nullable(),
+  deliveryStatus: DeliveryFreshnessStatusSchema,
+  epochDivergenceDays: z.number().nonnegative().nullable(),
+  divergenceWarning: z.string().nullable(),
+});
+export type TemporalContext = z.infer<typeof TemporalContextSchema>;

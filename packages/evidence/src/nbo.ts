@@ -5,6 +5,7 @@ import {
   type EvidenceGap,
   type EvidenceRecord,
   type ObservationOpportunity,
+  type ObservationProduct,
   type ScientificDataset,
   type ScientificQuestion,
 } from '@terrabeyond/domain';
@@ -46,6 +47,7 @@ export interface SensitivityProfileResult {
 }
 
 function getTemporalSpanDays(ds: ScientificDataset, referenceEpoch: Date): number {
+  if (!ds.temporalStartUtc) return 0;
   const start = Date.parse(ds.temporalStartUtc);
   const stop = ds.temporalStopUtc ? Date.parse(ds.temporalStopUtc) : referenceEpoch.getTime();
   if (!Number.isFinite(start) || !Number.isFinite(stop)) return 0;
@@ -451,4 +453,66 @@ export function runNboSensitivityAnalysis(
       rankingIds: ranked.map((r) => r.id),
     };
   });
+}
+
+/**
+ * §16: Safely converts ONLY calibrated georeferenced observation products with valid
+ * footprints and spatial scale into evidence-engine datasets. Never promotes uncalibrated
+ * browse JPEGs or collection summaries to quantitative measurements.
+ */
+export function observationProductsToEvidenceDatasets(
+  products: readonly ObservationProduct[],
+): ScientificDataset[] {
+  const out: ScientificDataset[] = [];
+  for (const p of products) {
+    if (
+      !p.isCalibratedQuantitative ||
+      !p.footprint ||
+      p.spatialResolutionM === null ||
+      (p.processingLevel !== 'calibrated' && p.processingLevel !== 'derived')
+    ) {
+      continue;
+    }
+
+    const obsType =
+      p.colorInterpretation === 'radar_backscatter'
+        ? 'sar_radar'
+        : p.colorInterpretation === 'infrared_false_colour'
+          ? 'thermal_radiometry'
+          : 'high_resolution_optical';
+
+    out.push({
+      id: p.id,
+      title: p.title,
+      providerId: p.providerId,
+      targetBodyIds: [p.targetBodyId],
+      missionIds: [p.missionName],
+      instrumentIds: [p.instrumentName],
+      observableQuantities: ['surface_morphology', 'regional_imaging'],
+      modality: obsType,
+      processingLevel: p.processingLevel,
+      spatialResolutionM: {
+        status: 'available',
+        value: p.spatialResolutionM,
+        unit: 'm',
+        classification: p.classification,
+        provenance: p.provenance,
+      },
+      temporalStartUtc: p.observationTimestampUtc,
+      temporalStopUtc: p.observationTimestampUtc,
+      spatialCoverageDescription: p.footprint.regionName,
+      footprints: [p.footprint],
+      datasetVersion: p.provenance.datasetVersion ?? null,
+      classification: p.classification,
+      quality: {
+        processingLevel: p.processingLevel,
+        completenessNotes:
+          'Single calibrated regional product retrieved from archive; does not imply full planetary coverage.',
+        validityDomain: `Bounded footprint (${p.footprint.latMinDeg.toFixed(1)} to ${p.footprint.latMaxDeg.toFixed(1)} deg lat).`,
+        knownBiasesOrCaveats: p.limitations,
+      },
+      provenance: p.provenance,
+    });
+  }
+  return out;
 }

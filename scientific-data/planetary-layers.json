@@ -1,0 +1,2000 @@
+{
+  "referenceFrames": [
+    {
+      "id": "STONYHURST_HELIOGRAPHIC",
+      "bodyId": "sun",
+      "crsCode": "IAU_SUN_STONYHURST",
+      "bodyFixedFrame": "IAU_SUN (Carrington / Stonyhurst Heliographic)",
+      "latitudeConvention": "heliographic_stonyhurst",
+      "longitudeConvention": "east_180",
+      "equatorialRadiusKm": 695700,
+      "polarRadiusKm": 695700,
+      "flattening": 0,
+      "primeMeridianDescription": "Sub-Earth disk meridian (Stonyhurst) for Helioviewer solar imagery.",
+      "authority": "IAU WGCCRE / Helioviewer"
+    },
+    {
+      "id": "IAU_MERCURY_2000",
+      "bodyId": "mercury",
+      "crsCode": "urn:ogc:def:crs:IAU2000::19900",
+      "bodyFixedFrame": "IAU_MERCURY (Hun Kal = 20 deg W)",
+      "latitudeConvention": "planetocentric",
+      "longitudeConvention": "east_180",
+      "equatorialRadiusKm": 2439.7,
+      "polarRadiusKm": 2439.7,
+      "flattening": 0,
+      "primeMeridianDescription": "20 deg W longitude defined through crater Hun Kal.",
+      "authority": "IAU WGCCRE / NASA Mercury Trek"
+    },
+    {
+      "id": "IAU_VENUS_2000",
+      "bodyId": "venus",
+      "crsCode": "IAU2000:29900",
+      "bodyFixedFrame": "IAU_VENUS (Ariadne = 0 deg)",
+      "latitudeConvention": "planetocentric",
+      "longitudeConvention": "east_360",
+      "equatorialRadiusKm": 6051.8,
+      "polarRadiusKm": 6051.8,
+      "flattening": 0,
+      "primeMeridianDescription": "0 deg defined through central peak of crater Ariadne; ODE Magellan footprints span 0..360 E.",
+      "authority": "IAU WGCCRE / USGS Astrogeology"
+    },
+    {
+      "id": "WGS84_EARTH",
+      "bodyId": "earth",
+      "crsCode": "EPSG:4326",
+      "bodyFixedFrame": "ITRF / WGS84",
+      "latitudeConvention": "planetographic",
+      "longitudeConvention": "east_180",
+      "equatorialRadiusKm": 6378.137,
+      "polarRadiusKm": 6356.7523,
+      "flattening": 0.00335281,
+      "primeMeridianDescription": "IERS Reference Meridian (0 deg Greenwich).",
+      "authority": "IERS / OGC EPSG:4326 / NASA GIBS"
+    },
+    {
+      "id": "IAU_MOON_2000",
+      "bodyId": "moon",
+      "crsCode": "urn:ogc:def:crs:EPSG::104903",
+      "bodyFixedFrame": "MOON_ME (Mean Earth / Polar Axis)",
+      "latitudeConvention": "planetocentric",
+      "longitudeConvention": "east_180",
+      "equatorialRadiusKm": 1737.4,
+      "polarRadiusKm": 1737.4,
+      "flattening": 0,
+      "primeMeridianDescription": "Mean sub-Earth point (0 deg longitude, 0 deg latitude).",
+      "authority": "IAU WGCCRE / NASA Moon Trek"
+    },
+    {
+      "id": "IAU_MARS_2000",
+      "bodyId": "mars",
+      "crsCode": "urn:ogc:def:crs:EPSG::104905",
+      "bodyFixedFrame": "IAU_MARS (Airy-0 = 0 deg)",
+      "latitudeConvention": "planetocentric",
+      "longitudeConvention": "east_180",
+      "equatorialRadiusKm": 3396.19,
+      "polarRadiusKm": 3376.2,
+      "flattening": 0.005886,
+      "primeMeridianDescription": "0 deg longitude defined by crater Airy-0.",
+      "authority": "IAU WGCCRE / NASA Mars Trek / MRO ODE"
+    },
+    {
+      "id": "IAU_JUPITER_SYS3",
+      "bodyId": "jupiter",
+      "crsCode": "IAU_JUPITER_SYS3",
+      "bodyFixedFrame": "IAU_JUPITER (System III 1965 Radio)",
+      "latitudeConvention": "planetographic",
+      "longitudeConvention": "west_360",
+      "equatorialRadiusKm": 71492,
+      "polarRadiusKm": 66854,
+      "flattening": 0.06487,
+      "primeMeridianDescription": "1-bar reference oblate spheroid System III.",
+      "authority": "IAU WGCCRE / PDS OPUS"
+    },
+    {
+      "id": "IAU_SATURN_SYS3",
+      "bodyId": "saturn",
+      "crsCode": "IAU_SATURN_SYS3",
+      "bodyFixedFrame": "IAU_SATURN (System III Radio)",
+      "latitudeConvention": "planetographic",
+      "longitudeConvention": "west_360",
+      "equatorialRadiusKm": 60268,
+      "polarRadiusKm": 54364,
+      "flattening": 0.09796,
+      "primeMeridianDescription": "1-bar reference oblate spheroid System III.",
+      "authority": "IAU WGCCRE / PDS OPUS"
+    },
+    {
+      "id": "IAU_URANUS_2015",
+      "bodyId": "uranus",
+      "crsCode": "IAU_URANUS_2015",
+      "bodyFixedFrame": "IAU_URANUS (System III)",
+      "latitudeConvention": "planetographic",
+      "longitudeConvention": "east_360",
+      "equatorialRadiusKm": 25559,
+      "polarRadiusKm": 24973,
+      "flattening": 0.02293,
+      "primeMeridianDescription": "1-bar reference spheroid.",
+      "authority": "IAU WGCCRE / PDS OPUS"
+    },
+    {
+      "id": "IAU_NEPTUNE_2015",
+      "bodyId": "neptune",
+      "crsCode": "IAU_NEPTUNE_2015",
+      "bodyFixedFrame": "IAU_NEPTUNE (System III)",
+      "latitudeConvention": "planetographic",
+      "longitudeConvention": "east_360",
+      "equatorialRadiusKm": 24764,
+      "polarRadiusKm": 24341,
+      "flattening": 0.01708,
+      "primeMeridianDescription": "1-bar reference spheroid.",
+      "authority": "IAU WGCCRE / PDS OPUS"
+    },
+    {
+      "id": "IAU_PLUTO_2015",
+      "bodyId": "pluto",
+      "crsCode": "IAU_PLUTO_2015",
+      "bodyFixedFrame": "IAU_PLUTO (Charon-facing 0 deg)",
+      "latitudeConvention": "planetocentric",
+      "longitudeConvention": "east_360",
+      "equatorialRadiusKm": 1188.3,
+      "polarRadiusKm": 1188.3,
+      "flattening": 0,
+      "primeMeridianDescription": "Sub-Charon prime meridian defined by IAU / New Horizons.",
+      "authority": "IAU WGCCRE / NASA PDS"
+    }
+  ],
+  "tileMatrices": [
+    {
+      "id": "gibs-epsg4326-250m",
+      "matrixSetId": "250m",
+      "crs": "EPSG:4326",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 223632905.6114871,
+          "resolutionDegPerPx": 0.5625,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 111816452.8057436,
+          "resolutionDegPerPx": 0.28125,
+          "matrixWidth": 3,
+          "matrixHeight": 2,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 55908226.4028718,
+          "resolutionDegPerPx": 0.140625,
+          "matrixWidth": 5,
+          "matrixHeight": 3,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 27954113.2014359,
+          "resolutionDegPerPx": 0.0703125,
+          "matrixWidth": 10,
+          "matrixHeight": 5,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 13977056.60071795,
+          "resolutionDegPerPx": 0.03515625,
+          "matrixWidth": 20,
+          "matrixHeight": 10,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 6988528.300358973,
+          "resolutionDegPerPx": 0.017578125,
+          "matrixWidth": 40,
+          "matrixHeight": 20,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 6,
+          "scaleDenominator": 3494264.150179486,
+          "resolutionDegPerPx": 0.0087890625,
+          "matrixWidth": 80,
+          "matrixHeight": 40,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 7,
+          "scaleDenominator": 1747132.075089743,
+          "resolutionDegPerPx": 0.00439453125,
+          "matrixWidth": 160,
+          "matrixHeight": 80,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 8,
+          "scaleDenominator": 873566.0375448716,
+          "resolutionDegPerPx": 0.002197265625,
+          "matrixWidth": 320,
+          "matrixHeight": 160,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        }
+      ]
+    },
+    {
+      "id": "gibs-epsg4326-1km",
+      "matrixSetId": "1km",
+      "crs": "EPSG:4326",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 223632905.6114871,
+          "resolutionDegPerPx": 0.5625,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 111816452.8057436,
+          "resolutionDegPerPx": 0.28125,
+          "matrixWidth": 3,
+          "matrixHeight": 2,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 55908226.4028718,
+          "resolutionDegPerPx": 0.140625,
+          "matrixWidth": 5,
+          "matrixHeight": 3,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 27954113.2014359,
+          "resolutionDegPerPx": 0.0703125,
+          "matrixWidth": 10,
+          "matrixHeight": 5,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 13977056.60071795,
+          "resolutionDegPerPx": 0.03515625,
+          "matrixWidth": 20,
+          "matrixHeight": 10,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 6988528.300358973,
+          "resolutionDegPerPx": 0.017578125,
+          "matrixWidth": 40,
+          "matrixHeight": 20,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 6,
+          "scaleDenominator": 3494264.150179486,
+          "resolutionDegPerPx": 0.0087890625,
+          "matrixWidth": 80,
+          "matrixHeight": 40,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        }
+      ]
+    },
+    {
+      "id": "gibs-epsg4326-2km",
+      "matrixSetId": "2km",
+      "crs": "EPSG:4326",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 223632905.6114871,
+          "resolutionDegPerPx": 0.5625,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 111816452.8057436,
+          "resolutionDegPerPx": 0.28125,
+          "matrixWidth": 3,
+          "matrixHeight": 2,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 55908226.4028718,
+          "resolutionDegPerPx": 0.140625,
+          "matrixWidth": 5,
+          "matrixHeight": 3,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 27954113.2014359,
+          "resolutionDegPerPx": 0.0703125,
+          "matrixWidth": 10,
+          "matrixHeight": 5,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 13977056.60071795,
+          "resolutionDegPerPx": 0.03515625,
+          "matrixWidth": 20,
+          "matrixHeight": 10,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 6988528.300358973,
+          "resolutionDegPerPx": 0.017578125,
+          "matrixWidth": 40,
+          "matrixHeight": 20,
+          "tileWidthPx": 512,
+          "tileHeightPx": 512
+        }
+      ]
+    },
+    {
+      "id": "trek-eq-default028mm-z5",
+      "matrixSetId": "default028mm",
+      "crs": "urn:ogc:def:crs:EPSG::104903",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 279227636.2980747,
+          "resolutionDegPerPx": 0.703125,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 139613818.14903736,
+          "resolutionDegPerPx": 0.3515625,
+          "matrixWidth": 4,
+          "matrixHeight": 2,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 69806909.07451868,
+          "resolutionDegPerPx": 0.17578125,
+          "matrixWidth": 8,
+          "matrixHeight": 4,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 34903454.53725934,
+          "resolutionDegPerPx": 0.087890625,
+          "matrixWidth": 16,
+          "matrixHeight": 8,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 17451727.26862967,
+          "resolutionDegPerPx": 0.0439453125,
+          "matrixWidth": 32,
+          "matrixHeight": 16,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 8725863.634314835,
+          "resolutionDegPerPx": 0.02197265625,
+          "matrixWidth": 64,
+          "matrixHeight": 32,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        }
+      ]
+    },
+    {
+      "id": "trek-eq-default028mm-z7",
+      "matrixSetId": "default028mm",
+      "crs": "urn:ogc:def:crs:EPSG::104905",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 279227636.2980747,
+          "resolutionDegPerPx": 0.703125,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 139613818.14903736,
+          "resolutionDegPerPx": 0.3515625,
+          "matrixWidth": 4,
+          "matrixHeight": 2,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 69806909.07451868,
+          "resolutionDegPerPx": 0.17578125,
+          "matrixWidth": 8,
+          "matrixHeight": 4,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 34903454.53725934,
+          "resolutionDegPerPx": 0.087890625,
+          "matrixWidth": 16,
+          "matrixHeight": 8,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 17451727.26862967,
+          "resolutionDegPerPx": 0.0439453125,
+          "matrixWidth": 32,
+          "matrixHeight": 16,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 8725863.634314835,
+          "resolutionDegPerPx": 0.02197265625,
+          "matrixWidth": 64,
+          "matrixHeight": 32,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 6,
+          "scaleDenominator": 4362931.817157418,
+          "resolutionDegPerPx": 0.010986328125,
+          "matrixWidth": 128,
+          "matrixHeight": 64,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 7,
+          "scaleDenominator": 2181465.908578709,
+          "resolutionDegPerPx": 0.0054931640625,
+          "matrixWidth": 256,
+          "matrixHeight": 128,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        }
+      ]
+    },
+    {
+      "id": "trek-eq-default028mm-z8",
+      "matrixSetId": "default028mm",
+      "crs": "urn:ogc:def:crs:EPSG::104903",
+      "topLeftLonDeg": -180,
+      "topLeftLatDeg": 90,
+      "levels": [
+        {
+          "zoom": 0,
+          "scaleDenominator": 279227636.2980747,
+          "resolutionDegPerPx": 0.703125,
+          "matrixWidth": 2,
+          "matrixHeight": 1,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 1,
+          "scaleDenominator": 139613818.14903736,
+          "resolutionDegPerPx": 0.3515625,
+          "matrixWidth": 4,
+          "matrixHeight": 2,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 2,
+          "scaleDenominator": 69806909.07451868,
+          "resolutionDegPerPx": 0.17578125,
+          "matrixWidth": 8,
+          "matrixHeight": 4,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 3,
+          "scaleDenominator": 34903454.53725934,
+          "resolutionDegPerPx": 0.087890625,
+          "matrixWidth": 16,
+          "matrixHeight": 8,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 4,
+          "scaleDenominator": 17451727.26862967,
+          "resolutionDegPerPx": 0.0439453125,
+          "matrixWidth": 32,
+          "matrixHeight": 16,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 5,
+          "scaleDenominator": 8725863.634314835,
+          "resolutionDegPerPx": 0.02197265625,
+          "matrixWidth": 64,
+          "matrixHeight": 32,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 6,
+          "scaleDenominator": 4362931.817157418,
+          "resolutionDegPerPx": 0.010986328125,
+          "matrixWidth": 128,
+          "matrixHeight": 64,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 7,
+          "scaleDenominator": 2181465.908578709,
+          "resolutionDegPerPx": 0.0054931640625,
+          "matrixWidth": 256,
+          "matrixHeight": 128,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        },
+        {
+          "zoom": 8,
+          "scaleDenominator": 1090732.954289354,
+          "resolutionDegPerPx": 0.00274658203125,
+          "matrixWidth": 512,
+          "matrixHeight": 256,
+          "tileWidthPx": 256,
+          "tileHeightPx": 256
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "earth-gibs-modis-truecolor",
+      "targetBodyId": "earth",
+      "title": "Earth MODIS Terra Corrected Reflectance (True Colour Daily)",
+      "providerId": "nasa-gibs",
+      "scientificProductId": "MODIS_Terra_CorrectedReflectance_TrueColor",
+      "category": "natural_colour_imagery",
+      "classification": "observed",
+      "deliveryStatus": "recently_published",
+      "referenceFrameId": "WGS84_EARTH",
+      "crs": "EPSG:4326",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "250 m/px nominal (WMTS 512x512 tiles, zoom 0-8)",
+      "spatialResolutionM": 250,
+      "tileMatrixDefinitionId": "gibs-epsg4326-250m",
+      "urlTemplate": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/{Time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "globe3dGlobalWmsUrlTemplate": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=1024&HEIGHT=512&FORMAT=image/jpeg&TIME={Time}",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 8,
+      "timeDimension": {
+        "isTimeVarying": true,
+        "startUtc": "2000-02-24",
+        "endUtc": null,
+        "cadenceLabel": "Daily (~3-5h latency for same-day UTC)",
+        "defaultDateStr": "2026-12-03"
+      },
+      "processingLevel": "calibrated",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": 86400,
+        "nearRealTimeMaxAgeSeconds": 43200,
+        "cacheTtlSeconds": 3600,
+        "staleAfterSeconds": 21600,
+        "isNearRealTimeEligible": true
+      },
+      "legendSummary": "True-colour RGB surface & cloud reflectance from Terra MODIS Bands 1-4-3. Polar night regions and inter-swath gaps render black/transparent rather than interpolated.",
+      "accessRestrictions": "Open public access with attribution; GIBS EPSG:4326 WMTS/WMS CORS enabled.",
+      "limitations": [
+        "Daily same-day UTC granules fill westward; eastern swath gaps are unfilled.",
+        "Solar zenith cutoff excludes winter polar darkness."
+      ],
+      "provenance": {
+        "sourceName": "NASA GIBS (EOSDIS)",
+        "sourceUrl": "https://nasa-gibs.github.io/gibs-api-docs/",
+        "attribution": "NASA EOSDIS Global Imagery Browse Services (GIBS)",
+        "datasetIdentifier": "MODIS_Terra_CorrectedReflectance_TrueColor",
+        "license": "Public Domain (NASA EOSDIS)"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "earth-gibs-viirs-truecolor",
+      "targetBodyId": "earth",
+      "title": "Earth VIIRS SNPP Corrected Reflectance (True Colour Daily)",
+      "providerId": "nasa-gibs",
+      "scientificProductId": "VIIRS_SNPP_CorrectedReflectance_TrueColor",
+      "category": "natural_colour_imagery",
+      "classification": "observed",
+      "deliveryStatus": "recently_published",
+      "referenceFrameId": "WGS84_EARTH",
+      "crs": "EPSG:4326",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "250 m/px nominal (VIIRS I-band composite, zoom 0-8)",
+      "spatialResolutionM": 250,
+      "tileMatrixDefinitionId": "gibs-epsg4326-250m",
+      "urlTemplate": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/{Time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "globe3dGlobalWmsUrlTemplate": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=1024&HEIGHT=512&FORMAT=image/jpeg&TIME={Time}",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 8,
+      "timeDimension": {
+        "isTimeVarying": true,
+        "startUtc": "2015-11-24",
+        "endUtc": null,
+        "cadenceLabel": "Daily",
+        "defaultDateStr": "2026-12-03"
+      },
+      "processingLevel": "calibrated",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": 86400,
+        "nearRealTimeMaxAgeSeconds": 43200,
+        "cacheTtlSeconds": 3600,
+        "staleAfterSeconds": 21600,
+        "isNearRealTimeEligible": true
+      },
+      "legendSummary": "Wide-swath VIIRS Suomi-NPP true-colour composite minimizing equatorial bowtie gaps.",
+      "accessRestrictions": "Open public access with attribution.",
+      "limitations": ["Polar night and unprocessed swaths appear blank/missing."],
+      "provenance": {
+        "sourceName": "NASA GIBS (EOSDIS)",
+        "sourceUrl": "https://nasa-gibs.github.io/gibs-api-docs/",
+        "attribution": "NASA EOSDIS GIBS / NOAA VIIRS",
+        "datasetIdentifier": "VIIRS_SNPP_CorrectedReflectance_TrueColor",
+        "license": "Public Domain (NASA EOSDIS)"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "earth-gibs-modis-cloud-fraction",
+      "targetBodyId": "earth",
+      "title": "Earth MODIS Terra Daytime Cloud Fraction Overlay",
+      "providerId": "nasa-gibs",
+      "scientificProductId": "MODIS_Terra_Cloud_Fraction_Day",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "recently_published",
+      "referenceFrameId": "WGS84_EARTH",
+      "crs": "EPSG:4326",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "2 km/px Level-2 cloud mask overlay (PNG with alpha)",
+      "spatialResolutionM": 2000,
+      "tileMatrixDefinitionId": "gibs-epsg4326-2km",
+      "urlTemplate": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/MODIS_Terra_Cloud_Fraction_Day/default/{Time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png",
+      "imageMimeType": "image/png",
+      "minZoom": 0,
+      "maxZoom": 5,
+      "timeDimension": {
+        "isTimeVarying": true,
+        "startUtc": "2000-02-24",
+        "endUtc": null,
+        "cadenceLabel": "Daily",
+        "defaultDateStr": "2026-12-03"
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": 86400,
+        "nearRealTimeMaxAgeSeconds": 86400,
+        "cacheTtlSeconds": 3600,
+        "staleAfterSeconds": 43200,
+        "isNearRealTimeEligible": true
+      },
+      "legendSummary": "Cloud-fraction thematic PNG overlay (blue = low fraction, white = overcast 1.0).",
+      "accessRestrictions": "Open public access.",
+      "limitations": ["Daytime solar pass only; missing night sectors."],
+      "provenance": {
+        "sourceName": "NASA GIBS (MOD06_L2)",
+        "sourceUrl": "https://nasa-gibs.github.io/gibs-api-docs/",
+        "attribution": "NASA EOSDIS GIBS",
+        "datasetIdentifier": "MODIS_Terra_Cloud_Fraction_Day",
+        "license": "Public Domain (NASA EOSDIS)"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "earth-gibs-modis-lst-day",
+      "targetBodyId": "earth",
+      "title": "Earth MODIS Terra Land Surface Temperature (Daytime)",
+      "providerId": "nasa-gibs",
+      "scientificProductId": "MODIS_Terra_Land_Surface_Temp_Day",
+      "category": "thermal_radiometry",
+      "classification": "derived",
+      "deliveryStatus": "recently_published",
+      "referenceFrameId": "WGS84_EARTH",
+      "crs": "EPSG:4326",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "1 km/px daytime clear-sky land skin temperature",
+      "spatialResolutionM": 1000,
+      "tileMatrixDefinitionId": "gibs-epsg4326-1km",
+      "urlTemplate": "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/MODIS_Terra_Land_Surface_Temp_Day/default/{Time}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png",
+      "imageMimeType": "image/png",
+      "minZoom": 0,
+      "maxZoom": 6,
+      "timeDimension": {
+        "isTimeVarying": true,
+        "startUtc": "2000-02-24",
+        "endUtc": null,
+        "cadenceLabel": "Daily clear-sky composite",
+        "defaultDateStr": "2026-12-03"
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": 86400,
+        "nearRealTimeMaxAgeSeconds": 86400,
+        "cacheTtlSeconds": 3600,
+        "staleAfterSeconds": 43200,
+        "isNearRealTimeEligible": true
+      },
+      "legendSummary": "Clear-sky daytime land skin temperature (purple/blue < 260 K to red > 320 K); clouds masked transparent.",
+      "accessRestrictions": "Open public access.",
+      "limitations": ["No ocean SST retrieval; cloud-covered land pixels masked."],
+      "provenance": {
+        "sourceName": "NASA GIBS (MOD11_L2)",
+        "sourceUrl": "https://nasa-gibs.github.io/gibs-api-docs/",
+        "attribution": "NASA EOSDIS GIBS",
+        "datasetIdentifier": "MODIS_Terra_Land_Surface_Temp_Day",
+        "license": "Public Domain (NASA EOSDIS)"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mars-trek-viking-color",
+      "targetBodyId": "mars",
+      "title": "Mars Viking MDIM 2.1 Global Color Mosaic (232 m/px)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "Mars_Viking_MDIM21_ClrMosaic_global_232m",
+      "category": "natural_colour_imagery",
+      "classification": "observed",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MARS_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104905",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "232 m/px (WMTS default028mm zoom 0-7)",
+      "spatialResolutionM": 232,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z7",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 7,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "1976-06-19T00:00:00Z",
+        "endUtc": "1980-08-17T00:00:00Z",
+        "cadenceLabel": "Historical global mosaic (1976-1980)",
+        "defaultDateStr": null
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Viking Orbiter Mars Digital Image Model 2.1 colour mosaic referenced to IAU_MARS (Airy-0 prime meridian).",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": [
+        "Historical 1976-1980 mosaic; does not depict transient seasonal dust storms."
+      ],
+      "provenance": {
+        "sourceName": "NASA Mars Trek / USGS Astrogeology",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / JPL / USGS",
+        "datasetIdentifier": "Mars_Viking_MDIM21_ClrMosaic_global_232m",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mars-trek-mola-elevation",
+      "targetBodyId": "mars",
+      "title": "Mars MGS MOLA Shaded Relief Elevation Mosaic (463 m/px)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "Mars_MGS_MOLA_ClrShade_merge_global_463m",
+      "category": "elevation_topography",
+      "classification": "derived",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MARS_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104905",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "463 m/px MOLA laser altimetry colourised shaded relief (zoom 0-7)",
+      "spatialResolutionM": 463,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z7",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Mars/EQ/Mars_MGS_MOLA_ClrShade_merge_global_463m/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 7,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "1997-09-15T00:00:00Z",
+        "endUtc": "2001-06-30T00:00:00Z",
+        "cadenceLabel": "Historical global DEM compilation (1997-2001)",
+        "defaultDateStr": null
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Colour-coded topographic elevation relative to Martian geoid (blue = -8 km Hellas/lowlands, red/white = +21 km Olympus/Tharsis).",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": [
+        "Colourised shaded relief only; quantitative spot elevation requires raw MEGDR tables."
+      ],
+      "provenance": {
+        "sourceName": "NASA Mars Trek / MGS MOLA",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / GSFC / JPL",
+        "datasetIdentifier": "Mars_MGS_MOLA_ClrShade_merge_global_463m",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "moon-trek-lro-wac",
+      "targetBodyId": "moon",
+      "title": "Moon LRO WAC Global Optical Mosaic (100 m/px)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "LRO_WAC_Mosaic_Global_303ppd_v02",
+      "category": "natural_colour_imagery",
+      "classification": "observed",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MOON_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104903",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "100 m/px (303 ppd LROC Wide Angle Camera, zoom 0-8)",
+      "spatialResolutionM": 100,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z8",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 8,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "2009-11-01T00:00:00Z",
+        "endUtc": "2011-02-01T00:00:00Z",
+        "cadenceLabel": "Multi-month low-incidence global mosaic",
+        "defaultDateStr": null
+      },
+      "processingLevel": "calibrated",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "LRO Wide Angle Camera monochrome visible mosaic normalized to uniform solar incidence angles.",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": ["Polar permanently shadowed craters retain low SNR."],
+      "provenance": {
+        "sourceName": "NASA Moon Trek / ASU LROC",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / GSFC / Arizona State University",
+        "datasetIdentifier": "LRO_WAC_Mosaic_Global_303ppd_v02",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "moon-trek-lro-lola",
+      "targetBodyId": "moon",
+      "title": "Moon LRO LOLA Shaded Relief Elevation Mosaic (128 ppd)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "LRO_LOLA_ClrShade_Global_128ppd_v04",
+      "category": "elevation_topography",
+      "classification": "derived",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MOON_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104903",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "237 m/px global LOLA laser altimetry elevation mosaic (PNG, zoom 0-5)",
+      "spatialResolutionM": 237,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z5",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Moon/EQ/LRO_LOLA_ClrShade_Global_128ppd_v04/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.png",
+      "imageMimeType": "image/png",
+      "minZoom": 0,
+      "maxZoom": 5,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "2009-07-13T00:00:00Z",
+        "endUtc": null,
+        "cadenceLabel": "Multi-year LOLA GDR compilation",
+        "defaultDateStr": null
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Lunar Orbiter Laser Altimeter elevation relief (purple/blue = -9 km South Pole-Aitken basin, red/white = +10.8 km highlands).",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": ["PNG capped at zoom 5 in global equirectangular product."],
+      "provenance": {
+        "sourceName": "NASA Moon Trek / LRO LOLA",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / GSFC / MIT",
+        "datasetIdentifier": "LRO_LOLA_ClrShade_Global_128ppd_v04",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mercury-trek-mdis-color",
+      "targetBodyId": "mercury",
+      "title": "Mercury MESSENGER MDIS Enhanced Color Mosaic (665 m/px)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m",
+      "category": "natural_colour_imagery",
+      "classification": "derived",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MERCURY_2000",
+      "crs": "urn:ogc:def:crs:IAU2000::19900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "665 m/px principal-component colour composite (zoom 0-7)",
+      "spatialResolutionM": 665,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z7",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 7,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "2011-03-18T00:00:00Z",
+        "endUtc": "2015-04-30T00:00:00Z",
+        "cadenceLabel": "Historical MESSENGER orbital mosaic (2011-2015)",
+        "defaultDateStr": null
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Principal-component multispectral false colour highlighting crustal composition contrasts (orange = smooth plains, blue = low-reflectance terrain).",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": ["False-colour spectral enhancement, not natural human-eye colour."],
+      "provenance": {
+        "sourceName": "NASA Mercury Trek / JHUAPL",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / JHUAPL / Carnegie Institution / USGS",
+        "datasetIdentifier": "Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mercury-trek-mdis-bdr",
+      "targetBodyId": "mercury",
+      "title": "Mercury MESSENGER MDIS Monochrome Albedo BDR Mosaic (166 m/px)",
+      "providerId": "nasa-treks",
+      "scientificProductId": "Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_MERCURY_2000",
+      "crs": "urn:ogc:def:crs:IAU2000::19900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "166 m/px monochrome photometrically normalized mosaic (zoom 0-7)",
+      "spatialResolutionM": 166,
+      "tileMatrixDefinitionId": "trek-eq-default028mm-z7",
+      "urlTemplate": "https://trek.nasa.gov/tiles/Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m/1.0.0/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg",
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 7,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "2011-03-18T00:00:00Z",
+        "endUtc": "2015-04-30T00:00:00Z",
+        "cadenceLabel": "Historical MESSENGER orbital mosaic (2011-2015)",
+        "defaultDateStr": null
+      },
+      "processingLevel": "calibrated",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Photometrically calibrated 750 nm global basemap.",
+      "accessRestrictions": "Open public access; CORS enabled.",
+      "limitations": [
+        "Southern polar craters have coarser incidence coverage due to MESSENGER eccentric orbit."
+      ],
+      "provenance": {
+        "sourceName": "NASA Mercury Trek / JHUAPL",
+        "sourceUrl": "https://trek.nasa.gov/tiles/apidoc/",
+        "attribution": "NASA / JHUAPL / Carnegie Institution / USGS",
+        "datasetIdentifier": "Mercury_MESSENGER_MDIS_Basemap_BDR_Mosaic_Global_166m",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wmts",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "venus-usgs-magellan-sar",
+      "targetBodyId": "venus",
+      "title": "Venus Magellan Left-Look SAR Radar Mosaic (USGS WMS)",
+      "providerId": "usgs-astrogeology",
+      "scientificProductId": "MAGELLAN",
+      "category": "radar_surface",
+      "classification": "observed",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_VENUS_2000",
+      "crs": "IAU2000:29900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "225 m/px S-band synthetic aperture radar (1990-1994)",
+      "spatialResolutionM": 225,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map",
+      "wmsParams": {
+        "layers": "MAGELLAN",
+        "version": "1.1.1",
+        "srsParam": "SRS",
+        "crsValue": "EPSG:4326",
+        "format": "image/jpeg",
+        "styles": ""
+      },
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 7,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "1990-09-15T00:00:00Z",
+        "endUtc": "1994-10-12T00:00:00Z",
+        "cadenceLabel": "Historical Magellan Cycle 1-3 mosaic",
+        "defaultDateStr": null
+      },
+      "processingLevel": "calibrated",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "12.6 cm S-band SAR radar backscatter penetrating dense sulfuric-acid cloud decks.",
+      "accessRestrictions": "USGS Astrogeology public WMS; CORS enabled; SRS=EPSG:4326 used as equirectangular transport frame with Venus ellipsoid disclosure.",
+      "limitations": [
+        "WMS server requests SRS=EPSG:4326 for transport; spatial distances use Venus R=6051.8 km.",
+        "Limited to ~98% global SAR coverage (2% gores)."
+      ],
+      "provenance": {
+        "sourceName": "USGS Astrogeology MapServer (Magellan)",
+        "sourceUrl": "https://astrogeology.usgs.gov/",
+        "attribution": "NASA / JPL / USGS Astrogeology",
+        "datasetIdentifier": "venus_simp_cyl/MAGELLAN",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wms",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "venus-usgs-magellan-topo",
+      "targetBodyId": "venus",
+      "title": "Venus Magellan Colourised Radar Topography (USGS WMS)",
+      "providerId": "usgs-astrogeology",
+      "scientificProductId": "MAGELLAN_topography",
+      "category": "elevation_topography",
+      "classification": "derived",
+      "deliveryStatus": "historical_observation",
+      "referenceFrameId": "IAU_VENUS_2000",
+      "crs": "IAU2000:29900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "4.6 km/px radar altimetry colourised mosaic",
+      "spatialResolutionM": 4641,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map",
+      "wmsParams": {
+        "layers": "MAGELLAN_topography",
+        "version": "1.1.1",
+        "srsParam": "SRS",
+        "crsValue": "EPSG:4326",
+        "format": "image/jpeg",
+        "styles": ""
+      },
+      "imageMimeType": "image/jpeg",
+      "minZoom": 0,
+      "maxZoom": 6,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "1990-09-15T00:00:00Z",
+        "endUtc": "1994-10-12T00:00:00Z",
+        "cadenceLabel": "Historical Magellan global altimetry (1990-1994)",
+        "defaultDateStr": null
+      },
+      "processingLevel": "derived",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 86400,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "False-colour Magellan radar elevation over Maxwell Montes, Aphrodite Terra, and lowland basins.",
+      "accessRestrictions": "USGS Astrogeology public WMS; CORS enabled.",
+      "limitations": [
+        "Radar altimeter footprint spans several kilometres; sub-km hazards unresolved."
+      ],
+      "provenance": {
+        "sourceName": "USGS Astrogeology MapServer (Magellan)",
+        "sourceUrl": "https://astrogeology.usgs.gov/",
+        "attribution": "NASA / JPL / USGS Astrogeology",
+        "datasetIdentifier": "venus_simp_cyl/MAGELLAN_topography",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "wms",
+        "supports3DGlobeOverlay": false,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": true,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "sun-reference-mosaic",
+      "targetBodyId": "sun",
+      "title": "Sun Reference Photosphere Compilation (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "sun-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "STONYHURST_HELIOGRAPHIC",
+      "crs": "IAU_SUN_STONYHURST",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference compilation (2048x1024 WebP; use Helioviewer in Observations mode for near-real-time EUV/HMI)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/sun-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static reference compilation",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Reference solar photospheric map; use Observations mode for SDO AIA / HMI / LASCO imagery.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0 / Public Domain).",
+      "limitations": [
+        "Static reference compilation; does NOT reflect real-time sunspot groups or CMEs."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA SDO",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mercury-reference-mosaic",
+      "targetBodyId": "mercury",
+      "title": "Mercury Reference Global Mosaic (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "mercury-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_MERCURY_2000",
+      "crs": "urn:ogc:def:crs:IAU2000::19900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference MESSENGER compilation (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/mercury-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static offline reference mosaic",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Offline fallback basemap for Mercury when NASA Mercury Trek WMTS is unreachable.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0).",
+      "limitations": ["Static offline mosaic at ~15 km/px effective scale."],
+      "provenance": {
+        "sourceName": "Solar System Scope / MESSENGER",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "venus-reference-cloud-mosaic",
+      "targetBodyId": "venus",
+      "title": "Venus Reference Cloud Deck Mosaic (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "venus-atmosphere-2048.webp",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_VENUS_2000",
+      "crs": "IAU2000:29900",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference sulfuric-acid cloud compilation (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/venus-atmosphere-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static atmospheric reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Upper sulfuric-acid cloud deck reference map; select USGS Magellan WMS for cloud-free radar surface.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0).",
+      "limitations": ["Opaque atmosphere hides surface features."],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "earth-reference-mosaic",
+      "targetBodyId": "earth",
+      "title": "Earth Reference Basemap (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "earth-daymap-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "WGS84_EARTH",
+      "crs": "EPSG:4326",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Bundled Blue Marble style reference mosaic (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/earth-daymap-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static offline reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Offline fallback basemap when NASA GIBS is unavailable.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0).",
+      "limitations": [
+        "Static cloudless reference; use GIBS MODIS/VIIRS for date-dependent weather and surface reflectance."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA Blue Marble",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "moon-reference-mosaic",
+      "targetBodyId": "moon",
+      "title": "Moon Reference Global Mosaic (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "moon-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_MOON_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104903",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Bundled LRO albedo mosaic (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/moon-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static offline reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Offline fallback basemap for the Moon.",
+      "accessRestrictions": "Bundled offline asset.",
+      "limitations": [
+        "Static reference compilation; switch to NASA Moon Trek LRO WAC / LOLA for high-zoom maps."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA LRO",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "mars-reference-mosaic",
+      "targetBodyId": "mars",
+      "title": "Mars Reference Global Mosaic (Offline Baseline)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "mars-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_MARS_2000",
+      "crs": "urn:ogc:def:crs:EPSG::104905",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Bundled Viking/MGS mosaic (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/mars-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Static offline reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Offline fallback basemap for Mars.",
+      "accessRestrictions": "Bundled offline asset.",
+      "limitations": [
+        "Static reference compilation; select NASA Mars Trek Viking or MOLA WMTS for tiled zooming."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "jupiter-reference-mosaic",
+      "targetBodyId": "jupiter",
+      "title": "Jupiter Cloud Belt Reference Mosaic (System III)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "jupiter-2048.webp",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_JUPITER_SYS3",
+      "crs": "IAU_JUPITER_SYS3",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference Hubble/Cassini atmospheric map (2048x1024 WebP; historical clouds)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/jupiter-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Historical atmospheric reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Historical atmospheric 1-bar cloud map; no solid surface exists. View OPUS & MAST observations for real dated Juno/Cassini/HST/JWST storms.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0).",
+      "limitations": [
+        "Atmospheric clouds evolve continuously; historical mosaic does not represent current cloud longitudes."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA Cassini",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "saturn-reference-mosaic",
+      "targetBodyId": "saturn",
+      "title": "Saturn Cloud Belt Reference Mosaic (System III)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "saturn-2048.webp",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_SATURN_SYS3",
+      "crs": "IAU_SATURN_SYS3",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference atmospheric map (2048x1024 WebP; no solid surface)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/saturn-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Historical atmospheric reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Reference Saturn 1-bar atmospheric projection; see Observations mode for live-queried Cassini OPUS and JWST/HST MAST imagery.",
+      "accessRestrictions": "Bundled offline asset (CC BY 4.0).",
+      "limitations": ["Gas giant atmospheric reference only; no solid terrain exists."],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA Cassini",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "uranus-reference-mosaic",
+      "targetBodyId": "uranus",
+      "title": "Uranus Atmospheric Reference Mosaic (Historical)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "uranus-2048.webp",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_URANUS_2015",
+      "crs": "IAU_URANUS_2015",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference atmospheric mosaic (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/uranus-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Historical atmospheric reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Reference ice-giant atmosphere map; see Observations mode for Voyager 2 / HST / JWST records.",
+      "accessRestrictions": "Bundled offline asset.",
+      "limitations": [
+        "No solid surface; northern mid-latitudes remain poorly resolved at spacecraft scales."
+      ],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA Voyager",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "neptune-reference-mosaic",
+      "targetBodyId": "neptune",
+      "title": "Neptune Atmospheric Reference Mosaic (Historical)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "neptune-2048.webp",
+      "category": "atmospheric_clouds",
+      "classification": "derived",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_NEPTUNE_2015",
+      "crs": "IAU_NEPTUNE_2015",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "Reference atmospheric mosaic (2048x1024 WebP)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/neptune-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": null,
+        "endUtc": null,
+        "cadenceLabel": "Historical atmospheric reference",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "Reference Neptune cloud compilation; see Observations mode for Voyager 2 / HST / JWST records.",
+      "accessRestrictions": "Bundled offline asset.",
+      "limitations": ["Ice giant without solid surface; atmospheric storms are transient."],
+      "provenance": {
+        "sourceName": "Solar System Scope / NASA Voyager",
+        "sourceUrl": "https://www.solarsystemscope.com/textures/",
+        "attribution": "Solar System Scope / NASA (CC BY 4.0)",
+        "license": "CC BY 4.0"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    },
+    {
+      "id": "pluto-reference-mosaic",
+      "targetBodyId": "pluto",
+      "title": "Pluto New Horizons Reference Global Mosaic (2015)",
+      "providerId": "terrabeyond-bundled",
+      "scientificProductId": "pluto-2048.webp",
+      "category": "reference_mosaic",
+      "classification": "observed",
+      "deliveryStatus": "reference_texture",
+      "referenceFrameId": "IAU_PLUTO_2015",
+      "crs": "IAU_PLUTO_2015",
+      "geographicBounds": {
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180
+      },
+      "spatialResolutionDescription": "New Horizons global compilation (76 m encounter hemisphere; lower far-side)",
+      "spatialResolutionM": null,
+      "tileMatrixDefinitionId": null,
+      "urlTemplate": "/textures/high/pluto-2048.webp",
+      "imageMimeType": "image/webp",
+      "minZoom": 0,
+      "maxZoom": 4,
+      "timeDimension": {
+        "isTimeVarying": false,
+        "startUtc": "2015-07-14T00:00:00Z",
+        "endUtc": "2015-07-14T23:59:59Z",
+        "cadenceLabel": "2015 New Horizons flyby compilation",
+        "defaultDateStr": null
+      },
+      "processingLevel": "reference_compilation",
+      "freshnessPolicy": {
+        "updateCadenceSeconds": null,
+        "nearRealTimeMaxAgeSeconds": null,
+        "cacheTtlSeconds": 31536000,
+        "staleAfterSeconds": null,
+        "isNearRealTimeEligible": false
+      },
+      "legendSummary": "2015 New Horizons LORRI+MVIC compilation with un-imaged winter southern latitudes interpolated.",
+      "accessRestrictions": "Bundled offline asset (Public Domain NASA / JHUAPL).",
+      "limitations": ["Southern polar zone below -35 deg S was in winter darkness in July 2015."],
+      "provenance": {
+        "sourceName": "NASA / JHUAPL / SwRI (USGS)",
+        "sourceUrl": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_global_mosaic_300m",
+        "attribution": "NASA / JHUAPL / SwRI",
+        "license": "Public Domain"
+      },
+      "capabilities": {
+        "sourceFormat": "static_webp",
+        "supports3DGlobeOverlay": true,
+        "supports2DOpenLayersMap": true,
+        "supportsOpacityControl": true,
+        "supportsMissingTileFallback": false,
+        "browserDirectAllowed": true,
+        "corsSupported": true
+      }
+    }
+  ]
+}
