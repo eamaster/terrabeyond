@@ -1,14 +1,20 @@
 import rawCuratedDatasets from '../../../../scientific-data/curated-datasets.json' with { type: 'json' };
-import type {
-  DesignAlternative,
-  EngineeringEvidenceRequirement,
-  FeasibilityState,
-  MissionImpactAssessment,
-  MissionScenario,
-  SimulationState,
+import rawObservationRules from '../../../../scientific-data/observation-engineering-rules.json' with { type: 'json' };
+import { z } from 'zod';
+import {
+  type DesignAlternative,
+  type EngineeringEvidenceRequirement,
+  type FeasibilityState,
+  type MissionImpactAssessment,
+  type MissionScenario,
+  type SimulationState,
+  SPACECRAFT_SOLVER_CONFIG,
+  SpacecraftSubsystemCategorySchema,
+  SourceProvenanceSchema,
 } from '@terrabeyond/domain';
 import { getMissionEvidenceGraphStatus } from '../evidenceGraph.js';
 import { getResourcesForBody } from '../resources.js';
+import { buildSpacecraftFromModules } from './catalog.js';
 import { runDeterministicMissionSimulation } from './simulator.js';
 
 interface CuratedDatasetRef {
@@ -18,6 +24,29 @@ interface CuratedDatasetRef {
   modality: string;
 }
 
+const ObservationRuleSchema = z.object({
+  id: z.string().min(1),
+  targetBodyId: z.string().min(1),
+  environmentalParameter: z.string().min(1),
+  measuredQuantity: z.string().min(1),
+  subsystemCategory: SpacecraftSubsystemCategorySchema,
+  evidenceRelationship: z.enum(['quantitative_model', 'qualitative_research_recommendation']),
+  requirementStatement: z.string().min(1),
+  uncertaintySource: z.string().min(1),
+  recommendedObservationAction: z.string().min(1),
+  decisionThresholdNote: z.string().min(1),
+  validityLimitations: z.string().min(1),
+  supportingDatasetIds: z.array(z.string().min(1)),
+  provenance: SourceProvenanceSchema,
+});
+
+const OBSERVATION_RULES = z
+  .object({
+    schemaVersion: z.string().min(1),
+    rules: z.array(ObservationRuleSchema),
+  })
+  .parse(rawObservationRules).rules;
+
 const CURATED_DATASET_REFS = rawCuratedDatasets as unknown as CuratedDatasetRef[];
 
 function datasetsForTarget(bodyId: string): CuratedDatasetRef[] {
@@ -25,8 +54,8 @@ function datasetsForTarget(bodyId: string): CuratedDatasetRef[] {
 }
 
 /**
- * Link real scientific archive observations and physical target knowledge gaps directly
- * to spacecraft subsystems (`EngineeringEvidenceRequirement[]`).
+ * Link attributed scientific observation rules, curated archive records, and verified physical
+ * models to spacecraft subsystems without conflating dataset presence with evidence sufficiency.
  */
 export function evaluateObservationDrivenDesign(
   scenario: MissionScenario,
@@ -38,93 +67,83 @@ export function evaluateObservationDrivenDesign(
   const datasetIds = targetDatasets.map((d) => d.id);
   const links: EngineeringEvidenceRequirement[] = [];
 
-  if (scenario.destinationBodyId === 'mars') {
-    const sharadAndMons = datasetIds.filter(
-      (id) =>
-        id === 'urn:nasa:pds:mro-sharad-swim-mars' ||
-        id === 'urn:nasa:pds:odyssey-mons-hydrogen' ||
-        id === 'urn:nasa:pds:mars2020-moxie-o2',
-    );
-    links.push({
-      id: 'obs-mars-isru-overburden',
-      targetBodyId: 'mars',
-      environmentalParameter: 'Subsurface water-ice overburden depth (1-15 m blind zone)',
-      subsystemCategory: 'life_support',
-      requirementStatement: `Crewed ECLSS water closure (${(scenario.spacecraft.lifeSupport.waterRecyclingEfficiency * 100).toFixed(0)}%) assumes ${scenario.isruWaterReductionPct}% surface ISRU makeup reduction, which requires resolving 1-15 m ice overburden uncertainty.`,
-      uncertaintySource:
-        'Odyssey MONS senses <=1 m while SHARAD radar resolves >15 m depth, leaving a 1-15 m dielectric gap.',
-      recommendedObservationAction:
-        'Deploy orbital 100-300 MHz high-frequency GPR sounder precursor at candidate Arcadia/Deuteronilus ISRU sites.',
-      decisionThresholdNote:
-        'If overburden exceeds ~5-10 m, excavation mass scales up and closed-loop propellant/ECLSS delivery must carry full baseline makeup.',
-      supportingDatasetIds: sharadAndMons,
-      state: scenario.isruWaterReductionPct > 0 ? 'unsatisfied' : 'satisfied_within_model',
-    });
-  } else if (scenario.destinationBodyId === 'moon') {
-    const lunarIds = datasetIds.filter(
-      (id) =>
-        id === 'urn:nasa:pds:lro-lola-south-pole-dem' ||
-        id === 'urn:nasa:pds:lro-diviner-polar-thermal' ||
-        id === 'urn:nasa:pds:lro-lend-polar-hydrogen',
-    );
-    links.push({
-      id: 'obs-moon-psr-thermal-power',
-      targetBodyId: 'moon',
-      environmentalParameter:
-        'South-polar permanently shadowed crater thermal extremes (~40 K) & illumination cycles',
-      subsystemCategory: 'power_generation',
-      requirementStatement: `Orbital eclipse (${scenario.eclipseDurationHoursPerDay} h/d) and lunar PSR cold traps drive battery capacity (${scenario.spacecraft.energyStorage.totalCapacityWh} Wh) and radiator heater survival margins.`,
-      uncertaintySource:
-        'Sub-meter surface boulder slopes and localized PSR regolith ice heterogeneity remain unresolved at rover/lander landing scale.',
-      recommendedObservationAction:
-        'Target sub-meter stereo illumination & thermal inertia imaging of candidate south-polar ridges before lander sizing.',
-      decisionThresholdNote:
-        'Eclipse durations above 3-6 days without sunlit ridge tracking invalidate Li-Ion-only energy storage closure.',
-      supportingDatasetIds: lunarIds,
-      state:
-        simulation.minPowerBudget.energyStorageState === 'satisfied_within_model'
-          ? 'satisfied_within_model'
-          : 'unsatisfied',
-    });
+  const matchedRules = OBSERVATION_RULES.filter(
+    (r) => r.targetBodyId === scenario.destinationBodyId,
+  );
+
+  if (matchedRules.length > 0) {
+    for (const rule of matchedRules) {
+      let state: FeasibilityState = 'unknown';
+      if (rule.id === 'obs-mars-isru-overburden' && scenario.isruWaterReductionPct > 0) {
+        state = 'unsatisfied';
+      } else if (
+        rule.id === 'obs-moon-psr-thermal-power' &&
+        simulation.worstStoragePowerBudget.energyStorageState === 'unsatisfied'
+      ) {
+        state = 'unsatisfied';
+      }
+      links.push({
+        id: rule.id,
+        targetBodyId: rule.targetBodyId,
+        environmentalParameter: rule.environmentalParameter,
+        measuredQuantity: rule.measuredQuantity,
+        subsystemCategory: rule.subsystemCategory,
+        evidenceRelationship: rule.evidenceRelationship,
+        requirementStatement: rule.requirementStatement,
+        uncertaintySource: rule.uncertaintySource,
+        recommendedObservationAction: rule.recommendedObservationAction,
+        decisionThresholdNote: rule.decisionThresholdNote,
+        validityLimitations: rule.validityLimitations,
+        supportingDatasetIds: rule.supportingDatasetIds.filter((id) => datasetIds.includes(id)),
+        state,
+      });
+    }
   } else {
+    // Never mark satisfied solely because collection metadata exists; keep explicitly unknown.
     links.push({
       id: `obs-${scenario.destinationBodyId}-environment`,
       targetBodyId: scenario.destinationBodyId,
       environmentalParameter: `${scenario.destinationBodyId} environmental & remote-sensing evidence status`,
+      measuredQuantity:
+        datasetIds.length > 0
+          ? `Curated archive collections (${targetDatasets.map((d) => d.modality).join(', ')})`
+          : 'No curated local datasets in bundled archive',
       subsystemCategory: 'scientific_payload',
+      evidenceRelationship: 'qualitative_research_recommendation',
       requirementStatement:
         evidenceGraphStatus.status === 'unavailable'
           ? evidenceGraphStatus.reason
-          : 'Target environment tracked against curated PDS remote sensing records.',
+          : 'Curated macro-scale datasets exist, but local engineering design boundaries remain unvalidated.',
       uncertaintySource:
-        datasetIds.length > 0
-          ? 'Curated planetary datasets cover macro-scale properties; local engineering boundary conditions remain sparse.'
-          : 'Zero local surface engineering characterization datasets in bundled curated archive.',
+        'Collection availability in PDS/CMR does not establish spatial/temporal sufficiency for spacecraft engineering sizing.',
       recommendedObservationAction:
-        datasetIds.length > 0
-          ? 'Prioritize high-SNR orbital spectrometry & plasma/radiation field characterization ahead of capture/lander design.'
-          : 'Conduct precursor remote-sensing flyby/orbiter campaign before committing high-TRL surface architectures.',
+        'Acquire targeted orbital spectrometry, thermal inertia, and plasma/radiation characterization prior to Phase-B hardware sizing.',
       decisionThresholdNote:
-        'Absence of local radiation belt and compositional evidence forces subsystems into explicit unknown/unsupported states.',
+        'Absence of local engineering measurements keeps evidence sufficiency explicitly `unknown`.',
+      validityLimitations:
+        'Qualitative research link only; no validated quantitative transformation to subsystem margin exists.',
       supportingDatasetIds: datasetIds,
-      state: datasetIds.length > 0 ? 'satisfied_within_model' : 'unknown',
+      state: 'unknown',
     });
   }
 
-  // Always attach radiation & dust/power environmental link grounded in resources or telemetry.
   if (resources.length > 0) {
     const res = resources[0]!;
     links.push({
       id: `obs-${scenario.destinationBodyId}-resource-utilization`,
       targetBodyId: scenario.destinationBodyId,
-      environmentalParameter: `Local ISRU feedstock uncertainty (${res.resourceName})`,
+      environmentalParameter: `Remote/localized resource uncertainty (${res.resourceName})`,
+      measuredQuantity: `${res.category} (${res.evidenceStage})`,
       subsystemCategory: 'cargo_logistics',
-      requirementStatement: `${res.resourceName} classified as "${res.evidenceStage}"; ${res.missionImplication}`,
+      evidenceRelationship: 'qualitative_research_recommendation',
+      requirementStatement: `${res.resourceName} classified as "${res.evidenceStage}"; remote detection is NOT equivalent to confirmed accessible ISRU feedstock.`,
       uncertaintySource: `${res.accessibilitySummary} (${res.extractionEnergyNote})`,
       recommendedObservationAction:
-        'Acquire higher-resolution precursor dielectric/neutron spectra before committing ISRU cargo mass.',
+        'Validate deposit purity, overburden, and extraction energy via precursor surface/GPR measurements before reducing Earth-launched consumables.',
       decisionThresholdNote:
-        'Uncertain feedstock purity shifts system preference between Earth-carried cryogenic consumables and surface ISRU plants.',
+        'Unconfirmed feedstock accessibility forces keeping ISRU reduction conservative (0%) in baseline closure.',
+      validityLimitations:
+        'Qualitative logistics recommendation grounded in NASA resource intelligence catalog.',
       supportingDatasetIds: res.supportingDatasetIds,
       state: 'unknown',
     });
@@ -134,18 +153,22 @@ export function evaluateObservationDrivenDesign(
     id: `obs-${scenario.destinationBodyId}-heliocentric-solar`,
     targetBodyId: scenario.destinationBodyId,
     environmentalParameter: `Heliocentric irradiance (${simulation.minPowerBudget.solarFluxWM2.toFixed(1)} W/m^2 at ${simulation.minPowerBudget.heliocentricDistanceAu.toFixed(2)} AU)`,
+    measuredQuantity: 'IAU 2015 TSI at 1 AU (1361 W/m^2) scaled by inverse-square orbital radius',
     subsystemCategory: 'power_generation',
-    requirementStatement: `Solar irradiance scales by 1/r_AU^2; worst-case array + MMRTG margin is ${simulation.minPowerBudget.instantaneousNetPowerW.toFixed(0)} W.`,
+    evidenceRelationship: 'quantitative_model',
+    requirementStatement: `Solar irradiance scales strictly as 1/r_AU^2 along propagated states; minimum net bus power margin is ${simulation.minPowerBudget.instantaneousNetPowerW.toFixed(0)} W.`,
     uncertaintySource:
       scenario.destinationBodyId === 'mars'
-        ? 'Regional/global Mars dust optical depth (tau > 2) can attenuate surface solar flux beyond nominal inverse-square loss.'
-        : 'Pointing cosine degradation and radiation fluence vary across orbital beta angles.',
+        ? 'Regional/global Mars atmospheric dust optical depth (tau > 2) is omitted from orbital inverse-square scaling.'
+        : 'Cell radiation fluence and off-pointing beta-angle losses are parameterized via assumed loss factors.',
     recommendedObservationAction:
       scenario.destinationBodyId === 'mars'
-        ? 'Monitor seasonal Mars dust climatology and incorporate solar degradation margins before surface ops.'
-        : 'Maintain conservative system loss factors and nuclear auxiliary backups beyond 3 AU.',
+        ? 'Evaluate seasonal Mars dust optical depth climatology for surface solar arrays.'
+        : 'Retain conservative degradation factors and evaluate nuclear power beyond 3 AU.',
     decisionThresholdNote:
-      'Power balance crosses below zero below ~0.9x baseline margin without additional solar wing or nuclear capacity.',
+      'Power margin crosses into unsatisfied whenever total generation falls below nominal bus demand or battery energy depletes.',
+    validityLimitations:
+      'Quantitative inverse-square orbital flux model; omits local dust storms and terrain shadowing.',
     supportingDatasetIds: datasetIds.slice(0, 2),
     state: simulation.minPowerBudget.powerState,
   });
@@ -153,97 +176,150 @@ export function evaluateObservationDrivenDesign(
   return links;
 }
 
-/** Sweep key engineering parameters deterministically to locate feasibility decision boundaries. */
+/** Shared scenario variant evaluator used by both sensitivity sweeps and contingency checks. */
+export function evaluateScenarioVariant(
+  scenario: MissionScenario,
+  maxSteps: number = SPACECRAFT_SOLVER_CONFIG.sensitivityMaxSteps,
+) {
+  const sim = runDeterministicMissionSimulation(scenario, { maxSteps });
+  const hasHardFailure =
+    sim.lifecycle !== 'completed' ||
+    sim.constraints.some((c) => c.state === 'unsatisfied' || c.state === 'unsupported');
+  const hasCriticalUnknown = sim.constraints.some(
+    (c) => c.state === 'unknown' && c.category !== 'communications',
+  );
+  const hasUnknownOperationalConstraints = sim.constraints.some((c) => c.state === 'unknown');
+  const feasibleInModel = !hasHardFailure && !hasCriticalUnknown;
+
+  return {
+    sim,
+    feasibleInModel,
+    hasHardFailure,
+    hasCriticalUnknown,
+    hasUnknownOperationalConstraints,
+  };
+}
+
+/**
+ * Run coupled sensitivity sweeps separating hardware component quantity changes (which propagate
+ * into structural/dry/wet mass AND power), environmental degradation (power only), and orbit TOF.
+ */
 export function runEngineeringSensitivitySweep(
   scenario: MissionScenario,
 ): MissionImpactAssessment['sensitivitySweeps'] {
-  const baseArea = Math.max(10, scenario.spacecraft.power.solarArrayAreaM2 || 60);
-  const baseIsp = scenario.spacecraft.propulsion.ispSeconds;
+  const existingSolarMod = scenario.spacecraft.modules.find(
+    (m) => m.componentId === 'comp-pwr-solar-rosa',
+  );
+  const baseSolarCount = existingSolarMod?.enabled ? existingSolarMod.quantity : 1;
+
+  // 1. Component quantity sweep (couples solar wing dry mass + power + propellant mass!)
+  const sweepSolarWings = [1, 2, 3, 4].map((wingCount) => {
+    const hasEntry = scenario.spacecraft.modules.some(
+      (m) => m.componentId === 'comp-pwr-solar-rosa',
+    );
+    const nextModules = hasEntry
+      ? scenario.spacecraft.modules.map((m) =>
+          m.componentId === 'comp-pwr-solar-rosa'
+            ? { ...m, quantity: wingCount, enabled: true }
+            : m,
+        )
+      : [
+          ...scenario.spacecraft.modules,
+          { componentId: 'comp-pwr-solar-rosa', quantity: wingCount, enabled: true },
+        ];
+    const modScenario: MissionScenario = {
+      ...scenario,
+      spacecraft: buildSpacecraftFromModules(
+        scenario.spacecraft.id,
+        scenario.spacecraft.name,
+        nextModules,
+        {
+          pointingCosineFactor: scenario.spacecraft.power.pointingCosineFactor,
+          systemLossFactor: scenario.spacecraft.power.systemLossFactor,
+          degradationPerYearPct: scenario.spacecraft.power.degradationPerYearPct,
+          dryMassMarginPct: scenario.spacecraft.dryMassMarginPct,
+          reservePropellantPct: scenario.spacecraft.reservePropellantPct,
+        },
+      ),
+    };
+    const ev = evaluateScenarioVariant(modScenario);
+    return {
+      inputValue: wingCount,
+      wetMassKg: ev.sim.massBudget.wetMassTotalKg,
+      minPowerMarginW: ev.sim.minPowerBudget.instantaneousNetPowerW,
+      consumablesKg: ev.sim.consumablesBudget.totalConsumablesKg,
+      feasibleInModel: ev.feasibleInModel,
+      hasUnknownOperationalConstraints: ev.hasUnknownOperationalConstraints,
+    };
+  });
+
+  // 2. Environmental degradation sweep (alters effective system loss factor WITHOUT altering hardware mass)
+  const baseLoss = scenario.spacecraft.power.systemLossFactor;
+  const sweepDegradation = [0.5, 0.65, 0.8, 0.9, 1.0].map((lossFactor) => {
+    const modScenario: MissionScenario = {
+      ...scenario,
+      spacecraft: {
+        ...scenario.spacecraft,
+        power: { ...scenario.spacecraft.power, systemLossFactor: lossFactor },
+      },
+    };
+    const ev = evaluateScenarioVariant(modScenario);
+    return {
+      inputValue: lossFactor,
+      wetMassKg: ev.sim.massBudget.wetMassTotalKg,
+      minPowerMarginW: ev.sim.minPowerBudget.instantaneousNetPowerW,
+      consumablesKg: ev.sim.consumablesBudget.totalConsumablesKg,
+      feasibleInModel: ev.feasibleInModel,
+      hasUnknownOperationalConstraints: ev.hasUnknownOperationalConstraints,
+    };
+  });
+
+  // 3. Engineering orbit duration sweep (re-solves outbound & return trajectories + consumables)
   const baseTransit = scenario.outboundTransitDays;
-
-  const sweepSolar = [0.5, 0.75, 1.0, 1.25, 1.5].map((scale) => {
-    const area = Math.round(baseArea * scale);
-    const modScenario: MissionScenario = {
-      ...scenario,
-      spacecraft: {
-        ...scenario.spacecraft,
-        power: { ...scenario.spacecraft.power, solarArrayAreaM2: area },
-      },
-    };
-    const sim = runDeterministicMissionSimulation(modScenario, { maxSteps: 36 });
-    return {
-      inputValue: area,
-      wetMassKg: sim.massBudget.wetMassTotalKg,
-      minPowerMarginW: sim.minPowerBudget.instantaneousNetPowerW,
-      consumablesKg: sim.consumablesBudget.totalConsumablesKg,
-      feasibleInModel: sim.constraints.every(
-        (c) => c.state !== 'unsatisfied' && c.state !== 'unsupported',
-      ),
-    };
-  });
-
-  const sweepIsp = [280, 320, baseIsp, Math.max(400, baseIsp + 60), 450].map((isp) => {
-    const modScenario: MissionScenario = {
-      ...scenario,
-      spacecraft: {
-        ...scenario.spacecraft,
-        propulsion: { ...scenario.spacecraft.propulsion, ispSeconds: isp },
-      },
-    };
-    const sim = runDeterministicMissionSimulation(modScenario, { maxSteps: 36 });
-    return {
-      inputValue: isp,
-      wetMassKg: sim.massBudget.wetMassTotalKg,
-      minPowerMarginW: sim.minPowerBudget.instantaneousNetPowerW,
-      consumablesKg: sim.consumablesBudget.totalConsumablesKg,
-      feasibleInModel: sim.constraints.every(
-        (c) => c.state !== 'unsatisfied' && c.state !== 'unsupported',
-      ),
-    };
-  });
-
-  const sweepTransit = [0.75, 0.9, 1.0, 1.25, 1.5].map((scale) => {
+  const sweepTransit = [0.8, 0.9, 1.0, 1.15, 1.3].map((scale) => {
     const days = Math.max(2, Math.round(baseTransit * scale));
     const modScenario: MissionScenario = {
       ...scenario,
       outboundTransitDays: days,
     };
-    const sim = runDeterministicMissionSimulation(modScenario, { maxSteps: 36 });
+    const ev = evaluateScenarioVariant(modScenario);
     return {
       inputValue: days,
-      wetMassKg: sim.massBudget.wetMassTotalKg,
-      minPowerMarginW: sim.minPowerBudget.instantaneousNetPowerW,
-      consumablesKg: sim.consumablesBudget.totalConsumablesKg,
-      feasibleInModel: sim.constraints.every(
-        (c) => c.state !== 'unsatisfied' && c.state !== 'unsupported',
-      ),
+      wetMassKg: ev.sim.massBudget.wetMassTotalKg,
+      minPowerMarginW: ev.sim.minPowerBudget.instantaneousNetPowerW,
+      consumablesKg: ev.sim.consumablesBudget.totalConsumablesKg,
+      feasibleInModel: ev.feasibleInModel,
+      hasUnknownOperationalConstraints: ev.hasUnknownOperationalConstraints,
     };
   });
 
   return [
     {
-      parameterName: 'Solar Array Area',
-      unit: 'm²',
-      baselineValue: baseArea,
-      points: sweepSolar,
+      parameterName: 'Solar Array Wing Quantity (Coupled Mass & Power)',
+      sweepKind: 'component_quantity',
+      unit: 'wings',
+      baselineValue: baseSolarCount,
+      points: sweepSolarWings,
       decisionFlipNote:
-        'Crosses into unsatisfied power margin if array area shrinks below worst-case heliocentric load.',
+        'Each added GaAs wing adds +390 kg dry mass (plus margin/propellant) while raising 1-AU solar area by +60 m².',
     },
     {
-      parameterName: 'Propulsion Specific Impulse (Isp)',
-      unit: 's',
-      baselineValue: baseIsp,
-      points: sweepIsp,
+      parameterName: 'Solar Environmental Transmission / System Factor',
+      sweepKind: 'environmental_degradation',
+      unit: 'factor',
+      baselineValue: baseLoss,
+      points: sweepDegradation,
       decisionFlipNote:
-        'Higher Isp exponentially decreases Tsiolkovsky propellant fraction; storable vs cryogenic mass dominates.',
+        'Represents environmental attenuation (e.g., dust/radiation) without changing spacecraft hardware mass.',
     },
     {
       parameterName: 'Outbound Transit Duration',
+      sweepKind: 'engineering_parameter',
       unit: 'days',
       baselineValue: baseTransit,
       points: sweepTransit,
       decisionFlipNote:
-        'Shorter fast transits elevate delta-v quadratically while reducing crew consumables and GCR dose.',
+        'Alters real Lambert outbound & return planetary phasing, manoeuvre delta-v, consumables, and GCR dose.',
     },
   ];
 }
@@ -258,15 +334,16 @@ interface ContingencySpec {
 const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   {
     id: 'cont-solar-degradation-25',
-    label: 'Solar Array Dust / Radiation Degradation (-25% Effective Area)',
-    assumptionDisclosure: 'Assumed uniform 25% power output reduction; not weather prediction.',
+    label: 'Solar Array Dust / Radiation Degradation (-25% Effective Transmission)',
+    assumptionDisclosure:
+      'Assumed 25% reduction in effective systemLossFactor without changing hardware mass.',
     mutate: (s) => ({
       ...s,
       spacecraft: {
         ...s.spacecraft,
         power: {
           ...s.spacecraft.power,
-          solarArrayAreaM2: s.spacecraft.power.solarArrayAreaM2 * 0.75,
+          systemLossFactor: Math.max(0.1, s.spacecraft.power.systemLossFactor * 0.75),
         },
       },
     }),
@@ -274,7 +351,7 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   {
     id: 'cont-eclipse-double',
     label: 'Extended Orbital Eclipse (+100% Eclipse Hours/Day)',
-    assumptionDisclosure: 'Assumed doubled daily eclipse window (capped at 12 h/day).',
+    assumptionDisclosure: 'Assumed doubled educational daily eclipse window (capped at 12 h/day).',
     mutate: (s) => ({
       ...s,
       eclipseDurationHoursPerDay: Math.min(12, Math.max(2, s.eclipseDurationHoursPerDay * 2)),
@@ -282,15 +359,15 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   },
   {
     id: 'cont-radiator-loss-30',
-    label: 'Thermal Radiator Micrometeroid / Coating Loss (-30% Area)',
-    assumptionDisclosure: 'Assumed 30% drop in effective radiative surface area.',
+    label: 'Thermal Radiator Micrometeroid / Coating Loss (-30% Effective Emissivity)',
+    assumptionDisclosure: 'Assumed 30% drop in radiative coating emissivity without changing mass.',
     mutate: (s) => ({
       ...s,
       spacecraft: {
         ...s.spacecraft,
         thermal: {
           ...s.spacecraft.thermal,
-          radiatorAreaM2: s.spacecraft.thermal.radiatorAreaM2 * 0.7,
+          emissivity: Math.max(0.05, s.spacecraft.thermal.emissivity * 0.7),
         },
       },
     }),
@@ -298,7 +375,7 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   {
     id: 'cont-eclss-degraded-75',
     label: 'ECLSS Water Processor Partial Failure (75% Recovery)',
-    assumptionDisclosure: 'Assumed closed-loop water recovery drops to 75% mid-mission.',
+    assumptionDisclosure: 'Assumed closed-loop water recovery drops to 75% across mission.',
     mutate: (s) => ({
       ...s,
       spacecraft: {
@@ -316,7 +393,8 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   {
     id: 'cont-extended-stay-30pct',
     label: 'Delayed Return Window (+30% Orbital Stay)',
-    assumptionDisclosure: 'Assumed 30% longer destination orbital loiter awaiting alignment.',
+    assumptionDisclosure:
+      'Assumed 30% longer orbital loiter; re-solves independent return Lambert.',
     mutate: (s) => ({
       ...s,
       orbitalStayDays: Math.max(10, Math.round(s.orbitalStayDays * 1.3 + 15)),
@@ -333,7 +411,7 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   },
   {
     id: 'cont-prop-isp-drop-10pct',
-    label: 'Main Engine Mixture Shift / Boiloff (-10% Effective Isp)',
+    label: 'Main Engine Mixture Shift (-10% Effective Isp)',
     assumptionDisclosure: 'Assumed 10% degradation in effective specific impulse.',
     mutate: (s) => ({
       ...s,
@@ -349,7 +427,7 @@ const CONTINGENCY_SPECS: readonly ContingencySpec[] = [
   {
     id: 'cont-dry-mass-growth-25pct',
     label: 'Phase-A Dry Mass Growth (+25% Margin Allocation)',
-    assumptionDisclosure: 'Assumed dry mass margin growth from baseline to 25%.',
+    assumptionDisclosure: 'Assumed dry mass engineering margin growth to 25%.',
     mutate: (s) => ({
       ...s,
       spacecraft: {
@@ -383,13 +461,14 @@ export function runContingencyScenarios(
   const baseWet = baseline.massBudget.wetMassTotalKg;
   return CONTINGENCY_SPECS.map((spec) => {
     const mutated = spec.mutate(scenario);
-    const sim = runDeterministicMissionSimulation(mutated, { maxSteps: 30 });
+    const { sim } = evaluateScenarioVariant(mutated, 30);
     const failing = sim.constraints
       .filter((c) => c.state === 'unsatisfied' || c.state === 'unsupported')
       .map((c) => c.label);
 
     const hasUnsupported = sim.constraints.some((c) => c.state === 'unsupported');
-    const hasUnsatisfied = sim.constraints.some((c) => c.state === 'unsatisfied');
+    const hasUnsatisfied =
+      sim.lifecycle !== 'completed' || sim.constraints.some((c) => c.state === 'unsatisfied');
     const state: FeasibilityState = hasUnsupported
       ? 'unsupported'
       : hasUnsatisfied
@@ -408,31 +487,39 @@ export function runContingencyScenarios(
       state,
       wetMassDeltaKg,
       powerMarginW: sim.minPowerBudget.instantaneousNetPowerW,
-      batteryDeficitWh: Math.max(
-        0,
-        sim.minPowerBudget.eclipseEnergyDeficitWh - sim.minPowerBudget.usableStorageWh,
-      ),
+      batteryDeficitWh: sim.totalUnmetEnergyWh,
       affectedRequirements: failing,
     };
   });
 }
 
-/** Compute non-dominated Pareto front across `(wetMassKg, totalMissionDays)` for feasible designs. */
+/**
+ * Evaluate Pareto non-dominance over `(wetMassKg, totalMissionDays)` while explicitly separating
+ * infeasible, unsupported, and partially-evaluated (unknown constraints) alternatives.
+ * Requires >= 2 eligible alternatives to mark Pareto trade-front optimality.
+ */
 export function compareDesignAlternatives(alternatives: DesignAlternative[]): DesignAlternative[] {
+  const eligible = alternatives.filter(
+    (a) =>
+      a.wetMassKg !== null &&
+      a.unsatisfiedConstraintCount === 0 &&
+      (a.evaluationStatus === 'feasible_within_model' ||
+        a.evaluationStatus === 'partially_evaluated_unknowns'),
+  );
+
   return alternatives.map((alt) => {
-    const isCompleteFeasible =
-      alt.wetMassKg !== null &&
-      alt.unsatisfiedConstraintCount === 0 &&
-      alt.unsupportedOrUnknownCount === 0;
-    if (!isCompleteFeasible || alt.wetMassKg === null) {
+    if (
+      eligible.length < 2 ||
+      alt.wetMassKg === null ||
+      alt.unsatisfiedConstraintCount > 0 ||
+      alt.evaluationStatus === 'unsatisfied' ||
+      alt.evaluationStatus === 'unsupported'
+    ) {
       return { ...alt, isParetoOptimalMassVsDuration: false };
     }
 
-    const dominated = alternatives.some((other) => {
+    const dominated = eligible.some((other) => {
       if (other.id === alt.id || other.wetMassKg === null) return false;
-      if (other.unsatisfiedConstraintCount > 0 || other.unsupportedOrUnknownCount > 0) {
-        return false;
-      }
       const noWorse =
         other.wetMassKg <= alt.wetMassKg! && other.totalMissionDays <= alt.totalMissionDays;
       const strictlyBetter =

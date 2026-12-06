@@ -84,6 +84,10 @@ export interface LambertTransferResult {
   oneWayLightTimeMaxSec: number;
   endpointPositionResidualAu: number;
   converged: boolean;
+  initialPositionKm: Vector3;
+  initialVelocityKmS: Vector3;
+  finalPositionKm: Vector3;
+  finalVelocityKmS: Vector3;
   trajectoryEclipticAu: Vector3[];
   assumptions: string[];
   omittedPhysics: string[];
@@ -448,8 +452,13 @@ export function computeHohmannTransfer(
     const vTransPerigee = Math.sqrt(muEarth * (2 / rPark - 1 / aTrans));
     const vTransApogee = Math.sqrt(muEarth * (2 / rMoonOrbit - 1 / aTrans));
     const vMoon = Math.sqrt(muEarth / rMoonOrbit);
-    const dv1 = Math.abs(vTransPerigee - vPark);
-    const dv2 = missionClass === 'flyby' ? 0 : Math.abs(vMoon - vTransApogee) + 0.7; // LOI margin omitted on flyby
+    const isReturnFromMoon = dep.id === 'moon' && arr.id === 'earth';
+    const earthCapture = missionClass === 'flyby' ? 0 : Math.abs(vTransPerigee - vPark);
+    const lunarCapture = missionClass === 'flyby' ? 0 : Math.abs(vMoon - vTransApogee) + 0.7;
+    const dv1 = isReturnFromMoon
+      ? Math.abs(vMoon - vTransApogee) + 0.7
+      : Math.abs(vTransPerigee - vPark);
+    const dv2 = isReturnFromMoon ? earthCapture : lunarCapture;
     const totalDv = dv1 + dv2;
     const tofDays = (Math.PI * Math.sqrt((aTrans * aTrans * aTrans) / muEarth)) / SECONDS_PER_DAY;
     const { propellantMassKg, wetMassKg } = computeTsiolkovskyMass(
@@ -773,6 +782,10 @@ export function computeLambertMissionTransfer(
     oneWayLightTimeMaxSec: maxLt,
     endpointPositionResidualAu: lambert.residualAu,
     converged: lambert.converged,
+    initialPositionKm: r1Km,
+    initialVelocityKmS: lambert.v1KmS,
+    finalPositionKm: r2Km,
+    finalVelocityKmS: lambert.v2KmS,
     trajectoryEclipticAu,
     assumptions: [
       'Patched-conic two-body heliocentric transfer between planetary centre positions from Astronomy Engine.',

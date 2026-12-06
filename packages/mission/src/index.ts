@@ -2,6 +2,7 @@ export * from './trajectories.js';
 export * from './humanSurvival.js';
 export * from './resources.js';
 export * from './evidenceGraph.js';
+export * from './spacecraft/config.js';
 export * from './spacecraft/catalog.js';
 export * from './spacecraft/dependencies.js';
 export * from './spacecraft/budgets.js';

@@ -346,13 +346,34 @@ export const MassBudgetSchema = z.object({
   dryMassTotalKg: z.number().nonnegative(),
   reservesAndMarginsKg: z.number().nonnegative(),
   storedConsumablesKg: z.number().nonnegative(),
+  usablePropellantKg: z.number().nonnegative().nullable(),
+  reservePropellantKg: z.number().nonnegative().nullable(),
   propellantMassKg: z.number().nonnegative().nullable(),
   wetMassTotalKg: z.number().positive().nullable(),
   conservationResidualKg: z.number().nonnegative().nullable(),
+  tankCapacityDisclosure: z.string().min(1),
   isComplete: z.boolean(),
   incompleteReasons: z.array(z.string()),
 });
 export type MassBudget = z.infer<typeof MassBudgetSchema>;
+
+export const ManoeuvreLedgerEntrySchema = z.object({
+  id: z.string().min(1),
+  phaseId: z.string().min(1),
+  day: z.number().nonnegative(),
+  epochUtc: z.string().min(1),
+  modelId: z.string().min(1),
+  deltaVKmS: z.number().nonnegative(),
+  ispSeconds: z.number().positive(),
+  massBeforeKg: z.number().positive(),
+  massAfterKg: z.number().positive(),
+  propellantUsedKg: z.number().nonnegative(),
+  remainingPropellantKg: z.number().nonnegative(),
+  reservePropellantKg: z.number().nonnegative(),
+  assumptions: z.array(z.string().min(1)).min(1),
+  limitations: z.array(z.string().min(1)).min(1),
+});
+export type ManoeuvreLedgerEntry = z.infer<typeof ManoeuvreLedgerEntrySchema>;
 
 export const PowerBudgetSchema = z.object({
   heliocentricDistanceAu: z.number().positive(),
@@ -365,8 +386,15 @@ export const PowerBudgetSchema = z.object({
   dailyEnergyGeneratedWh: z.number().nonnegative(),
   dailyEnergyDemandWh: z.number().nonnegative(),
   eclipseEnergyDeficitWh: z.number().nonnegative(),
+  batteryChargedWh: z.number().nonnegative(),
+  batteryDischargedWh: z.number().nonnegative(),
+  curtailedGenerationWh: z.number().nonnegative(),
+  unmetDemandWh: z.number().nonnegative(),
   storageCapacityWh: z.number().nonnegative(),
   usableStorageWh: z.number().nonnegative(),
+  reserveSocFloorWh: z.number().nonnegative(),
+  minBatterySocWh: z.number().nonnegative(),
+  eclipseBasisDisclosure: z.string().min(1),
   powerState: FeasibilityStateSchema,
   energyStorageState: FeasibilityStateSchema,
 });
@@ -423,7 +451,14 @@ export const SimulationSampleSchema = z.object({
   elapsedDays: z.number().nonnegative(),
   epochUtc: z.string().min(1),
   phaseId: z.string().min(1),
+  referenceFrame: z.string().min(1),
+  propagationStatus: z.enum([
+    'propagated_keplerian',
+    'ephemeris_body_bound',
+    'geocentric_patched_keplerian',
+  ]),
   positionEclipticAu: Vector3Schema,
+  velocityEclipticKmS: Vector3Schema,
   velocityKmS: z.number().nonnegative(),
   distanceTravelledAu: z.number().nonnegative(),
   remainingDays: z.number().nonnegative(),
@@ -433,13 +468,24 @@ export const SimulationSampleSchema = z.object({
   powerGeneratedW: z.number().nonnegative(),
   powerDemandW: z.number().nonnegative(),
   batterySocWh: z.number().nonnegative(),
+  unmetEnergyWh: z.number().nonnegative(),
   remainingConsumablesKg: z.number().nonnegative(),
   remainingSpacecraftMassKg: z.number().positive(),
   cumulativeGcrSv: z.number().nonnegative().nullable(),
 });
 export type SimulationSample = z.infer<typeof SimulationSampleSchema>;
 
+export const SimulationSolverSettingsSchema = z.object({
+  lambertToleranceAu: z.number().positive(),
+  maxSteps: z.number().int().positive(),
+  deterministicSeed: z.number().int(),
+  outboundModel: z.string().min(1),
+  returnModel: z.string().min(1).nullable(),
+});
+export type SimulationSolverSettings = z.infer<typeof SimulationSolverSettingsSchema>;
+
 export const SimulationStateSchema = z.object({
+  runId: z.string().min(1),
   scenarioId: z.string().min(1),
   scenarioRevision: z.number().int().min(1),
   lifecycle: SimulationLifecycleStateSchema,
@@ -447,13 +493,18 @@ export const SimulationStateSchema = z.object({
   catalogVersion: z.string().min(1),
   progressPct: z.number().min(0).max(100),
   phases: z.array(MissionPhaseSchema),
+  manoeuvres: z.array(ManoeuvreLedgerEntrySchema),
   samples: z.array(SimulationSampleSchema),
   events: z.array(SimulationEventSchema),
   constraints: z.array(EngineeringConstraintSchema),
   massBudget: MassBudgetSchema,
   minPowerBudget: PowerBudgetSchema,
+  worstStoragePowerBudget: PowerBudgetSchema,
   thermalBudget: ThermalBudgetSchema,
   consumablesBudget: ConsumablesBudgetSchema,
+  totalUnmetEnergyWh: z.number().nonnegative(),
+  minBatterySocWh: z.number().nonnegative(),
+  solverSettings: SimulationSolverSettingsSchema,
   modelCredibilityIds: z.array(z.string().min(1)),
   warnings: z.array(z.string()),
   errors: z.array(z.string()),
@@ -466,11 +517,14 @@ export const EngineeringEvidenceRequirementSchema = z.object({
   id: z.string().min(1),
   targetBodyId: z.string().min(1),
   environmentalParameter: z.string().min(1),
+  measuredQuantity: z.string().min(1),
   subsystemCategory: SpacecraftSubsystemCategorySchema,
+  evidenceRelationship: z.enum(['quantitative_model', 'qualitative_research_recommendation']),
   requirementStatement: z.string().min(1),
   uncertaintySource: z.string().min(1),
   recommendedObservationAction: z.string().min(1),
   decisionThresholdNote: z.string().min(1),
+  validityLimitations: z.string().min(1),
   supportingDatasetIds: z.array(z.string()),
   state: FeasibilityStateSchema,
 });
@@ -478,6 +532,7 @@ export type EngineeringEvidenceRequirement = z.infer<typeof EngineeringEvidenceR
 
 export const DesignAlternativeSchema = z.object({
   id: z.string().min(1),
+  runId: z.string().min(1),
   label: z.string().min(1),
   savedAtUtc: z.string().min(1),
   scenario: MissionScenarioSchema,
@@ -489,6 +544,12 @@ export const DesignAlternativeSchema = z.object({
   highestMaturityWarningLevel: TechnologyMaturityLevelSchema,
   unsatisfiedConstraintCount: z.number().int().nonnegative(),
   unsupportedOrUnknownCount: z.number().int().nonnegative(),
+  evaluationStatus: z.enum([
+    'feasible_within_model',
+    'partially_evaluated_unknowns',
+    'unsatisfied',
+    'unsupported',
+  ]),
   isParetoOptimalMassVsDuration: z.boolean().default(false),
 });
 export type DesignAlternative = z.infer<typeof DesignAlternativeSchema>;
@@ -500,6 +561,11 @@ export const MissionImpactAssessmentSchema = z.object({
   sensitivitySweeps: z.array(
     z.object({
       parameterName: z.string().min(1),
+      sweepKind: z.enum([
+        'component_quantity',
+        'engineering_parameter',
+        'environmental_degradation',
+      ]),
       unit: z.string().min(1),
       baselineValue: z.number().finite(),
       points: z.array(
@@ -509,6 +575,7 @@ export const MissionImpactAssessmentSchema = z.object({
           minPowerMarginW: z.number().finite(),
           consumablesKg: z.number().nonnegative(),
           feasibleInModel: z.boolean(),
+          hasUnknownOperationalConstraints: z.boolean(),
         }),
       ),
       decisionFlipNote: z.string().min(1),
@@ -529,21 +596,36 @@ export const MissionImpactAssessmentSchema = z.object({
 });
 export type MissionImpactAssessment = z.infer<typeof MissionImpactAssessmentSchema>;
 
+export const SimulationRunEnvelopeSchema = z.object({
+  runId: z.string().min(1),
+  scenarioId: z.string().min(1),
+  scenarioRevision: z.number().int().min(1),
+  scenarioDigest: z.string().regex(/^[0-9a-f]{64}$/),
+  immutableScenarioSnapshot: MissionScenarioSchema,
+  engineVersion: z.string().min(1),
+  catalogVersion: z.string().min(1),
+  modelCredibilityIds: z.array(z.string().min(1)).min(1),
+  datasetIds: z.array(z.string()),
+  solverSettings: SimulationSolverSettingsSchema,
+  simulation: SimulationStateSchema,
+  impactAssessment: MissionImpactAssessmentSchema.nullable(),
+  createdAtUtc: z.string().min(1),
+});
+export type SimulationRunEnvelope = z.infer<typeof SimulationRunEnvelopeSchema>;
+
 export const ReproducibleSimulationManifestSchema = z.object({
   manifestType: z.literal('terrabeyond-mission-simulation-v3'),
   schemaVersion: z.string().min(1),
   engineVersion: z.string().min(1),
   catalogVersion: z.string().min(1),
   generatedAtUtc: z.string().min(1),
-  deterministicContentHash: z.string().min(8),
+  digestAlgorithm: z.literal('SHA-256'),
+  deterministicContentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  integrityNotice: z.string().min(1),
   referenceFrames: z.array(z.string().min(1)).min(1),
   timeSystem: z.literal('UTC'),
   units: z.literal('SI (kg, m, km, s, W, Wh, K, Sv)'),
-  solverSettings: z.object({
-    lambertToleranceAu: z.number().positive(),
-    maxSteps: z.number().int().positive(),
-    deterministicSeed: z.number().int(),
-  }),
+  solverSettings: SimulationSolverSettingsSchema,
   scenarioSnapshot: MissionScenarioSchema,
   simulationResultSnapshot: SimulationStateSchema,
   modelCredibilityIds: z.array(z.string().min(1)).min(1),

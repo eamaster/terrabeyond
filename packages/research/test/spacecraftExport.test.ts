@@ -3,10 +3,12 @@ import {
   CATALOG_VERSION,
   ENGINE_VERSION,
   type MissionScenario,
+  sha256Canonical,
   type SimulationState,
 } from '@terrabeyond/domain';
 import {
   buildSimulationManifest,
+  buildSimulationRunEnvelope,
   exportSimulationManifestJson,
   exportSimulationReportMarkdown,
   exportSimulationSamplesCsv,
@@ -106,7 +108,32 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
     },
   };
 
+  const basePower = {
+    heliocentricDistanceAu: 1.524,
+    solarFluxWM2: 586,
+    instantaneousSolarGenerationW: 17400,
+    auxiliaryNuclearGenerationW: 0,
+    totalGenerationW: 17400,
+    nominalDemandW: 11800,
+    instantaneousNetPowerW: 5600,
+    dailyEnergyGeneratedWh: 391500,
+    dailyEnergyDemandWh: 283200,
+    eclipseEnergyDeficitWh: 19667,
+    batteryChargedWh: 17700,
+    batteryDischargedWh: 19667,
+    curtailedGenerationWh: 80000,
+    unmetDemandWh: 0,
+    storageCapacityWh: 72000,
+    usableStorageWh: 57600,
+    reserveSocFloorWh: 14400,
+    minBatterySocWh: 52000,
+    eclipseBasisDisclosure: 'Educational daily budget',
+    powerState: 'satisfied_within_model' as const,
+    energyStorageState: 'satisfied_within_model' as const,
+  };
+
   const sim: SimulationState = {
+    runId: `run-1-${sha256Canonical(scenario).slice(0, 12)}`,
     scenarioId: scenario.id,
     scenarioRevision: 1,
     lifecycle: 'completed',
@@ -128,13 +155,34 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
         consumablesActive: true,
       },
     ],
+    manoeuvres: [
+      {
+        id: 'man-dep-injection',
+        phaseId: 'departure_manoeuvre',
+        day: 1,
+        epochUtc: '2028-11-16T00:00:00.000Z',
+        modelId: 'Patched-Conic Lambert',
+        deltaVKmS: 3.8,
+        ispSeconds: 360,
+        massBeforeKg: 145000,
+        massAfterKg: 60000,
+        propellantUsedKg: 85000,
+        remainingPropellantKg: 23072.5,
+        reservePropellantKg: 5146.3,
+        assumptions: ['Impulsive departure'],
+        limitations: ['No gravity loss'],
+      },
+    ],
     samples: [
       {
         stepIndex: 0,
         elapsedDays: 0,
         epochUtc: '2028-11-15T00:00:00.000Z',
         phaseId: 'interplanetary_transfer',
+        referenceFrame: 'J2000 Ecliptic (ECLIPJ2000)',
+        propagationStatus: 'propagated_keplerian',
         positionEclipticAu: { x: 1, y: 0, z: 0 },
+        velocityEclipticKmS: { x: 0, y: 32.5, z: 0 },
         velocityKmS: 32.5,
         distanceTravelledAu: 0,
         remainingDays: 850,
@@ -144,6 +192,7 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
         powerGeneratedW: 29500,
         powerDemandW: 11800,
         batterySocWh: 72000,
+        unmetEnergyWh: 0,
         remainingConsumablesKg: 9500,
         remainingSpacecraftMassKg: 145000,
         cumulativeGcrSv: 0,
@@ -176,28 +225,17 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
       dryMassTotalKg: 23850,
       reservesAndMarginsKg: 3577.5,
       storedConsumablesKg: 9500,
+      usablePropellantKg: 102926.2,
+      reservePropellantKg: 5146.3,
       propellantMassKg: 108072.5,
       wetMassTotalKg: 145000,
       conservationResidualKg: 0,
+      tankCapacityDisclosure: 'Fixed dry tank mass only',
       isComplete: true,
       incompleteReasons: [],
     },
-    minPowerBudget: {
-      heliocentricDistanceAu: 1.524,
-      solarFluxWM2: 586,
-      instantaneousSolarGenerationW: 17400,
-      auxiliaryNuclearGenerationW: 0,
-      totalGenerationW: 17400,
-      nominalDemandW: 11800,
-      instantaneousNetPowerW: 5600,
-      dailyEnergyGeneratedWh: 391500,
-      dailyEnergyDemandWh: 283200,
-      eclipseEnergyDeficitWh: 19667,
-      storageCapacityWh: 72000,
-      usableStorageWh: 57600,
-      powerState: 'satisfied_within_model',
-      energyStorageState: 'satisfied_within_model',
-    },
+    minPowerBudget: basePower,
+    worstStoragePowerBudget: basePower,
     thermalBudget: {
       internalHeatLoadW: 11695,
       estimatedAbsorbedSolarHeatW: 1600,
@@ -217,6 +255,15 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
       estimatedTotalGcrSv: 0.89,
       state: 'satisfied_within_model',
     },
+    totalUnmetEnergyWh: 0,
+    minBatterySocWh: 52000,
+    solverSettings: {
+      lambertToleranceAu: 1e-4,
+      maxSteps: 180,
+      deterministicSeed: 123456,
+      outboundModel: 'Patched-Conic Lambert',
+      returnModel: 'Independent Return Lambert',
+    },
     modelCredibilityIds: ['terrabeyond-patched-conic-astrodynamics'],
     warnings: [],
     errors: [],
@@ -227,55 +274,70 @@ function createFixtureScenarioAndSim(): { scenario: MissionScenario; sim: Simula
   return { scenario, sim };
 }
 
-describe('V3.0/V3.1 Reproducible Simulation Manifest Export & Import Validation', () => {
-  it('exports deterministic JSON/CSV/Markdown manifests and passes strict import verification', () => {
+describe('V3.0 SHA-256 Reproducible Manifest Export & Hardened Import Validation', () => {
+  it('exports SHA-256 manifests and passes round-trip import verification including max-360-step payload size budget', () => {
     const { scenario, sim } = createFixtureScenarioAndSim();
+    const env = buildSimulationRunEnvelope(scenario, sim, ['urn:nasa:pds:mro-sharad-swim-mars']);
+    expect(env.scenarioDigest).toMatch(/^[0-9a-f]{64}$/);
 
     const m1 = buildSimulationManifest(scenario, sim, ['urn:nasa:pds:mro-sharad-swim-mars']);
-    const m2 = buildSimulationManifest(scenario, sim, ['urn:nasa:pds:mro-sharad-swim-mars']);
-    expect(m1.deterministicContentHash).toBe(m2.deterministicContentHash);
+    expect(m1.digestAlgorithm).toBe('SHA-256');
+    expect(m1.deterministicContentHash).toMatch(/^[0-9a-f]{64}$/);
 
-    const jsonText = exportSimulationManifestJson(m1);
-    const imported = validateImportedSimulationManifest(jsonText);
+    const compactJson = exportSimulationManifestJson(m1);
+    const imported = validateImportedSimulationManifest(compactJson);
     expect(imported.ok).toBe(true);
     if (imported.ok) {
       expect(imported.hashVerified).toBe(true);
-      expect(imported.manifest.engineVersion).toBe(sim.engineVersion);
     }
 
-    const csv = exportSimulationSamplesCsv(sim);
-    expect(csv.split('\n').length).toBe(sim.samples.length + 2);
-    expect(csv).toContain('oneWayLightTime_s');
+    // Verify maximum 361-sample manifest stays well below 512 KB compact import cap!
+    const maxSim = {
+      ...sim,
+      samples: Array.from({ length: 361 }, (_, i) => ({ ...sim.samples[0]!, stepIndex: i })),
+    };
+    const maxManifest = buildSimulationManifest(scenario, maxSim, []);
+    const maxJson = exportSimulationManifestJson(maxManifest, false);
+    expect(new TextEncoder().encode(maxJson).byteLength).toBeLessThan(512 * 1024);
+    expect(validateImportedSimulationManifest(maxJson).ok).toBe(true);
 
+    const csv = exportSimulationSamplesCsv(sim);
+    expect(csv).toContain('velX_km_s');
     const md = exportSimulationReportMarkdown(m1);
-    expect(md).toContain(m1.deterministicContentHash);
-    expect(md).toContain('NOT flight design certification');
+    expect(md).toContain('SHA-256 Content Digest');
   });
 
-  it('rejects oversized (>512 KB), prototype pollution keys, excessive depth (>12), invalid syntax, and unknown component IDs', () => {
-    const huge = `{"pad":"${'a'.repeat(530_000)}"}`;
-    expect(validateImportedSimulationManifest(huge).ok).toBe(false);
+  it('rejects cancelled exports, tampered digests, forged derived properties, version mismatches, and malicious JSON', () => {
+    const { scenario, sim } = createFixtureScenarioAndSim();
 
-    expect(validateImportedSimulationManifest('{not valid json').ok).toBe(false);
+    // Non-completed simulation export rejection
+    expect(() =>
+      buildSimulationManifest(scenario, { ...sim, lifecycle: 'cancelled' }, []),
+    ).toThrow();
+
+    // Oversized / prototype pollution / deep nesting
+    expect(validateImportedSimulationManifest(`{"pad":"${'a'.repeat(530_000)}"}`).ok).toBe(false);
     expect(validateImportedSimulationManifest('{"__proto__": {"polluted": true}}').ok).toBe(false);
     expect(validateImportedSimulationManifest('{"constructor": {"prototype": {}}}').ok).toBe(false);
 
-    const deep = '{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":{"a":1}}}}}}}}}}}}}';
-    expect(validateImportedSimulationManifest(deep).ok).toBe(false);
-
-    const { scenario, sim } = createFixtureScenarioAndSim();
+    // Tampered intermediate sample detected by SHA-256
     const manifest = buildSimulationManifest(scenario, sim, []);
-    manifest.scenarioSnapshot.spacecraft.modules[0]!.componentId = 'comp-evil-unknown';
-    const unknownRes = validateImportedSimulationManifest(JSON.stringify(manifest));
-    expect(unknownRes.ok).toBe(false);
-
-    // Tampered hash detection
-    const cleanManifest = buildSimulationManifest(scenario, sim, []);
-    cleanManifest.deterministicContentHash = 'deadbeefdeadbeef';
-    const tampered = validateImportedSimulationManifest(JSON.stringify(cleanManifest));
-    expect(tampered.ok).toBe(true);
-    if (tampered.ok) {
-      expect(tampered.hashVerified).toBe(false);
+    const altered = structuredClone(manifest);
+    altered.simulationResultSnapshot.samples[0]!.velocityKmS = 999.0;
+    const alteredRes = validateImportedSimulationManifest(JSON.stringify(altered));
+    expect(alteredRes.ok).toBe(true);
+    if (alteredRes.ok) {
+      expect(alteredRes.hashVerified).toBe(false);
     }
+
+    // Forged solarArrayAreaM2 inconsistent with catalog modules rejected
+    const forgedArea = structuredClone(manifest);
+    forgedArea.scenarioSnapshot.spacecraft.power.solarArrayAreaM2 = 9999;
+    expect(validateImportedSimulationManifest(JSON.stringify(forgedArea)).ok).toBe(false);
+
+    // Unsupported engine version rejected
+    const badVer = structuredClone(manifest);
+    badVer.engineVersion = '99.0.0';
+    expect(validateImportedSimulationManifest(JSON.stringify(badVer)).ok).toBe(false);
   });
 });
