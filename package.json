@@ -1,0 +1,53 @@
+{
+  "name": "terrabeyond",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TerraBeyond — Open-source 3D solar system observatory and planetary scientific intelligence platform",
+  "license": "MIT",
+  "packageManager": "pnpm@10.15.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @terrabeyond/web dev",
+    "dev:worker": "pnpm --filter @terrabeyond/worker dev",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check \"packages/*/src/**/*.{ts,tsx}\" \"apps/*/src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"benchmarks/*.ts\"",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run --project unit",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run --project integration",
+    "test:science": "tsx benchmarks/run-benchmarks.ts",
+    "test:3d": "playwright test tests/e2e/observatory-3d.spec.ts",
+    "test:e2e": "playwright test",
+    "test:offline": "playwright test tests/e2e/offline-pwa.spec.ts",
+    "test:performance": "node scripts/check-perf-budgets.mjs",
+    "test:security": "node scripts/scan-secrets-and-audit.mjs",
+    "build": "pnpm --filter @terrabeyond/web build",
+    "deploy:dry-run": "pnpm --filter @terrabeyond/worker deploy:dry-run",
+    "verify": "node scripts/verify-all.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
+    "@vitest/coverage-v8": "^3.2.7",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.7"
+  }
+}

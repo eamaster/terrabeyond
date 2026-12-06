@@ -1,0 +1,115 @@
+[
+  {
+    "id": "res-moon-psr-water-ice",
+    "bodyId": "moon",
+    "resourceName": "South Polar PSR Water Ice & Volatiles",
+    "category": "water_ice",
+    "evidenceStage": "detected_in_situ_localized",
+    "concentrationEstimate": "0.5 to 5.6 +/- 2.9 wt% water ice in top ~1-2 m at Cabeus LCROSS impact site; laterally heterogeneous elsewhere.",
+    "accessibilitySummary": "Requires operations inside 35-95 K permanently shadowed craters with steep wall slopes (10-28 deg) and zero direct solar illumination.",
+    "extractionEnergyNote": "Thermal sublimation or cryo-excavation in 40 K abrasive regolith; power beaming or nuclear/elevated solar rim relays required.",
+    "trlEstimate": 4,
+    "planetaryProtectionNote": "COSPAR Category II (moon); polar cold traps hold unique scientific volatile records requiring contamination control.",
+    "missionImplication": "If confirmed at >2 wt% over accessible slopes, could supply LOX/LH2 propellant and crew water, reducing Earth-launch gear ratio.",
+    "supportingDatasetIds": [
+      "urn:nasa:pds:lro-lend-polar-hydrogen",
+      "urn:nasa:pds:lro-diviner-polar-thermal",
+      "urn:nasa:pds:lro-minirf-polar-cpr"
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "Colaprete et al. (2010, Science) / LRO PDS Archive",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/",
+      "attribution": "NASA / PDS",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "res-mars-midlat-buried-ice",
+    "bodyId": "mars",
+    "resourceName": "Mid-Latitude Buried Water-Ice Sheets (Arcadia / Utopia)",
+    "category": "water_ice",
+    "evidenceStage": "remotely_inferred_and_scarps_observed",
+    "concentrationEstimate": "High-purity (>70-90 vol%) glacial ice observed at exposed scarps and inferred via SHARAD dielectric permittivity (~3.1).",
+    "accessibilitySummary": "CRITICAL UNCERTAINTY: Depth of dry regolith overburden in the 1-15 m blind zone between MONS (~1 m) and SHARAD (~15 m) dictates drill vs excavator architecture.",
+    "extractionEnergyNote": "Rodriguez well melting or overburden stripping + melting; thermal loss scales strongly with overburden depth and ambient ~200 K regolith.",
+    "trlEstimate": 4,
+    "planetaryProtectionNote": "COSPAR Category IVb/IVc Special Region checks apply if liquid water or habitable brines could be generated during thermal extraction.",
+    "missionImplication": "Primary candidate for Mars Sabatier CH4/O2 return propellant ISRU; 1-15 m overburden uncertainty directly drives habitat/ISRU power mass.",
+    "supportingDatasetIds": [
+      "urn:nasa:pds:mro-sharad-swim-mars",
+      "urn:nasa:pds:mro-hirise-ice-scarps",
+      "urn:nasa:pds:odyssey-mons-hydrogen"
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA Mars SWIM / Dundas et al. (2018, Science)",
+      "sourceUrl": "https://swim.psi.edu/",
+      "attribution": "PSI / NASA / UArizona",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "res-mars-atmospheric-co2",
+    "bodyId": "mars",
+    "resourceName": "Atmospheric CO2 (95.1% Atmosphere)",
+    "category": "atmospheric_resource",
+    "evidenceStage": "demonstrated_in_situ",
+    "concentrationEstimate": "95.1% CO2 at ~6.36 mbar surface pressure (globally available regardless of landing latitude).",
+    "accessibilitySummary": "Demonstrated in situ by Perseverance MOXIE (produced >120 g O2 via solid-oxide electrolysis at ~800 C).",
+    "extractionEnergyNote": "High continuous electrical power required for compression (~6 mbar to ~1 bar) and 800 C SOXE stack operation.",
+    "trlEstimate": 6,
+    "planetaryProtectionNote": "Minimal forward-contamination amplification from atmospheric gas intake with HEPA filtration.",
+    "missionImplication": "Decouples O2 oxidiser production from uncertain subsurface water mining; CH4 fuel production still requires H2 feedstock or water ice.",
+    "supportingDatasetIds": ["urn:nasa:pds:mro-crism-hydrated-minerals"],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA Mars 2020 MOXIE / Hecht et al. (2022)",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / MIT",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "res-moon-regolith-oxygen",
+    "bodyId": "moon",
+    "resourceName": "Silicate / Ilmenite Regolith Bound Oxygen",
+    "category": "minerals",
+    "evidenceStage": "detected_returned_samples",
+    "concentrationEstimate": "~40-45 wt% chemically bound O in lunar silicates/oxides (Apollo & Chang'e returned samples).",
+    "accessibilitySummary": "Ubiquitous globally (no PSR cold-trap constraint), avoiding polar topography hazards.",
+    "extractionEnergyNote": "Molten regolith electrolysis (1600 C) or hydrogen/carbothermal reduction requires high process heat (~10-20 kWh/kg O2).",
+    "trlEstimate": 3,
+    "planetaryProtectionNote": "COSPAR Category II.",
+    "missionImplication": "Fallback oxygen pathway if polar water ice proves difficult to mine or heavily contaminated with H2S/Hg.",
+    "supportingDatasetIds": ["urn:nasa:pds:lro-lola-south-pole-dem"],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA Lunar Sourcebook / Apollo Sample Catalog",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA JSC / LPI",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "res-mercury-polar-volatiles",
+    "bodyId": "mercury",
+    "resourceName": "North Polar Crater Water-Ice & Dark Organics",
+    "category": "water_ice",
+    "evidenceStage": "remotely_detected",
+    "concentrationEstimate": "Meter-scale radar-bright deposits beneath ~10-20 cm low-albedo organic/volatile lag in north polar craters.",
+    "accessibilitySummary": "Extreme delta-v and solar thermal environment outside shadowed craters make human ISRU non-viable with foreseeable propulsion.",
+    "extractionEnergyNote": "Not evaluated for crewed extraction.",
+    "trlEstimate": 1,
+    "planetaryProtectionNote": "COSPAR Category I/II.",
+    "missionImplication": "High scientific value for inner-solar-system volatile delivery history; not a near-term human logistics resource.",
+    "supportingDatasetIds": ["urn:nasa:pds:messenger-mercury-polar-volatiles"],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "MESSENGER PDS Archive / Lawrence et al. (2013)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+      "attribution": "JHUAPL / NASA",
+      "license": "Public Domain"
+    }
+  }
+]

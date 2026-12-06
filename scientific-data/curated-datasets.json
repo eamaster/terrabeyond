@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "urn:nasa:pds:lro-lola-south-pole-dem",
+    "title": "LRO LOLA South Polar Gridded Elevation & Slope Mosaic (80S-90S)",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["moon"],
+    "missionIds": ["lro"],
+    "instrumentIds": ["lro-lola"],
+    "observableQuantities": ["surface_elevation", "slope", "permanent_shadow_mask"],
+    "modality": "laser_altimetry",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 5,
+      "unit": "m",
+      "condition": "5-20 m/pixel south polar stereographic DEM",
+      "classification": "derived",
+      "provenance": {
+        "sourceName": "NASA PDS LOLA",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+        "attribution": "NASA GSFC / PDS Geosciences",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2009-07-13T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Lunar south polar cap (80S to 90S, 0 to 360E); global lower-resolution grids also archived.",
+    "footprints": [
+      {
+        "id": "moon-sp-psr",
+        "targetBodyId": "moon",
+        "regionName": "South Polar Permanently Shadowed Regions (Shackleton / Cabeus / Faustini)",
+        "latMinDeg": -90,
+        "latMaxDeg": -78,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 20,
+        "coverageFractionPct": 98
+      }
+    ],
+    "datasetVersion": "LDEM_80S_20M",
+    "classification": "derived",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Near-complete polar coverage due to LRO polar orbit; inter-track interpolation needed in steepest crater walls.",
+      "validityDomain": "Surface topography only; provides illumination geometry, NOT direct volatile detection.",
+      "knownBiasesOrCaveats": [
+        "Altimetry confirms permanent shadow geometry rather than ice presence."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (LOLA)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+      "attribution": "NASA GSFC / PDS",
+      "datasetIdentifier": "LRO-L-LOLA-4-GDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:lro-diviner-polar-thermal",
+    "title": "LRO Diviner Lunar Polar Annual Max/Min Bolometric Temperature Maps",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["moon"],
+    "missionIds": ["lro"],
+    "instrumentIds": ["lro-diviner"],
+    "observableQuantities": ["surface_temperature", "cold_trap_stability"],
+    "modality": "thermal_radiometry",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 240,
+      "unit": "m",
+      "condition": "240 m/pixel polar grid",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Diviner",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/diviner.htm",
+        "attribution": "UCLA / NASA / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2009-07-05T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Global diurnal and polar (< 110 K water-ice stability boundary) thermal maps.",
+    "footprints": [
+      {
+        "id": "moon-sp-thermal",
+        "targetBodyId": "moon",
+        "regionName": "South Polar Cold Traps (<110 K)",
+        "latMinDeg": -90,
+        "latMaxDeg": -75,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 240,
+        "coverageFractionPct": 96
+      }
+    ],
+    "datasetVersion": "DLRE_GDR_POLAR",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Multi-year seasonal accumulation captures winter/summer extrema.",
+      "validityDomain": "Senses upper millimetres of regolith skin temperature; sub-pixel rough crater shadows can skew mean pixel temperature.",
+      "knownBiasesOrCaveats": [
+        "Thermal stability (<110 K) indicates where surface water ice could persist, not guaranteed ice abundance."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (Diviner)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/diviner.htm",
+      "attribution": "UCLA / NASA / PDS",
+      "datasetIdentifier": "LRO-L-DLRE-5-GDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:lro-lend-polar-hydrogen",
+    "title": "LRO LEND Collimated Epithermal Neutron Hydrogen-Equivalent Map",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["moon"],
+    "missionIds": ["lro"],
+    "instrumentIds": ["lro-lend"],
+    "observableQuantities": ["hydrogen_abundance", "water_equivalent_hydrogen"],
+    "modality": "neutron_spectroscopy",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 10000,
+      "unit": "m",
+      "condition": "~10 km spatial FWHM; ~0.5-1.0 m depth sensitivity",
+      "classification": "derived",
+      "uncertainty": {
+        "plusMinus": 0.15,
+        "unit": "wt% WEH",
+        "notes": "Collimated background & solar-wind H vs H2O degeneracy"
+      },
+      "provenance": {
+        "sourceName": "NASA PDS LEND",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lend.htm",
+        "attribution": "IKI / NASA / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2009-09-01T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Global and polar epithermal neutron suppression maps.",
+    "footprints": [
+      {
+        "id": "moon-sp-lend",
+        "targetBodyId": "moon",
+        "regionName": "South Polar Region (Cabeus / Haworth / Shoemaker)",
+        "latMinDeg": -90,
+        "latMaxDeg": -75,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 10000,
+        "coverageFractionPct": 100
+      }
+    ],
+    "datasetVersion": "LEND_ALD_V1",
+    "classification": "derived",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Continuous orbital mapping provides full polar neutron suppression statistics.",
+      "validityDomain": "Cannot resolve crater-floor sub-kilometre ice patches or distinguish H2O from OH/implanted H below 10 km scale.",
+      "knownBiasesOrCaveats": ["10 km resolution mixes sunlit crater rims and shadowed floors."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (LEND)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lend.htm",
+      "attribution": "IKI / NASA / PDS",
+      "datasetIdentifier": "LRO-L-LEND-5-ALD-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:lro-minirf-polar-cpr",
+    "title": "LRO Mini-RF S-Band Bistatic & Monostatic Circular Polarization Ratio",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["moon"],
+    "missionIds": ["lro"],
+    "instrumentIds": ["lro-minirf"],
+    "observableQuantities": ["radar_cpr", "subsurface_dielectric_scatter"],
+    "modality": "sar_radar",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 30,
+      "unit": "m",
+      "condition": "30-150 m/pixel SAR strips",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Mini-RF",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/minirf.htm",
+        "attribution": "JHUAPL / NASA / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2009-07-01T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Targeted polar and equatorial radar swaths (partial south polar coverage in bistatic mode).",
+    "footprints": [
+      {
+        "id": "moon-sp-minirf",
+        "targetBodyId": "moon",
+        "regionName": "Selected South Polar Craters (Cabeus / Shackleton)",
+        "latMinDeg": -89.5,
+        "latMaxDeg": -80,
+        "lonMinDeg": -90,
+        "lonMaxDeg": 90,
+        "spatialResolutionM": 30,
+        "coverageFractionPct": 62
+      }
+    ],
+    "datasetVersion": "MINIRF_CDR_V2",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Monostatic transmitter ended in 2010; subsequent observations use Earth-transmitted bistatic mode.",
+      "validityDomain": "High CPR can arise from EITHER coherent backscatter in clean water ice OR blocky crater ejecta roughness — non-unique!",
+      "knownBiasesOrCaveats": [
+        "Ambiguous between blocky rock roughness and water ice without multi-angle bistatic phase curves."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (Mini-RF)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/minirf.htm",
+      "attribution": "JHUAPL / NASA / PDS",
+      "datasetIdentifier": "LRO-L-MRFLRO-4-CDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:mro-sharad-swim-mars",
+    "title": "MRO SHARAD Subsurface Radar Sounding & Mars SWIM Ice Consistency Map",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mars"],
+    "missionIds": ["mro"],
+    "instrumentIds": ["mro-sharad"],
+    "observableQuantities": [
+      "subsurface_ice_thickness",
+      "dielectric_permittivity",
+      "buried_reflector_depth"
+    ],
+    "modality": "radar_sounding",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 500,
+      "unit": "m",
+      "condition": "Lateral ~300-1000 m; vertical ~15 m (blind to top ~5-15 m overburden)",
+      "classification": "derived",
+      "uncertainty": {
+        "plusMinus": 10,
+        "unit": "m",
+        "notes": "Vertical dielectric delay ambiguity and 0-15 m surface clutter blind zone"
+      },
+      "provenance": {
+        "sourceName": "NASA PDS SHARAD / PSI Mars SWIM",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/sharad.htm",
+        "attribution": "ASI / NASA / PSI SWIM",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2006-12-01T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Dense mid-latitude tracks across Arcadia Planitia, Deuteronilus Mensae, Phlegra Montes, and polar layered deposits.",
+    "footprints": [
+      {
+        "id": "mars-arcadia",
+        "targetBodyId": "mars",
+        "regionName": "Arcadia Planitia (35N-50N, 170E-200E)",
+        "latMinDeg": 35,
+        "latMaxDeg": 50,
+        "lonMinDeg": 165,
+        "lonMaxDeg": 205,
+        "spatialResolutionM": 500,
+        "coverageFractionPct": 82
+      },
+      {
+        "id": "mars-utopia",
+        "targetBodyId": "mars",
+        "regionName": "Utopia Planitia (40N-52N, 80E-125E)",
+        "latMinDeg": 40,
+        "latMaxDeg": 52,
+        "lonMinDeg": 80,
+        "lonMaxDeg": 125,
+        "spatialResolutionM": 500,
+        "coverageFractionPct": 78
+      }
+    ],
+    "datasetVersion": "SWIM_R4_2023",
+    "classification": "derived",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Strong coverage across northern mid-latitudes; southern mid-latitudes have rougher terrain clutter.",
+      "validityDomain": "20 MHz SHARAD cannot cleanly separate shallow (<10-15 m) ice-top interfaces from surface clutter.",
+      "knownBiasesOrCaveats": [
+        "Crucial 1-15 m depth gap exists between Odyssey MONS (~1 m) and SHARAD (~15 m) for human ISRU excavation."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS SHARAD & Mars SWIM",
+      "sourceUrl": "https://swim.psi.edu/",
+      "attribution": "Planetary Science Institute / NASA / ASI",
+      "datasetIdentifier": "MRO-M-SHARAD-5-RADARGRAM-V2.0",
+      "datasetVersion": "2.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:odyssey-mons-hydrogen",
+    "title": "Mars Odyssey Neutron Spectrometer Epithermal Water-Equivalent Hydrogen",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mars"],
+    "missionIds": ["mars-odyssey"],
+    "instrumentIds": ["odyssey-grs-ns"],
+    "observableQuantities": ["water_equivalent_hydrogen", "shallow_regolith_hydration"],
+    "modality": "neutron_spectroscopy",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 500000,
+      "unit": "m",
+      "condition": "~500 km spatial footprint, top ~1 m depth",
+      "classification": "derived",
+      "provenance": {
+        "sourceName": "NASA PDS GRS/NS",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/grs.htm",
+        "attribution": "UArizona / LANL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2002-02-19T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Global Mars map (~500 km coarse footprint).",
+    "footprints": [
+      {
+        "id": "mars-global-ns",
+        "targetBodyId": "mars",
+        "regionName": "Global Mars (top ~1 m)",
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 500000,
+        "coverageFractionPct": 100
+      }
+    ],
+    "datasetVersion": "ODYSSEY_NS_V1",
+    "classification": "derived",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Complete global map at 500 km scale.",
+      "validityDomain": "Spatial resolution is ~500 km — orders of magnitude too coarse for landing-zone or ISRU drill-site targeting.",
+      "knownBiasesOrCaveats": [
+        "Confounds hydrated clays with pure water ice in equatorial regions."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (GRS/NS)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/grs.htm",
+      "attribution": "NASA / UArizona / LANL",
+      "datasetIdentifier": "ODY-M-GRS-5-NS-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:mro-hirise-ice-scarps",
+    "title": "MRO HiRISE Exposed Subsurface Ice Scarps & Landing Hazard Swaths",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mars"],
+    "missionIds": ["mro"],
+    "instrumentIds": ["mro-hirise"],
+    "observableQuantities": ["surface_morphology", "exposed_ice_scarp", "boulder_hazard_density"],
+    "modality": "high_resolution_optical",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 0.3,
+      "unit": "m",
+      "condition": "0.25-0.50 m/pixel targeted swaths (~5% of Mars surface)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS HiRISE",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/hirise.htm",
+        "attribution": "University of Arizona / NASA",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2006-11-01T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Targeted high-value sites (~5% global area), including Dundas et al. (2018) mid-latitude ice scarps.",
+    "footprints": [
+      {
+        "id": "mars-hirise-arcadia",
+        "targetBodyId": "mars",
+        "regionName": "Arcadia & Mid-Latitude Ice Scarps (targeted ~5% swath)",
+        "latMinDeg": 35,
+        "latMaxDeg": 58,
+        "lonMinDeg": 150,
+        "lonMaxDeg": 220,
+        "spatialResolutionM": 0.3,
+        "coverageFractionPct": 8
+      }
+    ],
+    "datasetVersion": "HIRISE_RDR_V1.1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Only ~5% of Mars has HiRISE 0.3 m/px coverage; extensive un-targeted plains exist.",
+      "validityDomain": "Optical surface imaging only; cannot sense buried ice unless exposed by impact or scarp erosion.",
+      "knownBiasesOrCaveats": ["Sampling bias toward steep scarps and candidate landing ellipses."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS / University of Arizona HiRISE",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/hirise.htm",
+      "attribution": "UArizona / NASA",
+      "datasetIdentifier": "MRO-M-HIRISE-3-RDR-V1.1",
+      "datasetVersion": "1.1",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:mro-crism-hydrated-minerals",
+    "title": "MRO CRISM Hyperspectral Mineralogy & Ice Absorption Bands",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mars"],
+    "missionIds": ["mro"],
+    "instrumentIds": ["mro-crism"],
+    "observableQuantities": ["hydrated_minerals", "surface_water_ice_band", "co2_ice_cover"],
+    "modality": "imaging_spectroscopy",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 18,
+      "unit": "m",
+      "condition": "18-36 m/px targeted cubes (~2% global); 200 m multispectral",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS CRISM",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/crism.htm",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2006-10-01T00:00:00Z",
+    "temporalStopUtc": "2023-04-03T00:00:00Z",
+    "spatialCoverageDescription": "Targeted hyperspectral cubes (~2% global); cryogenic IR spectrometer ended active duty in 2023.",
+    "footprints": [
+      {
+        "id": "mars-crism-jezero",
+        "targetBodyId": "mars",
+        "regionName": "Jezero / Nili Fossae / Mid-Latitude Scarps",
+        "latMinDeg": 15,
+        "latMaxDeg": 55,
+        "lonMinDeg": 60,
+        "lonMaxDeg": 220,
+        "spatialResolutionM": 18,
+        "coverageFractionPct": 4
+      }
+    ],
+    "datasetVersion": "CRISM_MTRDR_V3",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "CRISM cryogenic IR cooler life expired in 2023; archive is closed for new targeted IR acquisitions.",
+      "validityDomain": "Optical skin depth (< 100 micrometres); cannot detect buried ice beneath dry dust.",
+      "knownBiasesOrCaveats": ["Archived observations only; no new MRO CRISM IR cubes possible."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Geosciences Node (CRISM)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/crism.htm",
+      "attribution": "JHUAPL / NASA / PDS",
+      "datasetIdentifier": "MRO-M-CRISM-5-MTRDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:messenger-mercury-polar-volatiles",
+    "title": "MESSENGER North Polar Radar-Bright & Neutron Volatile Archive",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mercury"],
+    "missionIds": ["messenger"],
+    "instrumentIds": ["messenger-ns", "messenger-mla"],
+    "observableQuantities": [
+      "polar_hydrogen_abundance",
+      "surface_elevation",
+      "surface_reflectance"
+    ],
+    "modality": "neutron_spectroscopy",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 250000,
+      "unit": "m",
+      "condition": "MESSENGER Neutron Spectrometer ~250 km footprint (south pole lacks sub-2 km coverage)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS MESSENGER",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2011-03-18T00:00:00Z",
+    "temporalStopUtc": "2015-04-30T00:00:00Z",
+    "spatialCoverageDescription": "High-resolution northern hemisphere; low-resolution southern hemisphere due to 200x15,000 km eccentric orbit.",
+    "footprints": [
+      {
+        "id": "mercury-north",
+        "targetBodyId": "mercury",
+        "regionName": "Mercury North Polar Basin (65N-90N)",
+        "latMinDeg": 65,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 500,
+        "coverageFractionPct": 90
+      },
+      {
+        "id": "mercury-south",
+        "targetBodyId": "mercury",
+        "regionName": "Mercury South Polar Region (sparse eccentric coverage)",
+        "latMinDeg": -90,
+        "latMaxDeg": -65,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 250000,
+        "coverageFractionPct": 18
+      }
+    ],
+    "datasetVersion": "MESSENGER_V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Strong north/south coverage asymmetry ahead of ESA/JAXA BepiColombo orbit insertion.",
+      "validityDomain": "South polar ice inventory cannot be extrapolated directly from north polar crater floors.",
+      "knownBiasesOrCaveats": ["Severe orbital altitude asymmetry."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS MESSENGER",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+      "attribution": "JHUAPL / NASA / PDS",
+      "datasetIdentifier": "MESS-E/V/H-MLA-5-GDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:magellan-venus-sar-fmap",
+    "title": "Magellan S-Band SAR Full-Resolution Global Radar Mosaic (FMAP)",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["venus"],
+    "missionIds": ["magellan"],
+    "instrumentIds": ["magellan-sar"],
+    "observableQuantities": ["radar_backscatter", "volcanic_vent_change", "surface_roughness"],
+    "modality": "sar_radar",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 120,
+      "unit": "m",
+      "condition": "75-225 m/pixel radar backscatter (1990-1994)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Magellan",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "1990-09-15T00:00:00Z",
+    "temporalStopUtc": "1994-10-12T00:00:00Z",
+    "spatialCoverageDescription": "98% of Venus surface mapped in Cycle 1; ~42% repeat coverage across Cycles 2-3 (Herrick & Hensley 2023 Maat Mons change detection).",
+    "footprints": [
+      {
+        "id": "venus-atla",
+        "targetBodyId": "venus",
+        "regionName": "Atla Regio / Maat Mons Repeat-Pass Corridor",
+        "latMinDeg": -10,
+        "latMaxDeg": 25,
+        "lonMinDeg": 170,
+        "lonMaxDeg": 220,
+        "spatialResolutionM": 120,
+        "coverageFractionPct": 44
+      }
+    ],
+    "datasetVersion": "MGN_FMAP_V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "No high-resolution radar mission has orbited Venus since 1994.",
+      "validityDomain": "Different look angles between Cycles 1 and 3 require careful foreshortening/layover geometric modelling before claiming volcanic change.",
+      "knownBiasesOrCaveats": ["30+ year temporal baseline gap until VERITAS/EnVision."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Magellan",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+      "attribution": "NASA/JPL / PDS",
+      "datasetIdentifier": "MGN-V-RDRS-5-GDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:juno-mwr-water-ammonia",
+    "title": "Juno Microwave Radiometer Deep Atmosphere Brightness Temperatures",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["jupiter"],
+    "missionIds": ["juno"],
+    "instrumentIds": ["juno-mwr"],
+    "observableQuantities": [
+      "deep_water_abundance",
+      "ammonia_vertical_profile",
+      "magnetospheric_synchrotron"
+    ],
+    "modality": "microwave_radiometry",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 500000,
+      "unit": "m",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Atmospheres (Juno)",
+        "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+        "attribution": "NASA/JPL / SwRI",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2016-08-27T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Perijove latitude-sweeping tracks across Jupiter's belt/zone latitudes and northern polar cyclones.",
+    "footprints": [
+      {
+        "id": "jupiter-eq-belts",
+        "targetBodyId": "jupiter",
+        "regionName": "Equatorial & Mid-Latitude Belts (0-60 deg)",
+        "latMinDeg": -60,
+        "latMaxDeg": 60,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 500000,
+        "coverageFractionPct": 68
+      }
+    ],
+    "datasetVersion": "JNO_MWR_V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Equatorial water abundance ~2.7x solar; non-equatorial latitudes show strong ammonia depletion anomalies.",
+      "validityDomain": "Synchrotron radio foreground near low latitudes complicates deep (<30 bar) brightness inversions.",
+      "knownBiasesOrCaveats": [
+        "Global oxygen abundance remains model-dependent on radiative transfer opacities."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Atmospheres Node (Juno)",
+      "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+      "attribution": "NASA/JPL / SwRI / PDS",
+      "datasetIdentifier": "urn:nasa:pds:juno_mwr",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:cassini-rings-enceladus",
+    "title": "Cassini Ring-Moon Occultations, VIMS & Enceladus Plume Archive",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["saturn"],
+    "missionIds": ["cassini"],
+    "instrumentIds": ["cassini-iss", "cassini-vims"],
+    "observableQuantities": ["ring_optical_depth", "atmospheric_composition", "storm_evolution"],
+    "modality": "imaging_spectroscopy",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 2000,
+      "unit": "m",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Cassini",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2004-07-01T00:00:00Z",
+    "temporalStopUtc": "2017-09-15T00:00:00Z",
+    "spatialCoverageDescription": "13-year Saturn orbital coverage (archive closed after 2017 Grand Finale).",
+    "footprints": [
+      {
+        "id": "saturn-rings-global",
+        "targetBodyId": "saturn",
+        "regionName": "Saturn Cloud Deck & Main Rings",
+        "latMinDeg": -85,
+        "latMaxDeg": 85,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 2000,
+        "coverageFractionPct": 92
+      }
+    ],
+    "datasetVersion": "CO_VIMS_V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Comprehensive 2004-2017 coverage; post-2017 ring/seasonal evolution depends solely on HST/JWST.",
+      "validityDomain": "No active Saturn-system orbiter currently operating.",
+      "knownBiasesOrCaveats": ["Post-2017 temporal gap at high spatial resolution."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Cassini Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / ESA / PDS",
+      "datasetIdentifier": "CO-S-VIMS-2/3/4-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:voyager2-uranus-1986",
+    "title": "Voyager 2 Uranus 1986 Flyby Magnetosphere, IRIS & ISS Archive",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["uranus"],
+    "missionIds": ["voyager-2"],
+    "instrumentIds": ["voyager-iss", "voyager-iris", "voyager-mag"],
+    "observableQuantities": [
+      "magnetic_field_vector",
+      "thermal_heat_flux",
+      "atmospheric_composition"
+    ],
+    "modality": "multi_instrument_flyby",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 25000,
+      "unit": "m",
+      "condition": "Single 1986 flyby snapshot; northern hemisphere un-illuminated in 1986 solstice",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Voyager",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "1986-01-20T00:00:00Z",
+    "temporalStopUtc": "1986-01-28T00:00:00Z",
+    "spatialCoverageDescription": "Single 1986 southern-solstice flyby (~5 days near closest approach); northern hemispheres of moons largely un-imaged.",
+    "footprints": [
+      {
+        "id": "uranus-south-flyby",
+        "targetBodyId": "uranus",
+        "regionName": "Southern Hemisphere 1986 Solstice Geometry",
+        "latMinDeg": -90,
+        "latMaxDeg": 15,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 25000,
+        "coverageFractionPct": 45
+      }
+    ],
+    "datasetVersion": "VG2_U_1986",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Only in-situ dataset for Uranus; lacks multi-season orbital/magnetospheric baseline.",
+      "validityDomain": "Cannot constrain deep water/oxygen abundance or long-term magnetospheric reconnection.",
+      "knownBiasesOrCaveats": ["Severe temporal (1986 only) and hemispherical coverage gaps."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Voyager Uranus Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / PDS",
+      "datasetIdentifier": "VG2-U-ISS-2-EDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:voyager2-neptune-1989",
+    "title": "Voyager 2 Neptune & Triton 1989 Flyby Archive",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["neptune"],
+    "missionIds": ["voyager-2"],
+    "instrumentIds": ["voyager-iss", "voyager-iris", "voyager-mag"],
+    "observableQuantities": ["magnetic_field_vector", "thermal_heat_flux", "storm_evolution"],
+    "modality": "multi_instrument_flyby",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 25000,
+      "unit": "m",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Voyager",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "1989-08-20T00:00:00Z",
+    "temporalStopUtc": "1989-08-29T00:00:00Z",
+    "spatialCoverageDescription": "Single 1989 flyby pass; post-1989 atmospheric storms tracked only from Earth/HST/JWST.",
+    "footprints": [
+      {
+        "id": "neptune-1989",
+        "targetBodyId": "neptune",
+        "regionName": "1989 Encounter Disk",
+        "latMinDeg": -90,
+        "latMaxDeg": 65,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 25000,
+        "coverageFractionPct": 55
+      }
+    ],
+    "datasetVersion": "VG2_N_1989",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Sole in-situ spacecraft encounter with Neptune.",
+      "validityDomain": "Deep interior composition and Triton northern hemisphere remain unmeasured.",
+      "knownBiasesOrCaveats": ["Single-epoch 1989 flyby."]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Voyager Neptune Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / PDS",
+      "datasetIdentifier": "VG2-N-ISS-2-EDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:nh-pluto-lorri-mvic",
+    "title": "New Horizons Pluto Encounter LORRI/MVIC Global Mosaic & Composition",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["pluto"],
+    "missionIds": ["new-horizons"],
+    "instrumentIds": ["nh-lorri", "nh-mvic"],
+    "observableQuantities": ["surface_morphology", "nitrogen_ice_glacier", "atmospheric_haze"],
+    "modality": "high_resolution_optical",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 76,
+      "unit": "m",
+      "condition": "76 m/px on Sputnik Planitia; ~30 km/px far side; south pole un-imaged",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Small Bodies Node",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA / JHUAPL / SwRI",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2015-07-07T00:00:00Z",
+    "temporalStopUtc": "2015-07-16T00:00:00Z",
+    "spatialCoverageDescription": "Encounter hemisphere high-res; southern latitudes < -35S un-imaged in polar winter darkness.",
+    "footprints": [
+      {
+        "id": "pluto-encounter",
+        "targetBodyId": "pluto",
+        "regionName": "Encounter Hemisphere / Sputnik Planitia",
+        "latMinDeg": -35,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 315,
+        "coverageFractionPct": 60
+      }
+    ],
+    "datasetVersion": "NH_PLUTO_V4",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Highest-resolution Kuiper Belt archive available; southern polar region remains unobserved.",
+      "validityDomain": "Flyby geometry only; seasonal collapse/evolution of N2 atmosphere cannot be re-measured in situ.",
+      "knownBiasesOrCaveats": [
+        "Extreme resolution gradient between encounter and anti-encounter hemispheres."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Small Bodies Node",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA / JHUAPL / SwRI / PDS",
+      "datasetIdentifier": "NH-P-LORRI-3-PLUTO-V4.0",
+      "datasetVersion": "4.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "nasa:cmr:terra-modis-cryosphere",
+    "title": "Terra MODIS Global Surface Albedo & Cryosphere Baseline (MOD10C1)",
+    "providerId": "nasa-cmr",
+    "targetBodyIds": ["earth"],
+    "missionIds": ["terra"],
+    "instrumentIds": ["terra-modis"],
+    "observableQuantities": ["surface_albedo", "snow_ice_cover", "cloud_optical_depth"],
+    "modality": "imaging_spectroscopy",
+    "processingLevel": "derived",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 500,
+      "unit": "m",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA Earthdata CMR",
+        "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+        "attribution": "NASA EOSDIS / NSIDC",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2000-02-24T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Global daily coverage (Earth reference baseline).",
+    "footprints": [
+      {
+        "id": "earth-global-modis",
+        "targetBodyId": "earth",
+        "regionName": "Global Earth",
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "spatialResolutionM": 500,
+        "coverageFractionPct": 100
+      }
+    ],
+    "datasetVersion": "061",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "derived",
+      "completenessNotes": "Continuous 25+ year global daily Earth reference record.",
+      "validityDomain": "Optical bands require daylight illumination and cloud-free pixels.",
+      "knownBiasesOrCaveats": [
+        "Polar winter optical darkness relies on microwave/altimetry fusion."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA Earthdata CMR",
+      "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+      "attribution": "NASA EOSDIS",
+      "datasetIdentifier": "MOD10C1.061",
+      "datasetVersion": "061",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "noaa:swpc:solar-wind-kp-sdo",
+    "title": "NOAA SWPC Real-Time Kp & SDO EUV Solar Flare Space-Weather Record",
+    "providerId": "noaa-swpc",
+    "targetBodyIds": ["sun", "earth"],
+    "missionIds": ["sdo"],
+    "instrumentIds": ["sdo-aia"],
+    "observableQuantities": ["kp_geomagnetic_index", "solar_euv_flux", "sep_storm_state"],
+    "modality": "space_weather_telemetry",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "not_applicable",
+      "reason": "Full-disk solar & planetary geomagnetic index.",
+      "classification": "observed"
+    },
+    "temporalStartUtc": "2010-05-01T00:00:00Z",
+    "temporalStopUtc": null,
+    "spatialCoverageDescription": "Full solar disk + Earth L1/geomagnetic network.",
+    "footprints": [
+      {
+        "id": "sun-full-disk",
+        "targetBodyId": "sun",
+        "regionName": "Full Solar Disk & Corona",
+        "latMinDeg": -90,
+        "latMaxDeg": 90,
+        "lonMinDeg": -180,
+        "lonMaxDeg": 180,
+        "coverageFractionPct": 100
+      }
+    ],
+    "datasetVersion": "SWPC_LIVE",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Near-real-time NOAA SWPC operational indices plus SDO EUV archive.",
+      "validityDomain": "Earth-line solar observations omit far-side active regions except via helioseismology / Solar Orbiter.",
+      "knownBiasesOrCaveats": [
+        "360-degree heliospheric SEP forecasting limited by sparse far-side magnetograms."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NOAA Space Weather Prediction Center",
+      "sourceUrl": "https://services.swpc.noaa.gov/",
+      "attribution": "NOAA NWS SWPC",
+      "datasetIdentifier": "planetary_k_index_1m",
+      "datasetVersion": "live",
+      "license": "Public Domain"
+    }
+  }
+]

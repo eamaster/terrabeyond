@@ -1,0 +1,32 @@
+name: Scheduled Live Scientific API Contract Probes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  probe-live-providers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Probe NASA PDS, NOAA SWPC, and NASA Earthdata CMR contracts
+        run: |
+          npx tsx -e "
+            import { queryPdsCollections, queryNoaaSpaceWeatherKp, queryNasaCmrEarthCollections } from './packages/providers/src/index.ts';
+            const pds = await queryPdsCollections('mars', 2);
+            const kp = await queryNoaaSpaceWeatherKp();
+            const cmr = await queryNasaCmrEarthCollections('terra', 2);
+            console.log({ pdsHits: pds.totalHits, kp: kp.kpIndex, cmrCount: cmr.length });
+          "

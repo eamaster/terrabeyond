@@ -1,0 +1,3609 @@
+[
+  {
+    "id": "sun",
+    "name": "Sun",
+    "naifId": 10,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:star.sun",
+    "astronomyEngineName": "Sun",
+    "parentBodyId": null,
+    "classification": "star",
+    "summary": "G2V main-sequence star containing 99.86% of solar system mass; radiative and solar-wind driver of heliospheric space weather.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 695700,
+        "unit": "km",
+        "condition": "IAU 2015 nominal solar photospheric radius",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU 2015 Resolution B3 / NASA Sun Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA Goddard Space Flight Center / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 695700,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU 2015 Resolution B3",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 1.98841e30,
+        "unit": "kg",
+        "classification": "derived",
+        "uncertainty": {
+          "plusMinus": 4e25,
+          "unit": "kg",
+          "notes": "Derived from GM_sun / G_CODATA2022"
+        },
+        "provenance": {
+          "sourceName": "JPL DE441 / CODATA 2022",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL Solar System Dynamics",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 132712440041.27942,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL Solar System Dynamics",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 1408,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Sun Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 274.0,
+        "unit": "m/s^2",
+        "condition": "Photospheric reference level",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Sun Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 617.7,
+        "unit": "km/s",
+        "condition": "From solar photosphere",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Sun Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "not_applicable",
+        "reason": "Self-luminous star; geometric reflection albedo is not applicable.",
+        "classification": "unknown"
+      },
+      "surfacePressureBar": {
+        "status": "not_applicable",
+        "reason": "Gaseous plasma photosphere lacks a solid surface; photospheric optical depth tau=2/3 is ~0.07 bar.",
+        "classification": "modelled"
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 5772,
+        "unit": "K",
+        "condition": "Effective photospheric temperature (IAU 2015)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "IAU 2015 Resolution B3",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 6.294e7,
+        "unit": "W/m^2",
+        "condition": "Photospheric emergent flux",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "IAU 2015 Resolution B3",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "H",
+          "name": "Hydrogen (photosphere mass/number)",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 92.1,
+            "unit": "% by number",
+            "classification": "derived",
+            "provenance": {
+              "sourceName": "NASA Sun Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "He",
+          "name": "Helium",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 7.8,
+            "unit": "% by number",
+            "classification": "derived",
+            "provenance": {
+              "sourceName": "NASA Sun Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "unavailable",
+        "reason": "Solar magnetic field is dynamically reversing across the 11-year Schwabe cycle (22-year Hale polarity cycle) rather than a static dipole.",
+        "classification": "observed"
+      },
+      "radiationEnvironmentNote": "Primary source of solar energetic particles (SEPs), X-ray/EUV flares, and coronal mass ejections across the heliosphere."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "not_applicable",
+        "reason": "Central heliocentric reference star.",
+        "classification": "calculated"
+      },
+      "eccentricity": {
+        "status": "not_applicable",
+        "reason": "Heliocentric frame origin (solar system barycentre offset <= 0.01 AU).",
+        "classification": "calculated"
+      },
+      "inclinationDeg": {
+        "status": "not_applicable",
+        "reason": "Heliocentric reference frame.",
+        "classification": "calculated"
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "not_applicable",
+        "reason": "Central star of the planetary system.",
+        "classification": "calculated"
+      },
+      "synodicPeriodDays": {
+        "status": "not_applicable",
+        "reason": "Central star of the planetary system.",
+        "classification": "calculated"
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "not_applicable",
+        "reason": "Galactic orbital speed (~220 km/s) is outside heliocentric model scope.",
+        "classification": "derived"
+      },
+      "referenceFrame": "ICRF / Heliocentric ECLIPJ2000"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 609.12,
+        "unit": "hours",
+        "condition": "Carrington equatorial sidereal period (differential rotation with latitude)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://astropedia.astrogeology.usgs.gov/",
+          "attribution": "IAU / USGS Astrogeology",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 7.25,
+        "unit": "deg",
+        "condition": "Solar equator inclination to J2000 ecliptic",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Sun Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 286.13,
+      "poleDecDeg": 63.87,
+      "primeMeridianW0Deg": 84.176,
+      "rotationRateDegPerDay": 14.1844,
+      "orientationModel": "IAU-WGCCRE-2015 Carrington linear pole",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/sun-512.webp",
+      "highResTexturePath": "/textures/high/sun-2048.webp",
+      "accentHex": "#f59e0b",
+      "atmosphereGlowHex": "#fbbf24",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA SDO imagery",
+      "textureImageType": "enhanced_colour_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": false,
+      "supportsLandingAnalysis": false,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": false,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": ["Heliophysics", "Space Weather", "Solar Irradiance"],
+    "applicableMissionTypes": ["heliophysics_orbiter", "solar_coronagraph"],
+    "knownUncertainties": [
+      "Solar energetic particle (SEP) onset forecasting remains probabilistic rather than deterministic.",
+      "Coronal heating mechanisms and subsurface polar magnetic flux evolution remain active Parker Solar Probe & Solar Orbiter investigations."
+    ],
+    "provenance": {
+      "sourceName": "NASA Sun Fact Sheet & IAU WGCCRE",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "attribution": "NASA GSFC / IAU",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "mercury",
+    "name": "Mercury",
+    "naifId": 199,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.mercury",
+    "astronomyEngineName": "Mercury",
+    "parentBodyId": "sun",
+    "classification": "terrestrial_planet",
+    "summary": "Innermost rocky planet in a 3:2 spin-orbit resonance with extreme diurnal thermal swings and permanently shadowed polar craters hosting radar-bright volatile deposits.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 2439.7,
+        "unit": "km",
+        "classification": "observed",
+        "uncertainty": { "plusMinus": 1.0, "unit": "km", "notes": "MESSENGER MLA global radius" },
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 2440.5,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "IAU / NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 3.30104e23,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 22031.868551,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 5429,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 3.7,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 4.25,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.142,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 1e-14,
+        "unit": "bar",
+        "condition": "Surface-bounded exosphere (< 1e-14 bar)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 440,
+        "min": 100,
+        "max": 700,
+        "unit": "K",
+        "condition": "Mean 440 K; diurnal equatorial extremes 100-700 K (polar PSRs ~50-100 K)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 9082.7,
+        "min": 6278,
+        "max": 14446,
+        "unit": "W/m^2",
+        "condition": "Mean at 0.387 AU; varies strongly due to e=0.2056",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "O2/Na/H2",
+          "name": "Trace exospheric atoms (surface-bounded)",
+          "volumeFractionPct": {
+            "status": "unavailable",
+            "reason": "Collisionless exosphere varies dynamically by solar wind sputtering and local time.",
+            "classification": "observed"
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 3.0e12,
+        "unit": "T*m^3",
+        "condition": "Offset weak intrinsic dipole (~1% of Earth surface field)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "MESSENGER Magnetometer / Anderson et al.",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA MESSENGER / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Intense solar photon, thermal infrared, and unshielded solar energetic particle environment; weak magnetosphere compresses under high solar wind dynamic pressure."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 0.387098,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD / NASA Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.20563,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 7.005,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 87.969,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 115.88,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 47.36,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 1407.6,
+        "unit": "hours",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 0.034,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mercury Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 281.0103,
+      "poleDecDeg": 61.4155,
+      "primeMeridianW0Deg": 329.5988,
+      "rotationRateDegPerDay": 6.1385108,
+      "orientationModel": "IAU-WGCCRE-2015 linear pole & W0",
+      "orientationIsApproximation": false
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/mercury-512.webp",
+      "highResTexturePath": "/textures/high/mercury-2048.webp",
+      "accentHex": "#94a3b8",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA MESSENGER global mosaic",
+      "textureImageType": "albedo_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": false,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": false,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": ["Planetary Geology", "Polar Volatiles", "Magnetospheric Physics"],
+    "applicableMissionTypes": ["orbiter", "robotic_lander"],
+    "knownUncertainties": [
+      "Southern hemisphere MESSENGER MLA altimetry and high-resolution south-polar PSR volatile thickness remain sparsely constrained ahead of BepiColombo science phase.",
+      "Core crystallization state and mantle composition remain inferred from gravity/libration."
+    ],
+    "provenance": {
+      "sourceName": "NASA Mercury Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "venus",
+    "name": "Venus",
+    "naifId": 299,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.venus",
+    "astronomyEngineName": "Venus",
+    "parentBodyId": "sun",
+    "classification": "terrestrial_planet",
+    "summary": "Earth-sized rocky planet shrouded by opaque sulfuric-acid clouds over a 92-bar supercritical CO2 atmosphere and ~737 K volcanic basalt plains.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 6051.8,
+        "unit": "km",
+        "classification": "observed",
+        "uncertainty": {
+          "plusMinus": 1.0,
+          "unit": "km",
+          "notes": "Magellan radar altimetry mean radius"
+        },
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 6051.8,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 4.8673e24,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 324858.592,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 5243,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 8.87,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 10.36,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.689,
+        "unit": "dimensionless",
+        "condition": "Cloud-top visible albedo",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 92,
+        "unit": "bar",
+        "condition": "Mean modal radius 6051.84 km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Venera / Pioneer Venus / Magellan",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 737,
+        "unit": "K",
+        "condition": "Mean surface temperature (~464 C)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 2601.3,
+        "unit": "W/m^2",
+        "condition": "Top-of-atmosphere at 0.723 AU",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "CO2",
+          "name": "Carbon dioxide",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 96.5,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "NASA Venus Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "N2",
+          "name": "Nitrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 3.5,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "NASA Venus Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "unavailable",
+        "reason": "No detectable intrinsic planetary dipole magnetosphere; only induced ionospheric interaction.",
+        "classification": "observed"
+      },
+      "radiationEnvironmentNote": "Thick 92-bar atmosphere shields surface from cosmic rays, while upper cloud-deck (~55 km) experiences higher solar UV and GCR exposure."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 0.723332,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.006772,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 3.39458,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 224.701,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 583.92,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 35.02,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": -5832.6,
+        "unit": "hours",
+        "condition": "Retrograde solid-body rotation",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 177.36,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Venus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 272.76,
+      "poleDecDeg": 67.16,
+      "primeMeridianW0Deg": 160.2,
+      "rotationRateDegPerDay": -1.4813688,
+      "orientationModel": "IAU-WGCCRE-2015 retrograde pole & W0",
+      "orientationIsApproximation": false
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/venus-atmosphere-512.webp",
+      "highResTexturePath": "/textures/high/venus-atmosphere-2048.webp",
+      "alternateSurfaceTexturePath": "/textures/high/venus-surface-2048.webp",
+      "accentHex": "#eab308",
+      "atmosphereGlowHex": "#fde047",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Pioneer/Magellan/JAXA Akatsuki data",
+      "textureImageType": "enhanced_colour_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": false,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Radar Geomorphology",
+      "Volcanism",
+      "Super-Rotation & Greenhouse Physics"
+    ],
+    "applicableMissionTypes": ["radar_orbiter", "atmospheric_probe", "aerobot", "hardened_lander"],
+    "knownUncertainties": [
+      "Global rate and spatial distribution of active volcanism remain constrained by 1990-1994 Magellan SAR resolution (~100-300 m) pending VERITAS and EnVision.",
+      "Deep lower-atmosphere (< 30 km) trace gas abundances and surface mineralogy remain sparsely measured in situ."
+    ],
+    "provenance": {
+      "sourceName": "NASA Venus Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "earth",
+    "name": "Earth",
+    "naifId": 399,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.earth",
+    "astronomyEngineName": "Earth",
+    "parentBodyId": "sun",
+    "classification": "terrestrial_planet",
+    "summary": "Reference habitable terrestrial world with liquid-water hydrosphere, nitrogen-oxygen atmosphere, active plate tectonics, and intrinsic dipole magnetosphere.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 6371.0,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet / WGS84",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 6378.137,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "WGS84 / IAU 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 5.97217e24,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 398600.435507,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 5514,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 9.80665,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "BIPM Standard Gravity",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "BIPM / NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 11.186,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.434,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 1.01325,
+        "unit": "bar",
+        "condition": "Mean sea-level standard atmosphere",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 288,
+        "min": 184,
+        "max": 330,
+        "unit": "K",
+        "condition": "Global mean near-surface (~15 C)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 1361.0,
+        "unit": "W/m^2",
+        "condition": "1 AU Total Solar Irradiance (IAU 2015)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU 2015 Resolution B3 / SORCE",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "N2",
+          "name": "Nitrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 78.08,
+            "unit": "% (dry air)",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "NASA Earth Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "O2",
+          "name": "Oxygen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 20.95,
+            "unit": "% (dry air)",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "NASA Earth Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 7.71e15,
+        "unit": "T*m^3",
+        "condition": "IGRF-13 geocentric dipole moment (~30 uT equatorial surface)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAGA IGRF-13 / NOAA NCEI",
+          "sourceUrl": "https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field",
+          "attribution": "IAGA / NOAA",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Intrinsic dipole magnetosphere and ~1033 g/cm^2 atmospheric column shield surface (~2.4 mSv/yr natural background); Van Allen radiation belts occupy 1.2-6 Earth radii."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 1.00000102,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.0167086,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 0.0,
+        "unit": "deg",
+        "condition": "Defines J2000 ecliptic reference plane",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 365.256,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "not_applicable",
+        "reason": "Earth is the synodic reference observer.",
+        "classification": "calculated"
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 29.78,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Earth Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 23.9345,
+        "unit": "hours",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 23.4393,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU 2006",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 0.0,
+      "poleDecDeg": 90.0,
+      "primeMeridianW0Deg": 190.147,
+      "rotationRateDegPerDay": 360.9856235,
+      "orientationModel": "IAU-WGCCRE-2015 J2000 equatorial pole",
+      "orientationIsApproximation": false
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/earth-daymap-512.webp",
+      "highResTexturePath": "/textures/high/earth-daymap-2048.webp",
+      "accentHex": "#38bdf8",
+      "atmosphereGlowHex": "#60a5fa",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Blue Marble / MODIS imagery",
+      "textureImageType": "true_colour_composite"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": false
+    },
+    "supportedDisciplines": ["Earth Observation", "Space Weather Impact", "Departure Reference"],
+    "applicableMissionTypes": ["earth_observatory", "departure_staging"],
+    "knownUncertainties": [
+      "Global radiation-belt flux variability during extreme geomagnetic storms (Kp >= 8) remains actively monitored via NOAA SWPC and GOES."
+    ],
+    "provenance": {
+      "sourceName": "NASA Earth Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "moon",
+    "name": "Moon",
+    "naifId": 301,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:satellite.moon",
+    "astronomyEngineName": "Moon",
+    "parentBodyId": "earth",
+    "classification": "natural_satellite",
+    "summary": "Earth's tidally locked silicate satellite; primary Artemis proving ground where permanently shadowed south-polar craters retain cold-trapped volatiles.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 1737.4,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 1738.1,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 7.346e22,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 4902.800118,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 3344,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 1.62,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 2.38,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.12,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 3e-15,
+        "unit": "bar",
+        "condition": "Surface-bounded exosphere",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 250,
+        "min": 35,
+        "max": 400,
+        "unit": "K",
+        "condition": "Sunlit equator ~390 K; polar PSR floors ~35-50 K (LRO Diviner)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "LRO Diviner / NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC / UCLA Diviner",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 1361.0,
+        "unit": "W/m^2",
+        "condition": "1 AU nominal heliocentric distance",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "IAU 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "Ar/He/Ne",
+          "name": "Trace exosphere",
+          "volumeFractionPct": {
+            "status": "unavailable",
+            "reason": "Collisionless exosphere ~10^4-10^5 atoms/cm^3 varies by solar wind and outgassing.",
+            "classification": "observed"
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "unavailable",
+        "reason": "No global intrinsic dipole; localized crustal magnetic anomalies exist (e.g. Reiner Gamma).",
+        "classification": "observed"
+      },
+      "radiationEnvironmentNote": "Unshielded GCR (~0.35-0.48 Sv/yr measured by LRO CRaTER) plus acute solar particle event hazard and secondary neutron albedo."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 0.0025695,
+        "unit": "AU",
+        "condition": "Geocentric semi-major axis (384,400 km)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.0549,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 5.145,
+        "unit": "deg",
+        "condition": "Inclination to ecliptic",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 27.3217,
+        "unit": "days",
+        "condition": "Geocentric sidereal period",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 29.5306,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 1.022,
+        "unit": "km/s",
+        "condition": "Geocentric orbital speed",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "Geocentric J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 655.728,
+        "unit": "hours",
+        "condition": "Synchronous 1:1 tidal lock",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 6.687,
+        "unit": "deg",
+        "condition": "Obliquity to lunar orbit; 1.54 deg to ecliptic",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Moon Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 269.9949,
+      "poleDecDeg": 66.5392,
+      "primeMeridianW0Deg": 38.3213,
+      "rotationRateDegPerDay": 13.17635815,
+      "orientationModel": "IAU-WGCCRE-2015 mean pole (libration terms omitted)",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/moon-512.webp",
+      "highResTexturePath": "/textures/high/moon-2048.webp",
+      "accentHex": "#cbd5e1",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA LRO LROC/LOLA data",
+      "textureImageType": "albedo_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": false,
+      "hasIntrinsicMagnetosphere": false,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": false,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Polar Ice & Volatiles",
+      "Regolith Geotechnics",
+      "Radiation Dosimetry"
+    ],
+    "applicableMissionTypes": ["orbiter", "crewed_lander", "robotic_rover", "isru_prospector"],
+    "knownUncertainties": [
+      "Subsurface vertical distribution, purity, and geotechnical cohesion of south-polar PSR water ice remain poorly constrained between orbital neutron (LEND) ~1 m skin depth and radar (Mini-RF) ambiguity.",
+      "Electrostatic lunar dust adhesion and mitigation durability over multi-year surface campaigns require Artemis ground-truth testing."
+    ],
+    "provenance": {
+      "sourceName": "NASA Moon Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "naifId": 499,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.mars",
+    "astronomyEngineName": "Mars",
+    "parentBodyId": "sun",
+    "classification": "terrestrial_planet",
+    "summary": "Cold desert terrestrial world with thin CO2 atmosphere, seasonal polar caps, extensive mid-latitude buried ice sheets, and primary destination for crewed planetary exploration.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 3389.5,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 3396.2,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 6.4169e23,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 42828.375816,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 3934,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 3.72,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 5.027,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.17,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 0.00636,
+        "min": 0.004,
+        "max": 0.0087,
+        "unit": "bar",
+        "condition": "Datum elevation pressure (~6.36 mbar; seasonal CO2 condensation cycle)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 210,
+        "min": 130,
+        "max": 308,
+        "unit": "K",
+        "condition": "Mean 210 K (-63 C); polar winter 130 K to equatorial noon 308 K",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 586.2,
+        "min": 491,
+        "max": 715,
+        "unit": "W/m^2",
+        "condition": "Top-of-atmosphere mean at 1.524 AU; surface attenuated by dust optical depth",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "CO2",
+          "name": "Carbon dioxide",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 95.1,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "MSL Curiosity SAM / NASA Mars Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+              "attribution": "NASA GSFC / JPL",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "N2",
+          "name": "Nitrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 2.59,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "MSL Curiosity SAM",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+              "attribution": "NASA GSFC / JPL",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "Ar",
+          "name": "Argon",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 1.94,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "MSL Curiosity SAM",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+              "attribution": "NASA GSFC / JPL",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "unavailable",
+        "reason": "No global intrinsic dipole; localized southern highland crustal remnant magnetization.",
+        "classification": "observed"
+      },
+      "radiationEnvironmentNote": "Unshielded by global magnetosphere and only ~20 g/cm^2 CO2 column: MSL RAD measured ~0.21-0.25 Sv/yr surface GCR plus acute SEP surges."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 1.523679,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.0934,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 1.85,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 686.98,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 779.94,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 24.07,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 24.6229,
+        "unit": "hours",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 25.19,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Mars Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 317.68143,
+      "poleDecDeg": 52.8865,
+      "primeMeridianW0Deg": 176.63,
+      "rotationRateDegPerDay": 350.89198226,
+      "orientationModel": "IAU-WGCCRE-2015 linear pole & W0",
+      "orientationIsApproximation": false
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/mars-512.webp",
+      "highResTexturePath": "/textures/high/mars-2048.webp",
+      "accentHex": "#ef4444",
+      "atmosphereGlowHex": "#fb923c",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Viking/MGS/MRO data",
+      "textureImageType": "enhanced_colour_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": false,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Subsurface Ice & ISRU",
+      "Atmospheric Dust & Climate",
+      "Paleohydrology",
+      "Human Surface Ops"
+    ],
+    "applicableMissionTypes": ["orbiter", "robotic_rover", "crewed_surface", "sample_return"],
+    "knownUncertainties": [
+      "Overburden thickness in the 1-15 m blind zone between MONS neutron (~1 m) and SHARAD radar (~15 m) remains a key Mars ISRU engineering uncertainty (SWIM Project).",
+      "Regional perchlorate toxicity and dust-storm electrical/electrostatic hazards require closed-loop habitat mitigation."
+    ],
+    "provenance": {
+      "sourceName": "NASA Mars Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "jupiter",
+    "name": "Jupiter",
+    "naifId": 599,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.jupiter",
+    "astronomyEngineName": "Jupiter",
+    "parentBodyId": "sun",
+    "classification": "gas_giant",
+    "summary": "Largest gas giant in the solar system with banded ammonia cloud decks, intense synchrotron radiation belts, and ocean-bearing Galilean moons.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 69911,
+        "unit": "km",
+        "condition": "1-bar reference level",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 71492,
+        "unit": "km",
+        "condition": "1-bar equatorial radius",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 1.89813e27,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 126686531.9,
+        "unit": "km^3/s^2",
+        "condition": "Planetary GM (system barycenter GM is 126712764.1 km^3/s^2)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441 / Juno",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 1326,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 24.79,
+        "unit": "m/s^2",
+        "condition": "Equatorial 1-bar reference level (no solid surface)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 59.5,
+        "unit": "km/s",
+        "condition": "At 1-bar reference level",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.538,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "not_applicable",
+        "reason": "Gas giant without a solid surface; atmospheric reference properties are reported at 1 bar.",
+        "classification": "unknown"
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 165,
+        "unit": "K",
+        "condition": "1-bar atmospheric pressure level (no solid surface)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 50.26,
+        "unit": "W/m^2",
+        "condition": "Mean at 5.204 AU",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "H2",
+          "name": "Molecular hydrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 89.8,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Galileo Probe / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "He",
+          "name": "Helium",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 10.2,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Galileo Probe / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 1.56e20,
+        "unit": "T*m^3",
+        "condition": "Strongest planetary magnetosphere (~20,000x Earth dipole)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Juno Magnetometer / NASA",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL Juno",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Extreme trapped electron and ion radiation belts (~36 Sv/day unshielded near Europa orbit) severely constrain crewed exploration and spacecraft electronics."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 5.2044,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.0489,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 1.303,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 4332.59,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 398.88,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 13.06,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 9.925,
+        "unit": "hours",
+        "condition": "System III radio rotation period",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 3.13,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Jupiter Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 268.056595,
+      "poleDecDeg": 64.495303,
+      "primeMeridianW0Deg": 284.95,
+      "rotationRateDegPerDay": 870.536,
+      "orientationModel": "IAU-WGCCRE-2015 System III",
+      "orientationIsApproximation": false
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/jupiter-512.webp",
+      "highResTexturePath": "/textures/high/jupiter-2048.webp",
+      "accentHex": "#d97706",
+      "atmosphereGlowHex": "#f59e0b",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Cassini / Hubble imagery",
+      "textureImageType": "true_colour_composite"
+    },
+    "capabilities": {
+      "hasSolidSurface": false,
+      "supportsLandingAnalysis": false,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": true,
+      "supportsSurfaceOverlays": false,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Gas Giant Dynamics",
+      "Magnetospheric Radiation",
+      "Galilean Ocean Worlds"
+    ],
+    "applicableMissionTypes": ["orbiter", "flyby", "atmospheric_entry_probe"],
+    "knownUncertainties": [
+      "Deep water abundance below the ammonia cloud deck and core dilution profile remain under active Juno MWR/gravity investigation.",
+      "Europa ice-shell thickness and plume/exchange frequency await Europa Clipper and JUICE in-situ measurements."
+    ],
+    "provenance": {
+      "sourceName": "NASA Jupiter Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "saturn",
+    "name": "Saturn",
+    "naifId": 699,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.saturn",
+    "astronomyEngineName": "Saturn",
+    "parentBodyId": "sun",
+    "classification": "gas_giant",
+    "summary": "Low-density gas giant distinguished by extensive water-ice ring architecture, polar hexagonal jet stream, and astrobiologically compelling moons Enceladus and Titan.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 58232,
+        "unit": "km",
+        "condition": "1-bar reference level",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 60268,
+        "unit": "km",
+        "condition": "1-bar equatorial radius",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 5.6832e26,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 37931206.234,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441 / Cassini",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 687,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 10.44,
+        "unit": "m/s^2",
+        "condition": "Equatorial 1-bar reference level (no solid surface)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 35.5,
+        "unit": "km/s",
+        "condition": "At 1-bar reference level",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.499,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "not_applicable",
+        "reason": "Gas giant without a solid surface; atmospheric reference properties are reported at 1 bar.",
+        "classification": "unknown"
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 134,
+        "unit": "K",
+        "condition": "1-bar atmospheric pressure level (no solid surface)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 14.86,
+        "unit": "W/m^2",
+        "condition": "Mean at 9.58 AU",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "H2",
+          "name": "Molecular hydrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 96.3,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Cassini / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "He",
+          "name": "Helium",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 3.25,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Cassini / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 4.6e18,
+        "unit": "T*m^3",
+        "condition": "Nearly axisymmetric dipole (< 0.06 deg tilt)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Cassini Magnetometer",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL Cassini",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Trapped radiation belts are largely absorbed inside the main ring and inner moon orbits, yielding milder fluxes outside the E-ring than Jupiter."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 9.5826,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.0565,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 2.485,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 10759.22,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 378.09,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 9.68,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 10.656,
+        "unit": "hours",
+        "condition": "Internal/ring-seismology rotation (~10h 33m-39m; radio period varies by hemisphere)",
+        "classification": "derived",
+        "uncertainty": {
+          "plusMinus": 0.15,
+          "unit": "hours",
+          "notes": "Axisymmetric magnetic field obscures exact deep-core rotation rate."
+        },
+        "provenance": {
+          "sourceName": "Cassini Grand Finale / IAU WGCCRE",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA/JPL / IAU",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 26.73,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Saturn Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 40.589,
+      "poleDecDeg": 83.537,
+      "primeMeridianW0Deg": 38.9,
+      "rotationRateDegPerDay": 810.7939024,
+      "orientationModel": "IAU-WGCCRE-2015 System III",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/saturn-512.webp",
+      "highResTexturePath": "/textures/high/saturn-2048.webp",
+      "ringAlphaTexturePath": "/textures/overview/saturn-ring-alpha-512.webp",
+      "ringInnerRadiusRatio": 1.24,
+      "ringOuterRadiusRatio": 2.32,
+      "accentHex": "#fcd34d",
+      "atmosphereGlowHex": "#fde68a",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Cassini imagery",
+      "textureImageType": "true_colour_composite"
+    },
+    "capabilities": {
+      "hasSolidSurface": false,
+      "supportsLandingAnalysis": false,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": true,
+      "supportsSurfaceOverlays": false,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Ring Dynamics",
+      "Gas Giant Interior",
+      "Enceladus & Titan Astrobiology"
+    ],
+    "applicableMissionTypes": ["orbiter", "flyby", "atmospheric_entry_probe"],
+    "knownUncertainties": [
+      "Ring age (~10-100 Myr vs primordial) and mass-loss lifetime via ring rain remain actively debated post-Cassini.",
+      "Enceladus plume organic complexity and hydrothermal habitability await dedicated life-detection instrumentation."
+    ],
+    "provenance": {
+      "sourceName": "NASA Saturn Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "uranus",
+    "name": "Uranus",
+    "naifId": 799,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.uranus",
+    "astronomyEngineName": "Uranus",
+    "parentBodyId": "sun",
+    "classification": "ice_giant",
+    "summary": "Ice giant with extreme 97.77 deg axial tilt, faint narrow dark rings, off-center tilted magnetosphere, and minimal internal heat flux.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 25362,
+        "unit": "km",
+        "condition": "1-bar reference level",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 25559,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 8.681e25,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 5793951.256,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 1270,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 8.87,
+        "unit": "m/s^2",
+        "condition": "Equatorial 1-bar reference level (no solid surface)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 21.3,
+        "unit": "km/s",
+        "condition": "At 1-bar reference level",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.488,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "not_applicable",
+        "reason": "Ice giant without a solid surface; atmospheric properties are referenced to 1 bar.",
+        "classification": "unknown"
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 76,
+        "unit": "K",
+        "condition": "1-bar atmospheric level (minimum tropopause ~49 K)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 / NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 3.69,
+        "unit": "W/m^2",
+        "condition": "Mean at 19.19 AU",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "H2",
+          "name": "Molecular hydrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 82.5,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 IRIS / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "He",
+          "name": "Helium",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 15.2,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 IRIS / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "CH4",
+          "name": "Methane",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 2.3,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 3.9e17,
+        "unit": "T*m^3",
+        "condition": "Tilted 59 deg from spin axis and offset 0.31 R_U",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 Magnetometer",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL Voyager 2",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Only sampled in situ once by Voyager 2 (1986); tilted/offset magnetosphere drives complex diurnally corkscrewing plasma dynamics."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 19.19126,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.04717,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 0.773,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 30688.5,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 369.66,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 6.8,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": -17.24,
+        "unit": "hours",
+        "condition": "Retrograde (axial tilt > 90 deg)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 / IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "IAU / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 97.77,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Uranus Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 257.311,
+      "poleDecDeg": -15.175,
+      "primeMeridianW0Deg": 203.81,
+      "rotationRateDegPerDay": -501.1600928,
+      "orientationModel": "IAU-WGCCRE-2015 Voyager 2 pole",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/uranus-512.webp",
+      "highResTexturePath": "/textures/high/uranus-2048.webp",
+      "accentHex": "#67e8f9",
+      "atmosphereGlowHex": "#a5f3fc",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Voyager 2 / HST imagery",
+      "textureImageType": "enhanced_colour_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": false,
+      "supportsLandingAnalysis": false,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": true,
+      "supportsSurfaceOverlays": false,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Ice Giant Interiors",
+      "Atmospheric Noble Gases",
+      "Tilted Magnetospheres",
+      "Uranian Moons"
+    ],
+    "applicableMissionTypes": ["orbiter", "flyby", "atmospheric_entry_probe"],
+    "knownUncertainties": [
+      "Zero orbital missions have ever visited Uranus; only the single 1986 Voyager 2 flyby provides in-situ magnetic, plasma, and close-up moon imaging.",
+      "Cause of near-zero internal heat flux and potential subsurface oceans in Miranda/Ariel/Titania remain major Decadal Survey priorities."
+    ],
+    "provenance": {
+      "sourceName": "NASA Uranus Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "neptune",
+    "name": "Neptune",
+    "naifId": 899,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:planet.neptune",
+    "astronomyEngineName": "Neptune",
+    "parentBodyId": "sun",
+    "classification": "ice_giant",
+    "summary": "Outermost major planet: an ice giant driven by strong internal heat flux (~2.6x absorbed solar), supersonic zonal winds, and captured Kuiper-belt moon Triton.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 24622,
+        "unit": "km",
+        "condition": "1-bar reference level",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 24764,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "IAU",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 1.02409e26,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 6835099.97,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 1638,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 11.15,
+        "unit": "m/s^2",
+        "condition": "Equatorial 1-bar reference level (no solid surface)",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 23.5,
+        "unit": "km/s",
+        "condition": "At 1-bar reference level",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.442,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "not_applicable",
+        "reason": "Ice giant without a solid surface; atmospheric properties are referenced to 1 bar.",
+        "classification": "unknown"
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 72,
+        "unit": "K",
+        "condition": "1-bar atmospheric level (tropopause ~55 K)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 / NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 1.508,
+        "unit": "W/m^2",
+        "condition": "Mean at 30.07 AU",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "H2",
+          "name": "Molecular hydrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 80.0,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "He",
+          "name": "Helium",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 19.0,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        },
+        {
+          "formula": "CH4",
+          "name": "Methane",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 1.5,
+            "unit": "%",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "Voyager 2 / NASA Fact Sheet",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+              "attribution": "NASA GSFC",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "available",
+        "value": 2.2e17,
+        "unit": "T*m^3",
+        "condition": "Tilted 47 deg and offset 0.55 R_N",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 Magnetometer",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL Voyager 2",
+          "license": "Public Domain"
+        }
+      },
+      "radiationEnvironmentNote": "Visited only once in 1989 by Voyager 2; off-axis magnetosphere sweeps past retrograde moon Triton."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 30.07,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.00859,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 1.77,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 60195,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 367.49,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 5.43,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": 16.11,
+        "unit": "hours",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "Voyager 2 / IAU WGCCRE 2015",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "IAU / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 28.32,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Neptune Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 299.3,
+      "poleDecDeg": 42.95,
+      "primeMeridianW0Deg": 249.978,
+      "rotationRateDegPerDay": 541.1397757,
+      "orientationModel": "IAU-WGCCRE-2015 linear pole (includes N-precession omission)",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/neptune-512.webp",
+      "highResTexturePath": "/textures/high/neptune-2048.webp",
+      "accentHex": "#3b82f6",
+      "atmosphereGlowHex": "#60a5fa",
+      "textureAttribution": "Solar System Scope (CC BY 4.0) derived from NASA Voyager 2 / HST imagery",
+      "textureImageType": "enhanced_colour_mosaic"
+    },
+    "capabilities": {
+      "hasSolidSurface": false,
+      "supportsLandingAnalysis": false,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": true,
+      "hasRingSystem": true,
+      "supportsSurfaceOverlays": false,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Ice Giant Dynamics",
+      "Triton Cryovolcanism",
+      "Magnetospheric Physics"
+    ],
+    "applicableMissionTypes": ["orbiter", "flyby", "atmospheric_entry_probe"],
+    "knownUncertainties": [
+      "Visited only once by Voyager 2 (1989); Triton's un-imaged northern hemisphere and subsurface ocean status remain open.",
+      "Deep D/H ratio and oxygen abundance needed to constrain ice-giant accretion models require an entry probe."
+    ],
+    "provenance": {
+      "sourceName": "NASA Neptune Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "pluto",
+    "name": "Pluto",
+    "naifId": 999,
+    "pdsTargetUrn": "urn:nasa:pds:context:target:dwarf_planet.134340_pluto",
+    "astronomyEngineName": "Pluto",
+    "parentBodyId": "sun",
+    "classification": "dwarf_planet",
+    "summary": "Largest known Kuiper Belt dwarf planet by volume, featuring nitrogen-ice glaciers (Sputnik Planitia), tenuous sublimating atmosphere, and binary companion Charon.",
+    "physical": {
+      "meanRadiusKm": {
+        "status": "available",
+        "value": 1188.3,
+        "unit": "km",
+        "classification": "observed",
+        "uncertainty": {
+          "plusMinus": 1.6,
+          "unit": "km",
+          "notes": "New Horizons Nimmo et al. 2017"
+        },
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet / New Horizons",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC / JHUAPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "equatorialRadiusKm": {
+        "status": "available",
+        "value": 1188.3,
+        "unit": "km",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "New Horizons",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA / JHUAPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "massKg": {
+        "status": "available",
+        "value": 1.303e22,
+        "unit": "kg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "gmKm3S2": {
+        "status": "available",
+        "value": 869.6138,
+        "unit": "km^3/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL DE441 / New Horizons",
+          "sourceUrl": "https://ssd.jpl.nasa.gov/astro_constants.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "meanDensityKgM3": {
+        "status": "available",
+        "value": 1854,
+        "unit": "kg/m^3",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceGravityMS2": {
+        "status": "available",
+        "value": 0.62,
+        "unit": "m/s^2",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "escapeVelocityKmS": {
+        "status": "available",
+        "value": 1.21,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "geometricAlbedo": {
+        "status": "available",
+        "value": 0.52,
+        "unit": "dimensionless",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "surfacePressureBar": {
+        "status": "available",
+        "value": 1e-5,
+        "unit": "bar",
+        "condition": "2015 New Horizons REX occultation (~10-12 microbar, seasonally variable)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "New Horizons REX",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA / JHUAPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "surfaceTemperatureK": {
+        "status": "available",
+        "value": 44,
+        "min": 33,
+        "max": 55,
+        "unit": "K",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "New Horizons / NASA Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "solarIrradianceWM2": {
+        "status": "available",
+        "value": 0.873,
+        "min": 0.56,
+        "max": 1.55,
+        "unit": "W/m^2",
+        "condition": "Mean at 39.48 AU; high eccentricity",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "atmosphereMainSpecies": [
+        {
+          "formula": "N2",
+          "name": "Nitrogen",
+          "volumeFractionPct": {
+            "status": "available",
+            "value": 99.0,
+            "unit": "% (approx)",
+            "classification": "observed",
+            "provenance": {
+              "sourceName": "New Horizons Alice/REX",
+              "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+              "attribution": "NASA / JHUAPL / SwRI",
+              "license": "Public Domain"
+            }
+          }
+        }
+      ],
+      "magneticDipoleMomentTM3": {
+        "status": "unavailable",
+        "reason": "No intrinsic planetary dipole detected by New Horizons SWAP/PEPSSI plasma bounds.",
+        "classification": "observed"
+      },
+      "radiationEnvironmentNote": "Minimal solar wind flux at ~30-49 AU; unshielded galactic cosmic ray background."
+    },
+    "orbital": {
+      "semiMajorAxisAu": {
+        "status": "available",
+        "value": 39.482,
+        "unit": "AU",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "eccentricity": {
+        "status": "available",
+        "value": 0.2488,
+        "unit": "dimensionless",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "inclinationDeg": {
+        "status": "available",
+        "value": 17.16,
+        "unit": "deg",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "JPL SSD",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "siderealOrbitPeriodDays": {
+        "status": "available",
+        "value": 90560,
+        "unit": "days",
+        "classification": "derived",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "synodicPeriodDays": {
+        "status": "available",
+        "value": 366.73,
+        "unit": "days",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "meanOrbitalSpeedKmS": {
+        "status": "available",
+        "value": 4.67,
+        "unit": "km/s",
+        "classification": "calculated",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "referenceFrame": "J2000 Ecliptic"
+    },
+    "rotation": {
+      "siderealRotationPeriodHours": {
+        "status": "available",
+        "value": -153.2928,
+        "unit": "hours",
+        "condition": "Synchronous with Charon (retrograde obliquity)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "IAU WGCCRE 2015 / New Horizons",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "IAU / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "obliquityToOrbitDeg": {
+        "status": "available",
+        "value": 122.53,
+        "unit": "deg",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Pluto Fact Sheet",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "poleRaDeg": 132.993,
+      "poleDecDeg": -6.163,
+      "primeMeridianW0Deg": 302.695,
+      "rotationRateDegPerDay": -56.3625225,
+      "orientationModel": "IAU-WGCCRE-2015 / New Horizons",
+      "orientationIsApproximation": true
+    },
+    "rendering": {
+      "overviewTexturePath": "/textures/overview/pluto-512.webp",
+      "highResTexturePath": "/textures/high/pluto-2048.webp",
+      "accentHex": "#a8a29e",
+      "textureAttribution": "NASA / JHUAPL / SwRI New Horizons LORRI+MVIC global mosaic (Public Domain); far southern latitudes un-imaged in 2015 winter darkness",
+      "textureImageType": "true_colour_composite"
+    },
+    "capabilities": {
+      "hasSolidSurface": true,
+      "supportsLandingAnalysis": true,
+      "hasAtmosphere": true,
+      "hasIntrinsicMagnetosphere": false,
+      "hasRingSystem": false,
+      "supportsSurfaceOverlays": true,
+      "supportsAtmosphericLayers": true,
+      "supportsObserverHorizon": true
+    },
+    "supportedDisciplines": [
+      "Cryogenic Glaciology",
+      "Tenuous Volatile Atmospheres",
+      "Kuiper Belt Geophysics"
+    ],
+    "applicableMissionTypes": ["flyby", "orbiter"],
+    "knownUncertainties": [
+      "Southern hemisphere polar regions in winter darkness during the 2015 New Horizons flyby remain un-imaged at high resolution.",
+      "Existence of a present-day subsurface liquid ocean remains inferred from Sputnik Planitia loading models."
+    ],
+    "provenance": {
+      "sourceName": "NASA Pluto Fact Sheet",
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "attribution": "NASA GSFC",
+      "license": "Public Domain"
+    }
+  }
+]

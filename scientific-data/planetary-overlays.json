@@ -1,0 +1,400 @@
+[
+  {
+    "id": "moon-lola-psr",
+    "targetBodyId": "moon",
+    "title": "Lunar South Polar Permanently Shadowed Regions (LOLA + Diviner)",
+    "layerType": "water_ice_evidence",
+    "unit": "K / shadow persistence",
+    "observationDateUtc": "2009-07-01 to present",
+    "spatialResolution": "20-240 m/px (polar stereographic)",
+    "classification": "observed",
+    "uncertaintyNote": "Permanent shadow and <110 K thermal stability are necessary conditions for surface ice, not proof of thick harvestable ice.",
+    "provenance": {
+      "sourceName": "LRO LOLA & Diviner (PDS Geosciences)",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/",
+      "attribution": "NASA GSFC / UCLA / PDS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Shackleton Crater Floor",
+        "lat": -89.9,
+        "lon": 0.0,
+        "radiusDeg": 2.5,
+        "intensity": 0.85,
+        "summary": "Annual max T ~80-95 K; high UV reflectance anomaly but weak LEND H-excess.",
+        "datasetId": "urn:nasa:pds:lro-lola-south-pole-dem"
+      },
+      {
+        "name": "Cabeus Crater PSR",
+        "lat": -84.9,
+        "lon": -35.5,
+        "radiusDeg": 3.5,
+        "intensity": 0.95,
+        "summary": "LCROSS impact confirmed 5.6 +/- 2.9 wt% water ice in plume; strong LEND neutron suppression.",
+        "datasetId": "urn:nasa:pds:lro-lend-polar-hydrogen"
+      },
+      {
+        "name": "Haworth & Shoemaker PSRs",
+        "lat": -87.5,
+        "lon": 30.0,
+        "radiusDeg": 4.0,
+        "intensity": 0.88,
+        "summary": "Persistent cold traps (<60 K); Mini-RF CPR vs roughness ambiguity remains unresolved.",
+        "datasetId": "urn:nasa:pds:lro-diviner-polar-thermal"
+      },
+      {
+        "name": "Lunar Mare Tranquillitatis",
+        "lat": 8.5,
+        "lon": 31.4,
+        "radiusDeg": 6.0,
+        "intensity": 0.2,
+        "summary": "Apollo 11 mare basalt; desiccated equatorial regolith (<0.05 wt% H2O).",
+        "datasetId": "urn:nasa:pds:lro-lend-polar-hydrogen"
+      }
+    ]
+  },
+  {
+    "id": "mars-swim-subsurface-ice",
+    "targetBodyId": "mars",
+    "title": "Mars Mid-Latitude Buried Ice Consistency (SHARAD + MONS + THEMIS)",
+    "layerType": "water_ice_evidence",
+    "unit": "SWIM Ice Consistency Index [-1, +1]",
+    "observationDateUtc": "2002-02-01 to present",
+    "spatialResolution": "500 m (SHARAD) to 500 km (MONS)",
+    "classification": "derived",
+    "uncertaintyNote": "SHARAD does not resolve the top 1-15 m overburden depth interval; local trenching or >100 MHz orbital GPR is required.",
+    "provenance": {
+      "sourceName": "PSI Mars SWIM / NASA PDS MRO SHARAD",
+      "sourceUrl": "https://swim.psi.edu/",
+      "attribution": "Planetary Science Institute / NASA / ASI",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Arcadia Planitia (38N-48N)",
+        "lat": 42.0,
+        "lon": -170.0,
+        "radiusDeg": 14.0,
+        "intensity": 0.92,
+        "summary": "Strong SWIM multi-sensor ice consistency; smooth volcanic plains with shallow ice scarps nearby.",
+        "datasetId": "urn:nasa:pds:mro-sharad-swim-mars"
+      },
+      {
+        "name": "Utopia Planitia (42N-50N)",
+        "lat": 45.0,
+        "lon": 105.0,
+        "radiusDeg": 13.0,
+        "intensity": 0.88,
+        "summary": "SHARAD subsurface dielectric layer (~80-170 m thick); low thermal inertia overburden uncertainty.",
+        "datasetId": "urn:nasa:pds:mro-sharad-swim-mars"
+      },
+      {
+        "name": "Deuteronilus Mensae Lobate Aprons",
+        "lat": 41.5,
+        "lon": 23.0,
+        "radiusDeg": 10.0,
+        "intensity": 0.84,
+        "summary": "Nearly pure glacial water ice under debris mantle; steeper terrain complicates heavy lander touchdown.",
+        "datasetId": "urn:nasa:pds:mro-hirise-ice-scarps"
+      },
+      {
+        "name": "Jezero Crater Delta",
+        "lat": 18.38,
+        "lon": 77.58,
+        "radiusDeg": 4.0,
+        "intensity": 0.45,
+        "summary": "Hydrated phyllosilicates & carbonates (CRISM/Perseverance); no shallow bulk water-ice sheet.",
+        "datasetId": "urn:nasa:pds:mro-crism-hydrated-minerals"
+      }
+    ]
+  },
+  {
+    "id": "mercury-north-psr",
+    "targetBodyId": "mercury",
+    "title": "Mercury North Polar Radar-Bright Cold Traps (MESSENGER)",
+    "layerType": "water_ice_evidence",
+    "unit": "MLA 1064 nm reflectance / neutron deficit",
+    "observationDateUtc": "2011-03-18 to 2015-04-30",
+    "spatialResolution": "500 m (north) to 250 km (south)",
+    "classification": "observed",
+    "uncertaintyNote": "South polar regions lack dense MESSENGER MLA/MDIS altimetry coverage.",
+    "provenance": {
+      "sourceName": "NASA PDS MESSENGER",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+      "attribution": "JHUAPL / NASA",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Prokofiev & Kandinsky North Polar Craters",
+        "lat": 86.0,
+        "lon": 63.0,
+        "radiusDeg": 6.0,
+        "intensity": 0.9,
+        "summary": "Co-located radar-bright, MLA reflectance anomaly, and neutron hydrogen enrichment.",
+        "datasetId": "urn:nasa:pds:messenger-mercury-polar-volatiles"
+      },
+      {
+        "name": "South Polar Eccentric Gap Zone",
+        "lat": -82.0,
+        "lon": 15.0,
+        "radiusDeg": 10.0,
+        "intensity": 0.25,
+        "summary": "Insufficient MESSENGER altimetry/neutron spatial resolution; primary BepiColombo target.",
+        "datasetId": "urn:nasa:pds:messenger-mercury-polar-volatiles"
+      }
+    ]
+  },
+  {
+    "id": "venus-atla-volcanism",
+    "targetBodyId": "venus",
+    "title": "Venus Atla Regio / Maat Mons Repeat-Pass SAR Zones (Magellan)",
+    "layerType": "geological_regions",
+    "unit": "S-band SAR backscatter & vent morphology",
+    "observationDateUtc": "1990-09-15 to 1994-10-12",
+    "spatialResolution": "120 m/px (1990-1992 cycles)",
+    "classification": "observed",
+    "uncertaintyNote": "Only ~42% of Venus received Cycle 2/3 repeat SAR coverage; global resurfacing rate remains unquantified.",
+    "provenance": {
+      "sourceName": "NASA PDS Magellan / Herrick & Hensley 2023",
+      "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+      "attribution": "NASA/JPL / PDS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Maat Mons Volcanic Vent (Atla Regio)",
+        "lat": 0.5,
+        "lon": -165.4,
+        "radiusDeg": 7.0,
+        "intensity": 0.9,
+        "summary": "2.2 km^2 volcanic vent morphology change observed between Magellan Cycle 1 and Cycle 3.",
+        "datasetId": "urn:nasa:pds:magellan-venus-sar-fmap"
+      },
+      {
+        "name": "Maxwell Montes Highland Tessera",
+        "lat": 65.2,
+        "lon": 3.3,
+        "radiusDeg": 8.0,
+        "intensity": 0.72,
+        "summary": "High radar reflectivity (>10 km elevation); mineral composition (pyrite/ferroelectric) unconfirmed.",
+        "datasetId": "urn:nasa:pds:magellan-venus-sar-fmap"
+      }
+    ]
+  },
+  {
+    "id": "jupiter-mwr-belts",
+    "targetBodyId": "jupiter",
+    "title": "Jupiter Microwave Water & Ammonia Latitudinal Structure (Juno MWR)",
+    "layerType": "atmospheric_observations",
+    "unit": "Microwave brightness anomaly (K)",
+    "observationDateUtc": "2016-08-27 to present",
+    "spatialResolution": "~500 km perijove swaths",
+    "classification": "observed",
+    "uncertaintyNote": "No solid surface; measurements probe 0.5-30+ bar atmospheric pressure levels.",
+    "provenance": {
+      "sourceName": "NASA PDS Juno MWR",
+      "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+      "attribution": "NASA/JPL / SwRI",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Equatorial Zone (0-8N) Deep Water Belt",
+        "lat": 4.0,
+        "lon": 0.0,
+        "radiusDeg": 12.0,
+        "intensity": 0.9,
+        "summary": "Equatorial H2O ~2.7x solar; constrained by Juno MWR 0.6 GHz channel.",
+        "datasetId": "urn:nasa:pds:juno-mwr-water-ammonia"
+      },
+      {
+        "name": "Great Red Spot Anticyclone",
+        "lat": -22.0,
+        "lon": -45.0,
+        "radiusDeg": 9.0,
+        "intensity": 0.85,
+        "summary": "Deep vortex roots extend >300 km below 1-bar cloud deck.",
+        "datasetId": "urn:nasa:pds:juno-mwr-water-ammonia"
+      }
+    ]
+  },
+  {
+    "id": "saturn-polar-storm-bands",
+    "targetBodyId": "saturn",
+    "title": "Saturn Atmospheric Jet & Polar Hexagon Band Observations (Cassini)",
+    "layerType": "atmospheric_observations",
+    "unit": "1-bar cloud-top zonal wind & thermal IR",
+    "observationDateUtc": "2004-07-01 to 2017-09-15",
+    "spatialResolution": "~2 km/px (VIMS/ISS)",
+    "classification": "observed",
+    "uncertaintyNote": "Post-2017 evolution unmonitored by dedicated Saturn orbiter.",
+    "provenance": {
+      "sourceName": "NASA PDS Cassini Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / PDS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "North Polar Hexagonal Wave (78N)",
+        "lat": 78.0,
+        "lon": 0.0,
+        "radiusDeg": 8.0,
+        "intensity": 0.88,
+        "summary": "Persistent ~30,000 km hexagonal jet-stream wave documented through northern spring.",
+        "datasetId": "urn:nasa:pds:cassini-rings-enceladus"
+      },
+      {
+        "name": "Equatorial Great White Spot Storm Band",
+        "lat": 33.0,
+        "lon": 40.0,
+        "radiusDeg": 10.0,
+        "intensity": 0.78,
+        "summary": "2010-2011 convective super-storm erupted after ~30-year quiescence.",
+        "datasetId": "urn:nasa:pds:cassini-rings-enceladus"
+      }
+    ]
+  },
+  {
+    "id": "uranus-1986-flyby-coverage",
+    "targetBodyId": "uranus",
+    "title": "Uranus 1986 Voyager 2 Southern Solstice Atmospheric Coverage",
+    "layerType": "data_coverage",
+    "unit": "Flyby illuminated hemisphere coverage",
+    "observationDateUtc": "1986-01-24",
+    "spatialResolution": "~25 km/px",
+    "classification": "observed",
+    "uncertaintyNote": "Northern hemisphere was in polar darkness in 1986; zero orbital mission has visited Uranus.",
+    "provenance": {
+      "sourceName": "NASA PDS Voyager Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / PDS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Southern Polar Illuminated Disk (1986)",
+        "lat": -55.0,
+        "lon": 0.0,
+        "radiusDeg": 18.0,
+        "intensity": 0.65,
+        "summary": "Sole close-range spacecraft imaging & IRIS heat-flux pass (1986).",
+        "datasetId": "urn:nasa:pds:voyager2-uranus-1986"
+      }
+    ]
+  },
+  {
+    "id": "neptune-1989-flyby-coverage",
+    "targetBodyId": "neptune",
+    "title": "Neptune 1989 Voyager 2 Encounter & Dark Vortex Coverage",
+    "layerType": "data_coverage",
+    "unit": "Flyby wind & thermal IR coverage",
+    "observationDateUtc": "1989-08-25",
+    "spatialResolution": "~25 km/px",
+    "classification": "observed",
+    "uncertaintyNote": "Single 1989 flyby pass; contemporary storms tracked only via HST/JWST.",
+    "provenance": {
+      "sourceName": "NASA PDS Voyager Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA/JPL / PDS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Great Dark Spot Latitude Band (1989)",
+        "lat": -20.0,
+        "lon": -30.0,
+        "radiusDeg": 14.0,
+        "intensity": 0.7,
+        "summary": "Transient anticyclone photographed in 1989; vanished by 1994 HST observations.",
+        "datasetId": "urn:nasa:pds:voyager2-neptune-1989"
+      }
+    ]
+  },
+  {
+    "id": "pluto-sputnik-planitia",
+    "targetBodyId": "pluto",
+    "title": "Pluto New Horizons Encounter Hemisphere & Winter Blind Zone",
+    "layerType": "geological_regions",
+    "unit": "LORRI/MVIC spatial coverage",
+    "observationDateUtc": "2015-07-14",
+    "spatialResolution": "76 m/px (encounter) to un-imaged (south pole)",
+    "classification": "observed",
+    "uncertaintyNote": "Southern latitudes below -35S were in winter darkness during the 2015 flyby.",
+    "provenance": {
+      "sourceName": "NASA PDS New Horizons Archive",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA / JHUAPL / SwRI",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Sputnik Planitia Nitrogen Ice Basin",
+        "lat": 25.0,
+        "lon": 175.0,
+        "radiusDeg": 16.0,
+        "intensity": 0.94,
+        "summary": "Convecting N2/CO/CH4 ice sheet ~1,000 km wide imaged at 76-315 m/px.",
+        "datasetId": "urn:nasa:pds:nh-pluto-lorri-mvic"
+      }
+    ]
+  },
+  {
+    "id": "earth-modis-cryosphere",
+    "targetBodyId": "earth",
+    "title": "Earth MODIS Global Cryosphere & Albedo Baseline",
+    "layerType": "water_ice_evidence",
+    "unit": "Surface snow/ice fraction",
+    "observationDateUtc": "2000-02-24 to present",
+    "spatialResolution": "500 m/px daily",
+    "classification": "observed",
+    "uncertaintyNote": "Reference calibration world for orbital remote-sensing validation.",
+    "provenance": {
+      "sourceName": "NASA Earthdata CMR",
+      "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+      "attribution": "NASA EOSDIS",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Greenland & Arctic Cryosphere",
+        "lat": 72.0,
+        "lon": -42.0,
+        "radiusDeg": 15.0,
+        "intensity": 0.95,
+        "summary": "Continuous multi-decadal cryospheric albedo baseline.",
+        "datasetId": "nasa:cmr:terra-modis-cryosphere"
+      }
+    ]
+  },
+  {
+    "id": "sun-active-regions",
+    "targetBodyId": "sun",
+    "title": "Solar Active Regions & Coronal Hole Space-Weather Belt",
+    "layerType": "magnetic_field_information",
+    "unit": "EUV / magnetic flux belt",
+    "observationDateUtc": "2010-05-01 to present",
+    "spatialResolution": "~440 km/px (SDO AIA Earth-line)",
+    "classification": "observed",
+    "uncertaintyNote": "Earth-line observations omit far-side magnetic emergence except during Solar Orbiter quadrature.",
+    "provenance": {
+      "sourceName": "NASA SDO / NOAA SWPC",
+      "sourceUrl": "https://services.swpc.noaa.gov/",
+      "attribution": "NASA GSFC / NOAA SWPC",
+      "license": "Public Domain"
+    },
+    "regions": [
+      {
+        "name": "Solar Sunspot Activity Belt (+/-35 deg)",
+        "lat": 15.0,
+        "lon": 0.0,
+        "radiusDeg": 16.0,
+        "intensity": 0.88,
+        "summary": "Primary source region of X-class flares and fast halo CMEs.",
+        "datasetId": "noaa:swpc:solar-wind-kp-sdo"
+      }
+    ]
+  }
+]

@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+  --tb-bg: #060a14;
+  --tb-surface: #0d1526;
+  --tb-border: #1e293b;
+  --tb-text: #f1f5f9;
+  --tb-muted: #94a3b8;
+  --tb-accent: #38bdf8;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+  --tb-bg: #f8fafc;
+  --tb-surface: #ffffff;
+  --tb-border: #cbd5e1;
+  --tb-text: #0f172a;
+  --tb-muted: #475569;
+  --tb-accent: #0284c7;
+}
+
+body {
+  background-color: var(--tb-bg);
+  color: var(--tb-text);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus outline accessibility */
+:focus-visible {
+  outline: 2px solid var(--tb-accent);
+  outline-offset: 2px;
+}

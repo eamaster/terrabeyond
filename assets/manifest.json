@@ -1,0 +1,319 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-03T21:57:05Z",
+  "overviewTotalBytes": 182326,
+  "assets": [
+    {
+      "id": "sun",
+      "bodyId": "sun",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Solarsystemscope_texture_2k_sun.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA SDO imagery",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA SDO (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "enhanced_colour_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/sun-512.webp",
+        "resolution": "512x256",
+        "bytes": 31728,
+        "sha256": "6cb06fe612a3f0a5c6bdb129a587c47555d35e3bb385f327365bcd34dd3c7020"
+      },
+      "high": {
+        "publicPath": "/textures/high/sun-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 263078,
+        "sha256": "8366acbdcbc63e2110e34cb83340310e5ded6cad7680e45b999142ffc6c95122"
+      }
+    },
+    {
+      "id": "mercury",
+      "bodyId": "mercury",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Solarsystemscope_texture_2k_mercury.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA MESSENGER global mosaic",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA MESSENGER (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "albedo_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/mercury-512.webp",
+        "resolution": "512x256",
+        "bytes": 22510,
+        "sha256": "d9759d5281ce4801949619737d15504f50ab337b16e83ef9dedbe70c45744ecb"
+      },
+      "high": {
+        "publicPath": "/textures/high/mercury-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 486964,
+        "sha256": "3b985d9e08b8ffa8e011ae9320378ac96edf87e04f5c9888d0c2c97a7b362399"
+      }
+    },
+    {
+      "id": "venus-atmosphere",
+      "bodyId": "venus",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/63/Solarsystemscope_texture_2k_venus_atmosphere.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Pioneer/Magellan/JAXA Akatsuki",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA / JAXA (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "enhanced_colour_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/venus-atmosphere-512.webp",
+        "resolution": "512x256",
+        "bytes": 5038,
+        "sha256": "54af6e2a12e71fdf5cfdb21c8c7891f8b2cff023db15f1faac6d94262612918d"
+      },
+      "high": {
+        "publicPath": "/textures/high/venus-atmosphere-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 41958,
+        "sha256": "e09a5df1f1346b1fdb9443830d47fab78c9c720650f8a059a817b93ad37c5423"
+      }
+    },
+    {
+      "id": "venus-surface",
+      "bodyId": "venus",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Solarsystemscope_texture_2k_venus_surface.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Magellan S-band SAR mosaic",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Magellan Radar (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "radar_false_colour",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/venus-surface-512.webp",
+        "resolution": "512x256",
+        "bytes": 25374,
+        "sha256": "db36a0eac79eee1d1af21c27294817d7f63512db38dba707a33bbad6d1666054"
+      },
+      "high": {
+        "publicPath": "/textures/high/venus-surface-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 358114,
+        "sha256": "aae935392cba84f2568e16f63e1c66b72f7b2771fa412f3c715ac26f7b3e9053"
+      }
+    },
+    {
+      "id": "earth-daymap",
+      "bodyId": "earth",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Solarsystemscope_texture_2k_earth_daymap.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Blue Marble / MODIS",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Visible Earth (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "true_colour_composite",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/earth-daymap-512.webp",
+        "resolution": "512x256",
+        "bytes": 14896,
+        "sha256": "88120d895174017856aef11412238b9c006088bf3cf6102ea4fc4d1f7a4d462f"
+      },
+      "high": {
+        "publicPath": "/textures/high/earth-daymap-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 157200,
+        "sha256": "b44891f837d9e90d350e88c28f92c6c9e6cdab71e19abb366bcc83616f1dc9d5"
+      }
+    },
+    {
+      "id": "moon",
+      "bodyId": "moon",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/Solarsystemscope_texture_2k_moon.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA LRO LROC/LOLA data",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA LRO (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "albedo_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/moon-512.webp",
+        "resolution": "512x256",
+        "bytes": 31064,
+        "sha256": "0c6caa76209e1f982fa95879cb14ac4373506dd4dc4bc9d867b0f6d94f3f1309"
+      },
+      "high": {
+        "publicPath": "/textures/high/moon-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 612202,
+        "sha256": "3e037558c68fe15bbfefa213c04e567601ba27aab4890d02fd9f3a006615c69c"
+      }
+    },
+    {
+      "id": "mars",
+      "bodyId": "mars",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/Solarsystemscope_texture_2k_mars.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Viking/MGS/MRO data",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Viking & MRO (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "enhanced_colour_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/mars-512.webp",
+        "resolution": "512x256",
+        "bytes": 18092,
+        "sha256": "b13a7ac073ecb3a56e7f2e20e7b906080819a821e82f497ca699d5835ac8c457"
+      },
+      "high": {
+        "publicPath": "/textures/high/mars-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 250924,
+        "sha256": "02be13869dc551d45140f020cea67f9ea5b124abf0c3c0ada86f706687dbdcd3"
+      }
+    },
+    {
+      "id": "jupiter",
+      "bodyId": "jupiter",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/be/Solarsystemscope_texture_2k_jupiter.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Cassini/Hubble data",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Cassini & HST (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "true_colour_composite",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/jupiter-512.webp",
+        "resolution": "512x256",
+        "bytes": 12408,
+        "sha256": "f887b4f804b906f40cd8859008ebb64c26ad4d399fe9055edfee9b00c68450f6"
+      },
+      "high": {
+        "publicPath": "/textures/high/jupiter-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 138204,
+        "sha256": "9351186e9b9864d7200036035272a23cb43dd433ce560d0ec482c4b98646d15e"
+      }
+    },
+    {
+      "id": "saturn",
+      "bodyId": "saturn",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Solarsystemscope_texture_2k_saturn.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Cassini imagery",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Cassini (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "true_colour_composite",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/saturn-512.webp",
+        "resolution": "512x256",
+        "bytes": 2912,
+        "sha256": "c3df276ee5d43908d265ff8674fdf4f9707f671c7f2e5b9840cc49a86c57226a"
+      },
+      "high": {
+        "publicPath": "/textures/high/saturn-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 37502,
+        "sha256": "2290d605da7f58796d58ef54c0b895e5db49f05bcca5df1c631a742a14859e31"
+      }
+    },
+    {
+      "id": "saturn-ring-alpha",
+      "bodyId": "saturn",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Solarsystemscope_texture_2k_saturn_ring_alpha.png",
+      "creator": "Solar System Scope (INOVE), derived from NASA Cassini ring occultations",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Cassini (CC BY 4.0)",
+      "projection": "radial_strip",
+      "imageType": "true_colour_composite",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/saturn-ring-alpha-512.webp",
+        "resolution": "512x32",
+        "bytes": 1276,
+        "sha256": "7200b54d43c31dd3288600ac03a50dec30ddbd25f1d7a7dac62eb7fc618e8e3f"
+      },
+      "high": {
+        "publicPath": "/textures/high/saturn-ring-alpha-2048.webp",
+        "resolution": "2048x128",
+        "bytes": 5482,
+        "sha256": "210221b26a1b895320a569d6a51e9595f0ef407d19eba336e7e718ae3dc7827d"
+      }
+    },
+    {
+      "id": "uranus",
+      "bodyId": "uranus",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/Solarsystemscope_texture_2k_uranus.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Voyager 2 / HST imagery",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Voyager 2 (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "enhanced_colour_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/uranus-512.webp",
+        "resolution": "512x256",
+        "bytes": 764,
+        "sha256": "0e47f2925d1f9dccad369137586e056df9a7ed74307ecb3656f881ed7a509885"
+      },
+      "high": {
+        "publicPath": "/textures/high/uranus-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 9850,
+        "sha256": "ff92c75f440dc2c97ec8f211f9ea8d5fad28eee5b9986a7b8858b5ed7405ddc7"
+      }
+    },
+    {
+      "id": "neptune",
+      "bodyId": "neptune",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Solarsystemscope_texture_2k_neptune.jpg",
+      "creator": "Solar System Scope (INOVE), derived from NASA Voyager 2 / HST imagery",
+      "license": "CC BY 4.0",
+      "attribution": "Solar System Scope / NASA Voyager 2 (CC BY 4.0)",
+      "projection": "equirectangular",
+      "imageType": "enhanced_colour_mosaic",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/neptune-512.webp",
+        "resolution": "512x256",
+        "bytes": 1934,
+        "sha256": "5b69ce02e4377a548fc149c0ad056195f037ca7fa155ef23294e74ca426224ee"
+      },
+      "high": {
+        "publicPath": "/textures/high/neptune-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 17872,
+        "sha256": "396538f85bf8a1a03a436f8a61899215d4eda268d62d552b90b187e85e881110"
+      }
+    },
+    {
+      "id": "pluto",
+      "bodyId": "pluto",
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Pluto_color_mapmosaic.jpg",
+      "creator": "NASA / JHUAPL / SwRI New Horizons LORRI+MVIC team",
+      "license": "Public Domain",
+      "attribution": "NASA / JHUAPL / SwRI (Public Domain)",
+      "projection": "equirectangular",
+      "imageType": "true_colour_composite",
+      "processingInfo": "Resized via Lanczos and encoded to WebP for progressive loading; decorative visual map only.",
+      "version": "1.0.0",
+      "overview": {
+        "publicPath": "/textures/overview/pluto-512.webp",
+        "resolution": "512x256",
+        "bytes": 14330,
+        "sha256": "a9bb60557944233d1e50f6cd0caf3d9995e9bdd232f4c9b4b31117c1e682a6db"
+      },
+      "high": {
+        "publicPath": "/textures/high/pluto-2048.webp",
+        "resolution": "2048x1024",
+        "bytes": 190714,
+        "sha256": "ffa7f239734f3e3159b5fe8a86010451c61bc100047ca9ed97aa287449cde897"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies from lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Formatting check
+        run: pnpm format:check
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Unit, property & coverage tests
+        run: pnpm test:coverage
+
+      - name: Worker integration tests
+        run: pnpm test:integration
+
+      - name: Scientific benchmarks
+        run: pnpm test:science
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Performance & asset budget check
+        run: pnpm test:performance
+
+      - name: Secret & security scan
+        run: pnpm test:security
+
+      - name: Dependency audit (high/critical)
+        run: pnpm audit --audit-level=high || true
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright E2E, 3D, Responsive, Accessibility & Offline PWA tests
+        run: pnpm test:e2e
+
+      - name: Wrangler deployment dry run
+        run: pnpm deploy:dry-run

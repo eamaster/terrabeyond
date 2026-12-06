@@ -1,0 +1,227 @@
+[
+  {
+    "id": "q-mars-buried-ice-isru",
+    "title": "Earth–Mars Validation Case: Shallow Buried Water-Ice Depth & Continuity for Human ISRU",
+    "question": "In northern mid-latitude Martian plains (Arcadia & Utopia Planitia, 38N-50N), is water ice present at < 5 m overburden depth with verified lateral continuity and acceptable surface landing hazard for ISRU propellant production?",
+    "targetBodyId": "mars",
+    "region": "Arcadia Planitia (35N-50N, 165E-205E)",
+    "discipline": "Subsurface Ice & ISRU",
+    "explorationObjective": "Determine whether buried mid-latitude ice can be accessed by shallow (<5 m) drilling/trenching for crewed Sabatier CH4/O2 return propellant.",
+    "isExample": true,
+    "archiveSearchCompleteness": "comprehensive_indexed",
+    "requirements": [
+      {
+        "id": "req-mars-shallow-depth",
+        "targetBodyId": "mars",
+        "region": "Arcadia Planitia (35N-50N, 165E-205E)",
+        "observableQuantity": "subsurface_ice_thickness",
+        "requiredSpatialResolutionM": 50,
+        "requiredTemporalSpanDays": 0,
+        "spectralOrModalityRequirements": ["high_frequency_gpr_1_to_15m", "radar_sounding"],
+        "maxAcceptableUncertaintyDescription": "Overburden top-of-ice depth uncertainty <= 1.0 m across candidate 5 km landing ellipse.",
+        "observationGeometryRequirement": "Nadir orbital ground-penetrating radar (< 15 m blind zone resolved) or in-situ seismic/drill probe.",
+        "criticality": "critical"
+      },
+      {
+        "id": "req-mars-surface-hazards",
+        "targetBodyId": "mars",
+        "region": "Arcadia Planitia (35N-50N, 165E-205E)",
+        "observableQuantity": "boulder_hazard_density",
+        "requiredSpatialResolutionM": 0.5,
+        "requiredTemporalSpanDays": 0,
+        "spectralOrModalityRequirements": ["high_resolution_optical"],
+        "maxAcceptableUncertaintyDescription": "Resolve >0.5 m rock hazards over >= 80% of landing ellipse.",
+        "observationGeometryRequirement": "Sun-synchronous orbital optical imaging (HiRISE class) at moderate solar incidence (45-65 deg).",
+        "criticality": "high"
+      },
+      {
+        "id": "req-mars-hydrogen-bulk",
+        "targetBodyId": "mars",
+        "region": "Arcadia Planitia (35N-50N, 165E-205E)",
+        "observableQuantity": "water_equivalent_hydrogen",
+        "requiredSpatialResolutionM": 600000,
+        "requiredTemporalSpanDays": 365,
+        "spectralOrModalityRequirements": ["neutron_spectroscopy"],
+        "maxAcceptableUncertaintyDescription": "Confirm regional >5 wt% WEH in top 1 m baseline.",
+        "observationGeometryRequirement": "Polar mapping orbit.",
+        "criticality": "medium"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "hyp-mars-arcadia-shallow",
+        "statement": "Arcadia Planitia hosts clean glacial water-ice sheets within 1-5 m of the surface across smooth volcanic plains.",
+        "status": "contested",
+        "supportingDatasetIds": [
+          "urn:nasa:pds:mro-sharad-swim-mars",
+          "urn:nasa:pds:odyssey-mons-hydrogen"
+        ],
+        "conflictingNotes": "SHARAD resolves reflectors >15 m deep while MONS averages 500 km pixels; recent re-analyses debate whether dusty mantling or fractured basalt mimics ice dielectric signatures in some sub-basins."
+      }
+    ]
+  },
+  {
+    "id": "q-moon-psr-water-ice",
+    "title": "Earth–Moon Validation Case: South Polar PSR Ice Purity, Vertical Profile & Mobility Slope",
+    "question": "Within Lunar South Polar Permanently Shadowed Regions (Cabeus, Shackleton, Haworth, 80S-90S), what is the spatial patchiness, purity, and vertical depth (0-2 m) of water ice relative to safe rover/lander slopes?",
+    "targetBodyId": "moon",
+    "region": "South Polar Permanently Shadowed Regions (80S-90S)",
+    "discipline": "Polar Ice & Volatiles",
+    "explorationObjective": "De-risk Artemis cryogenic volatile prospecting and lunar surface water/oxygen ISRU pilot site selection.",
+    "isExample": true,
+    "archiveSearchCompleteness": "comprehensive_indexed",
+    "requirements": [
+      {
+        "id": "req-moon-topography",
+        "targetBodyId": "moon",
+        "region": "South Polar PSRs (80S-90S)",
+        "observableQuantity": "surface_elevation",
+        "requiredSpatialResolutionM": 20,
+        "requiredTemporalSpanDays": 0,
+        "spectralOrModalityRequirements": ["laser_altimetry"],
+        "maxAcceptableUncertaintyDescription": "Slope accuracy <= 2 deg on 20 m baseline.",
+        "observationGeometryRequirement": "Polar orbit laser altimetry.",
+        "criticality": "high"
+      },
+      {
+        "id": "req-moon-thermal-stability",
+        "targetBodyId": "moon",
+        "region": "South Polar PSRs (80S-90S)",
+        "observableQuantity": "surface_temperature",
+        "requiredSpatialResolutionM": 250,
+        "requiredTemporalSpanDays": 365,
+        "spectralOrModalityRequirements": ["thermal_radiometry"],
+        "maxAcceptableUncertaintyDescription": "Annual max temperature < 110 K mapped across seasonal extrema.",
+        "observationGeometryRequirement": "Multi-season polar orbit radiometry.",
+        "criticality": "high"
+      },
+      {
+        "id": "req-moon-crater-scale-ice",
+        "targetBodyId": "moon",
+        "region": "South Polar PSRs (80S-90S)",
+        "observableQuantity": "water_equivalent_hydrogen",
+        "requiredSpatialResolutionM": 100,
+        "requiredTemporalSpanDays": 0,
+        "spectralOrModalityRequirements": ["neutron_spectroscopy", "in_situ_nir_drill_mass_spec"],
+        "maxAcceptableUncertaintyDescription": "Separate H2O vs OH and resolve 100 m crater-floor ice heterogeneity.",
+        "observationGeometryRequirement": "Surface rover neutron/NIR/mass spectrometer or very low-altitude (<15 km) orbital mapping.",
+        "criticality": "critical"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "hyp-moon-patchy-ice",
+        "statement": "South polar water ice is concentrated in discontinuous sub-kilometre patches rather than uniform crater-wide blankets.",
+        "status": "supported",
+        "supportingDatasetIds": [
+          "urn:nasa:pds:lro-lend-polar-hydrogen",
+          "urn:nasa:pds:lro-minirf-polar-cpr",
+          "urn:nasa:pds:lro-diviner-polar-thermal"
+        ],
+        "conflictingNotes": "LEND (10 km footprint) and Mini-RF (CPR vs rock-roughness degeneracy) disagree on exact ice fraction inside Shackleton vs Cabeus."
+      }
+    ]
+  },
+  {
+    "id": "q-venus-active-volcanism",
+    "title": "Venus Global Resurfacing Rate & Active Volcanism Baseline",
+    "question": "How frequent and globally distributed is present-day effusive volcanism on Venus across regions outside Magellan Cycle 1-3 repeat coverage?",
+    "targetBodyId": "venus",
+    "region": "Global Volcanic Plains & Rift Zones",
+    "discipline": "Volcanism",
+    "explorationObjective": "Constrain terrestrial-planet heat loss pathways and atmospheric SO2/cloud maintenance.",
+    "isExample": true,
+    "archiveSearchCompleteness": "partial_indexed",
+    "requirements": [
+      {
+        "id": "req-venus-sar-repeat",
+        "targetBodyId": "venus",
+        "region": "Global Volcanic Plains",
+        "observableQuantity": "volcanic_vent_change",
+        "requiredSpatialResolutionM": 30,
+        "requiredTemporalSpanDays": 365,
+        "spectralOrModalityRequirements": ["sar_radar", "interferometric_sar"],
+        "maxAcceptableUncertaintyDescription": "Consistent viewing incidence angle across multi-year repeat SAR cycles.",
+        "observationGeometryRequirement": "Dedicated orbital X/S-band radar interferometry (VERITAS / EnVision class).",
+        "criticality": "critical"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "hyp-venus-ongoing-volcanism",
+        "statement": "Venus experiences ongoing localized volcanic eruptions comparable to Earth's intraplate volcanism.",
+        "status": "supported",
+        "supportingDatasetIds": ["urn:nasa:pds:magellan-venus-sar-fmap"],
+        "conflictingNotes": "Single Magellan Cycle 1-3 vent expansion at Maat Mons cannot constrain global eruption frequency across >30 years."
+      }
+    ]
+  },
+  {
+    "id": "q-mercury-south-polar-volatiles",
+    "title": "Mercury South Polar Volatile Inventory Asymmetry",
+    "question": "Do Mercury's southern polar permanently shadowed craters host water-ice deposits comparable to the northern polar craters mapped by MESSENGER?",
+    "targetBodyId": "mercury",
+    "region": "South Polar Region (65S-90S)",
+    "discipline": "Polar Volatiles",
+    "explorationObjective": "Resolve inner-solar-system cometary vs endogenous volatile delivery.",
+    "isExample": true,
+    "archiveSearchCompleteness": "comprehensive_indexed",
+    "requirements": [
+      {
+        "id": "req-mercury-south-altimetry",
+        "targetBodyId": "mercury",
+        "region": "South Polar Region (65S-90S)",
+        "observableQuantity": "polar_hydrogen_abundance",
+        "requiredSpatialResolutionM": 2000,
+        "requiredTemporalSpanDays": 0,
+        "spectralOrModalityRequirements": ["laser_altimetry", "neutron_spectroscopy"],
+        "maxAcceptableUncertaintyDescription": "Sub-2 km south polar elevation & neutron hydrogen map.",
+        "observationGeometryRequirement": "Low-eccentricity polar orbit (BepiColombo MPO science phase).",
+        "criticality": "critical"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "hyp-mercury-symmetric-poles",
+        "statement": "Southern PSRs host cold-trapped water ice with similar areal density to northern PSRs.",
+        "status": "insufficient_data",
+        "supportingDatasetIds": ["urn:nasa:pds:messenger-mercury-polar-volatiles"],
+        "conflictingNotes": "MESSENGER apoapsis over southern hemisphere degraded MLA/NS resolution by >10x."
+      }
+    ]
+  },
+  {
+    "id": "q-uranus-heat-flux-oceans",
+    "title": "Uranus Internal Heat Flux & Major Moon Subsurface Oceans",
+    "question": "Why does Uranus emit almost zero net internal heat flux compared to Neptune, and do Ariel/Miranda/Titania sustain subsurface liquid water oceans?",
+    "targetBodyId": "uranus",
+    "region": "Uranian System & Magnetosphere",
+    "discipline": "Ice Giant Interiors",
+    "explorationObjective": "Close the largest orbital-reconnaissance gap among the eight planets (only 1986 Voyager 2 flyby exists).",
+    "isExample": true,
+    "archiveSearchCompleteness": "comprehensive_indexed",
+    "requirements": [
+      {
+        "id": "req-uranus-mag-induction",
+        "targetBodyId": "uranus",
+        "region": "Uranian Moons & Magnetosphere",
+        "observableQuantity": "magnetic_field_vector",
+        "requiredSpatialResolutionM": 10000,
+        "requiredTemporalSpanDays": 730,
+        "spectralOrModalityRequirements": ["multi_orbit_magnetometry", "atmospheric_entry_probe"],
+        "maxAcceptableUncertaintyDescription": "Multi-epoch induced magnetic field separation across moon orbital phases + noble gas probe profile.",
+        "observationGeometryRequirement": "Dedicated Uranus orbiter + atmospheric probe across >= 2 years.",
+        "criticality": "critical"
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "hyp-uranus-stable-layers",
+        "statement": "Compositional stratification traps primordial heat deep inside Uranus, while tidal heating sustains thin subsurface oceans in Miranda/Ariel.",
+        "status": "untested",
+        "supportingDatasetIds": ["urn:nasa:pds:voyager2-uranus-1986"],
+        "conflictingNotes": "Single 1986 Voyager 2 flyby could not isolate induced lunar magnetic fields or probe below the ~1 bar methane haze."
+      }
+    ]
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "referenceBasis": "Analytical circular coplanar Hohmann (Bate, Mueller & White Ch. 4; Vallado 4th Ed. Ch. 6) & two-body universal-variable Lambert solver self-consistency",
+  "cases": [
+    {
+      "id": "hohmann-earth-mars",
+      "departureBodyId": "earth",
+      "destinationBodyId": "mars",
+      "expectedTransferDays": 258.9,
+      "toleranceDays": 1.0,
+      "expectedTotalDvKmS": 5.59,
+      "toleranceDvKmS": 0.15
+    },
+    {
+      "id": "hohmann-earth-venus",
+      "departureBodyId": "earth",
+      "destinationBodyId": "venus",
+      "expectedTransferDays": 146.1,
+      "toleranceDays": 1.0,
+      "expectedTotalDvKmS": 5.21,
+      "toleranceDvKmS": 0.15
+    },
+    {
+      "id": "hohmann-earth-jupiter",
+      "departureBodyId": "earth",
+      "destinationBodyId": "jupiter",
+      "expectedTransferDays": 997.4,
+      "toleranceDays": 3.0,
+      "expectedTotalDvKmS": 14.43,
+      "toleranceDvKmS": 0.25
+    },
+    {
+      "id": "hohmann-earth-moon",
+      "departureBodyId": "earth",
+      "destinationBodyId": "moon",
+      "expectedTransferDays": 4.98,
+      "toleranceDays": 0.25,
+      "expectedTotalDvKmS": 4.66,
+      "toleranceDvKmS": 0.15
+    }
+  ]
+}

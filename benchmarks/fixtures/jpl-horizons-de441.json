@@ -1,0 +1,730 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "NASA/JPL Horizons API (DE441)",
+  "sourceUrl": "https://ssd.jpl.nasa.gov/horizons/",
+  "retrievedAtUtc": "2026-12-03T21:52:45.518Z",
+  "attribution": "NASA Jet Propulsion Laboratory Solar System Dynamics Group",
+  "license": "Public Domain (U.S. Government); governed by SSD API Fair Use Policy",
+  "records": [
+    {
+      "bodyId": "mercury",
+      "horizonsCommand": "199",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.1300936053754522,
+        "y": -0.4005937216423254,
+        "z": -0.200489302016726
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.02136639566801616,
+        "y": -0.004926299692875428,
+        "z": -0.004847433077772866
+      }
+    },
+    {
+      "bodyId": "mercury",
+      "horizonsCommand": "199",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.26851500280906,
+        "y": 0.1682483950203091,
+        "z": 0.06204440386916139
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.02112164733157302,
+        "y": 0.02102810007800681,
+        "z": 0.01342243516720026
+      }
+    },
+    {
+      "bodyId": "mercury",
+      "horizonsCommand": "199",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.3873030085256687,
+        "y": -0.1572525511448811,
+        "z": -0.04386325228576696
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.005024430196457658,
+        "y": -0.02171402417437345,
+        "z": -0.0121204185900093
+      }
+    },
+    {
+      "bodyId": "mercury",
+      "horizonsCommand": "199",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.33751799522584,
+        "y": 0.06549581100885504,
+        "z": 0.00001600753831103729
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01037187405276366,
+        "y": 0.02524507561298339,
+        "z": 0.01456103345423364
+      }
+    },
+    {
+      "bodyId": "venus",
+      "horizonsCommand": "299",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.718302296345389,
+        "y": -0.04627424670211335,
+        "z": 0.02464063845542861
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.0007981175157753219,
+        "y": -0.01849183748106241,
+        "z": -0.008369735338020125
+      }
+    },
+    {
+      "bodyId": "venus",
+      "horizonsCommand": "299",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.6922170287023206,
+        "y": -0.1845582200020692,
+        "z": -0.1268410386266433
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.006013764678554735,
+        "y": 0.01763819544019591,
+        "z": 0.007555849598308607
+      }
+    },
+    {
+      "bodyId": "venus",
+      "horizonsCommand": "299",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.4534187654737982,
+        "y": 0.5231587195937213,
+        "z": 0.2067170958098192
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01580627428004959,
+        "y": 0.01113783139232584,
+        "z": 0.006011662794918296
+      }
+    },
+    {
+      "bodyId": "venus",
+      "horizonsCommand": "299",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.2922360892509285,
+        "y": -0.6121370132447631,
+        "z": -0.2569731504373717
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.0183729850657114,
+        "y": -0.007091432386427666,
+        "z": -0.004353378211270851
+      }
+    },
+    {
+      "bodyId": "earth",
+      "horizonsCommand": "399",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.1771350992727098,
+        "y": 0.887428522325519,
+        "z": 0.384742899088207
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01720762506872895,
+        "y": -0.002898167717572411,
+        "z": -0.001256395052182784
+      }
+    },
+    {
+      "bodyId": "earth",
+      "horizonsCommand": "399",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.6112946336894983,
+        "y": -0.7436652401319495,
+        "z": -0.3223800347412713
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.01344930368010898,
+        "y": 0.009447648311239296,
+        "z": 0.004096171003144535
+      }
+    },
+    {
+      "bodyId": "earth",
+      "horizonsCommand": "399",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.1786834409731047,
+        "y": 0.8872096932094631,
+        "z": 0.3845967881324398
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01720473858166942,
+        "y": -0.002930011586551128,
+        "z": -0.001270309542557479
+      }
+    },
+    {
+      "bodyId": "earth",
+      "horizonsCommand": "399",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.7662717189906686,
+        "y": -0.6001837119317153,
+        "z": -0.2601488634223806
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.01089680700226782,
+        "y": -0.01206853200549728,
+        "z": -0.005230795246489664
+      }
+    },
+    {
+      "bodyId": "moon",
+      "horizonsCommand": "301",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.1790843809223965,
+        "y": 0.885645630412646,
+        "z": 0.3842341853815847
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01683595459141215,
+        "y": -0.003282865544741707,
+        "z": -0.001430425208901575
+      }
+    },
+    {
+      "bodyId": "moon",
+      "horizonsCommand": "301",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 0.6104075924705583,
+        "y": -0.7458446657165955,
+        "z": -0.323243887629335
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.01400623050627811,
+        "y": 0.009257064708136616,
+        "z": 0.00395783778030387
+      }
+    },
+    {
+      "bodyId": "moon",
+      "horizonsCommand": "301",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.1776670337217189,
+        "y": 0.885152019326869,
+        "z": 0.3834812649963558
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.01666610342674751,
+        "y": -0.002702226757115713,
+        "z": -0.001147420426901869
+      }
+    },
+    {
+      "bodyId": "moon",
+      "horizonsCommand": "301",
+      "ephemerisSource": "DE441",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.765270559933865,
+        "y": -0.5980512038339992,
+        "z": -0.2594005814445789
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.01034902553207799,
+        "y": -0.01179766416002272,
+        "z": -0.005158834959280161
+      }
+    },
+    {
+      "bodyId": "mars",
+      "horizonsCommand": "499",
+      "ephemerisSource": "mar099",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 1.390715921746351,
+        "y": 0.001401217628018087,
+        "z": -0.03696016719545011
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.000671499502067378,
+        "y": 0.01381403751493152,
+        "z": 0.006317900443275652
+      }
+    },
+    {
+      "bodyId": "mars",
+      "horizonsCommand": "499",
+      "ephemerisSource": "mar099",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 1.233925863670448,
+        "y": -0.5514452302186684,
+        "z": -0.2862291982035894
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.006815290136321583,
+        "y": 0.01252286472213552,
+        "z": 0.005560026277725828
+      }
+    },
+    {
+      "bodyId": "mars",
+      "horizonsCommand": "499",
+      "ephemerisSource": "mar099",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.5216858665681381,
+        "y": 1.381572610164501,
+        "z": 0.6477659304661821
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.0127118349034025,
+        "y": -0.003159499519064774,
+        "z": -0.001106286386673374
+      }
+    },
+    {
+      "bodyId": "mars",
+      "horizonsCommand": "499",
+      "ephemerisSource": "mar099",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.6633430401498587,
+        "y": -1.245451211844281,
+        "z": -0.5533824932855151
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.01310831114300645,
+        "y": -0.004347846067201094,
+        "z": -0.002347618334472003
+      }
+    },
+    {
+      "bodyId": "jupiter",
+      "horizonsCommand": "599",
+      "ephemerisSource": "jup365_merged",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 4.001177435589426,
+        "y": 2.736578429014779,
+        "z": 1.075512145491845
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.004568326581426814,
+        "y": 0.005881506177851378,
+        "z": 0.002632324004332237
+      }
+    },
+    {
+      "bodyId": "jupiter",
+      "horizonsCommand": "599",
+      "ephemerisSource": "jup365_merged",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 2.043746108746572,
+        "y": -4.32690143337196,
+        "z": -1.904379149558139
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.006843228197806916,
+        "y": 0.003143310515859242,
+        "z": 0.00118072232865549
+      }
+    },
+    {
+      "bodyId": "jupiter",
+      "horizonsCommand": "599",
+      "ephemerisSource": "jup365_merged",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 1.056033545576702,
+        "y": 4.578830983374353,
+        "z": 1.936905772595946
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.007476272400979211,
+        "y": 0.001702314094352626,
+        "z": 0.0009116245719418725
+      }
+    },
+    {
+      "bodyId": "jupiter",
+      "horizonsCommand": "599",
+      "ephemerisSource": "jup365_merged",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 3.949972709499849,
+        "y": -2.847204539273982,
+        "z": -1.316524090134692
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.004605271081976803,
+        "y": 0.005802003372292516,
+        "z": 0.002374771357183529
+      }
+    },
+    {
+      "bodyId": "saturn",
+      "horizonsCommand": "699",
+      "ephemerisSource": "sat441l",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 6.406410428378656,
+        "y": 6.174656543706226,
+        "z": 2.274770736147758
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.004291884614620154,
+        "y": 0.00352890825640413,
+        "z": 0.001641853945794188
+      }
+    },
+    {
+      "bodyId": "saturn",
+      "horizonsCommand": "699",
+      "ephemerisSource": "sat441l",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 4.796210668061772,
+        "y": -8.045488752729192,
+        "z": -3.529726778474849
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.004593954716528651,
+        "y": 0.002533483999210784,
+        "z": 0.0008486819361547784
+      }
+    },
+    {
+      "bodyId": "saturn",
+      "horizonsCommand": "699",
+      "ephemerisSource": "sat441l",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 9.461067271500818,
+        "y": -1.481420621975,
+        "z": -1.019258818048214
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.0007093807804551229,
+        "y": 0.005072323685349056,
+        "z": 0.002064803194359333
+      }
+    },
+    {
+      "bodyId": "saturn",
+      "horizonsCommand": "699",
+      "ephemerisSource": "sat441l",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -1.250266760890041,
+        "y": 8.23464886269205,
+        "z": 3.455237324437214
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.005823832415556597,
+        "y": -0.0008149145397140268,
+        "z": -0.00008538314086645924
+      }
+    },
+    {
+      "bodyId": "uranus",
+      "horizonsCommand": "799",
+      "ephemerisSource": "ura184_merged",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 14.43185527695361,
+        "y": -12.50626800111609,
+        "z": -5.681690901963971
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.002678248748151063,
+        "y": 0.002461979769721017,
+        "z": 0.001040379858274877
+      }
+    },
+    {
+      "bodyId": "uranus",
+      "horizonsCommand": "799",
+      "ephemerisSource": "ura184_merged",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 15.73071120732553,
+        "y": 11.08266234897011,
+        "z": 4.631445017282311
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.002409383386578035,
+        "y": 0.002686341641261546,
+        "z": 0.001210379867517645
+      }
+    },
+    {
+      "bodyId": "uranus",
+      "horizonsCommand": "799",
+      "ephemerisSource": "ura184_merged",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 11.10362881600102,
+        "y": 14.79989246139502,
+        "z": 6.324767576525145
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.003273728238767125,
+        "y": 0.001864152382547069,
+        "z": 0.000862799564486002
+      }
+    },
+    {
+      "bodyId": "uranus",
+      "horizonsCommand": "799",
+      "ephemerisSource": "ura184_merged",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -0.2406157796293854,
+        "y": 17.39756386702716,
+        "z": 7.622924500792858
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.003959249478812065,
+        "y": -0.0002303298167397339,
+        "z": -0.00004504946570592849
+      }
+    },
+    {
+      "bodyId": "neptune",
+      "horizonsCommand": "899",
+      "ephemerisSource": "nep098_merged",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 16.81204760586415,
+        "y": -22.98010069273434,
+        "z": -9.824428136008825
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.002578912307546227,
+        "y": 0.001668124917693581,
+        "z": 0.0006185683431605827
+      }
+    },
+    {
+      "bodyId": "neptune",
+      "horizonsCommand": "899",
+      "ephemerisSource": "nep098_merged",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 29.37371106784558,
+        "y": -5.019868704848926,
+        "z": -2.786054007231716
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.0005859068153184896,
+        "y": 0.002878913589723498,
+        "z": 0.001163387918838306
+      }
+    },
+    {
+      "bodyId": "neptune",
+      "horizonsCommand": "899",
+      "ephemerisSource": "nep098_merged",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 29.87992916786489,
+        "y": -0.3131587421822449,
+        "z": -0.8720249030833819
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.00003941652995917877,
+        "y": 0.002926001416637442,
+        "z": 0.001196237616654374
+      }
+    },
+    {
+      "bodyId": "neptune",
+      "horizonsCommand": "899",
+      "ephemerisSource": "nep098_merged",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 28.4943591475552,
+        "y": 8.43872273054379,
+        "z": 2.744589739013788
+      },
+      "velocityEqjAuPerDay": {
+        "x": -0.0009469984647277699,
+        "y": 0.002789818538382701,
+        "z": 0.001165857041290412
+      }
+    },
+    {
+      "bodyId": "pluto",
+      "horizonsCommand": "999",
+      "ephemerisSource": "plu060_merged",
+      "epochUtc": "2000-01-01T12:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": -9.875347258580963,
+        "y": -27.97886172723672,
+        "z": -5.753679695965755
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.003037817729580538,
+        "y": -0.001120305982409104,
+        "z": -0.001272945037707539
+      }
+    },
+    {
+      "bodyId": "pluto",
+      "horizonsCommand": "999",
+      "ephemerisSource": "plu060_merged",
+      "epochUtc": "2020-07-30T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 13.60331854808095,
+        "y": -28.43853852047198,
+        "z": -12.97260319157661
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.002957122754062758,
+        "y": 0.0009024329044440269,
+        "z": -0.0005935088890642118
+      }
+    },
+    {
+      "bodyId": "pluto",
+      "horizonsCommand": "999",
+      "ephemerisSource": "plu060_merged",
+      "epochUtc": "2025-01-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 18.22881632666475,
+        "y": -26.71246592485958,
+        "z": -13.82634607671631
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.002758977855246929,
+        "y": 0.00122094563467686,
+        "z": -0.0004386104907218678
+      }
+    },
+    {
+      "bodyId": "pluto",
+      "horizonsCommand": "999",
+      "ephemerisSource": "plu060_merged",
+      "epochUtc": "2033-05-01T00:00:00Z",
+      "timeScaleNote": "Horizons START_TIME defaults to TDB when querying VECTORS",
+      "referenceFrame": "ICRF/J2000 Equatorial (FRAME), Center=Sun (500@10)",
+      "positionEqjAu": {
+        "x": 26.02679433456664,
+        "y": -22.26014841944082,
+        "z": -14.78707565191898
+      },
+      "velocityEqjAuPerDay": {
+        "x": 0.002360540725744605,
+        "y": 0.001699946171719581,
+        "z": -0.0001800287801909401
+      }
+    }
+  ]
+}

@@ -1,0 +1,883 @@
+{
+  "missions": [
+    {
+      "id": "lro",
+      "name": "Lunar Reconnaissance Orbiter (LRO)",
+      "agency": "NASA",
+      "targetBodyIds": ["moon"],
+      "status": "active",
+      "launchYear": 2009,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Long-duration polar lunar orbiter mapping topography, thermal cold traps, epithermal neutron hydrogen deficits, and S/X-band radar signatures.",
+      "instrumentIds": ["lro-lola", "lro-diviner", "lro-lend", "lro-minirf", "lro-lroc"],
+      "provenance": {
+        "sourceName": "NASA PDS Lunar Geoscience Node / LRO",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/",
+        "attribution": "NASA GSFC / PDS Geosciences Node",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "mro",
+      "name": "Mars Reconnaissance Orbiter (MRO)",
+      "agency": "NASA",
+      "targetBodyIds": ["mars"],
+      "status": "active",
+      "launchYear": 2005,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Multi-instrument Mars orbiter combining sub-metre optical imaging (HiRISE), visible/NIR mineral spectroscopy (CRISM), and 20 MHz subsurface sounding radar (SHARAD).",
+      "instrumentIds": ["mro-sharad", "mro-crism", "mro-hirise"],
+      "provenance": {
+        "sourceName": "NASA PDS MRO Archive",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "mars-odyssey",
+      "name": "2001 Mars Odyssey",
+      "agency": "NASA",
+      "targetBodyIds": ["mars"],
+      "status": "active",
+      "launchYear": 2001,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Longest-operating Mars orbiter mapping global thermal infrared mineralogy and shallow (<1 m) hydrogen abundance via GRS/NS.",
+      "instrumentIds": ["odyssey-themis", "odyssey-grs-ns"],
+      "provenance": {
+        "sourceName": "NASA PDS Mars Odyssey Archive",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/",
+        "attribution": "NASA/JPL / ASU / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "messenger",
+      "name": "MESSENGER",
+      "agency": "NASA",
+      "targetBodyIds": ["mercury"],
+      "status": "completed",
+      "launchYear": 2004,
+      "endYear": 2015,
+      "missionType": "orbiter",
+      "summary": "First Mercury orbiter; mapped global surface composition, magnetosphere, laser altimetry, and north-polar water-ice cold traps.",
+      "instrumentIds": ["messenger-mdis", "messenger-mla", "messenger-ns"],
+      "provenance": {
+        "sourceName": "NASA PDS MESSENGER Archive",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+        "attribution": "NASA / JHUAPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "magellan",
+      "name": "Magellan",
+      "agency": "NASA",
+      "targetBodyIds": ["venus"],
+      "status": "completed",
+      "launchYear": 1989,
+      "endYear": 1994,
+      "missionType": "orbiter",
+      "summary": "S-band synthetic aperture radar orbiter that mapped 98% of Venus through opaque sulfuric-acid clouds.",
+      "instrumentIds": ["magellan-sar"],
+      "provenance": {
+        "sourceName": "NASA PDS Magellan Archive",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "juno",
+      "name": "Juno",
+      "agency": "NASA",
+      "targetBodyIds": ["jupiter"],
+      "status": "active",
+      "launchYear": 2011,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Polar Jupiter orbiter sounding deep microwave water abundance, magnetospheric auroral plasma, and Galilean moon flybys.",
+      "instrumentIds": ["juno-mwr", "juno-mag"],
+      "provenance": {
+        "sourceName": "NASA PDS Atmospheres / PPI Node",
+        "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+        "attribution": "NASA/JPL / SwRI / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "cassini",
+      "name": "Cassini-Huygens",
+      "agency": "NASA / ESA / ASI",
+      "targetBodyIds": ["saturn"],
+      "status": "completed",
+      "launchYear": 1997,
+      "endYear": 2017,
+      "missionType": "orbiter",
+      "summary": "13-year Saturn system orbital mission revealing ring dynamics, Enceladus cryo-plumes, and Titan hydrocarbon lakes.",
+      "instrumentIds": ["cassini-iss", "cassini-vims", "cassini-radar"],
+      "provenance": {
+        "sourceName": "NASA PDS Ring-Moon Systems & Atmospheres Nodes",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL / ESA / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "voyager-2",
+      "name": "Voyager 2",
+      "agency": "NASA",
+      "targetBodyIds": ["jupiter", "saturn", "uranus", "neptune"],
+      "status": "active",
+      "launchYear": 1977,
+      "endYear": null,
+      "missionType": "flyby",
+      "summary": "Grand Tour spacecraft; remains the sole spacecraft to have conducted in-situ flybys of Uranus (1986) and Neptune (1989).",
+      "instrumentIds": ["voyager-iss", "voyager-iris", "voyager-mag"],
+      "provenance": {
+        "sourceName": "NASA PDS Voyager Archive",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "new-horizons",
+      "name": "New Horizons",
+      "agency": "NASA",
+      "targetBodyIds": ["pluto", "jupiter"],
+      "status": "active",
+      "launchYear": 2006,
+      "endYear": null,
+      "missionType": "flyby",
+      "summary": "First reconnaissance mission to Pluto-Charon (2015) and Kuiper Belt object Arrokoth (2019).",
+      "instrumentIds": ["nh-lorri", "nh-mvic"],
+      "provenance": {
+        "sourceName": "NASA PDS Small Bodies Node",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA / JHUAPL / SwRI / PDS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "terra",
+      "name": "Terra (EOS AM-1)",
+      "agency": "NASA",
+      "targetBodyIds": ["earth"],
+      "status": "active",
+      "launchYear": 1999,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Flagship Earth observing satellite monitoring global surface albedo, cryosphere extent, aerosols, and radiation budget.",
+      "instrumentIds": ["terra-modis"],
+      "provenance": {
+        "sourceName": "NASA Earthdata CMR",
+        "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+        "attribution": "NASA EOSDIS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "sdo",
+      "name": "Solar Dynamics Observatory (SDO)",
+      "agency": "NASA",
+      "targetBodyIds": ["sun"],
+      "status": "active",
+      "launchYear": 2010,
+      "endYear": null,
+      "missionType": "orbiter",
+      "summary": "Continuous geosynchronous solar observatory tracking EUV coronal dynamics and vector magnetic active regions.",
+      "instrumentIds": ["sdo-aia"],
+      "provenance": {
+        "sourceName": "NASA SDO / NOAA SWPC",
+        "sourceUrl": "https://sdo.gsfc.nasa.gov/",
+        "attribution": "NASA GSFC",
+        "license": "Public Domain"
+      }
+    }
+  ],
+  "instruments": [
+    {
+      "id": "lro-lola",
+      "name": "Lunar Orbiter Laser Altimeter (LOLA)",
+      "missionId": "lro",
+      "type": "laser_altimeter",
+      "spectralOrFrequencyBand": "1064 nm laser altimetry",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 5,
+        "unit": "m",
+        "condition": "Polar DEMs up to 5-20 m/px; along-track 5 spots",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS LOLA Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+          "attribution": "NASA GSFC / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["moon"],
+      "provenance": {
+        "sourceName": "PDS LOLA",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+        "attribution": "NASA GSFC",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "lro-diviner",
+      "name": "Diviner Lunar Radiometer Experiment",
+      "missionId": "lro",
+      "type": "thermal_radiometer",
+      "spectralOrFrequencyBand": "0.3-400 um (9 channels)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 240,
+        "unit": "m",
+        "condition": "Polar gridded thermal maps (~240 m/px)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Diviner Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/diviner.htm",
+          "attribution": "UCLA / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["moon"],
+      "provenance": {
+        "sourceName": "PDS Diviner",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/diviner.htm",
+        "attribution": "UCLA / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "lro-lend",
+      "name": "Lunar Exploration Neutron Detector (LEND)",
+      "missionId": "lro",
+      "type": "neutron_spectrometer",
+      "spectralOrFrequencyBand": "Epithermal neutrons (0.4 eV - 100 keV)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 10000,
+        "unit": "m",
+        "condition": "Collimated ~10 km FWHM footprint, ~1 m sensing depth",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS LEND Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lend.htm",
+          "attribution": "IKI / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["moon"],
+      "provenance": {
+        "sourceName": "PDS LEND",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lend.htm",
+        "attribution": "IKI / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "lro-minirf",
+      "name": "Mini-RF Synthetic Aperture Radar",
+      "missionId": "lro",
+      "type": "sar_radar",
+      "spectralOrFrequencyBand": "S-band (2.38 GHz) & X-band (7.14 GHz)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 30,
+        "unit": "m",
+        "condition": "Zoom/baseline SAR CPR mapping (~15-150 m)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Mini-RF Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/minirf.htm",
+          "attribution": "JHUAPL / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["moon"],
+      "provenance": {
+        "sourceName": "PDS Mini-RF",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/minirf.htm",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "lro-lroc",
+      "name": "Lunar Reconnaissance Orbiter Camera (LROC NAC/WAC)",
+      "missionId": "lro",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "Visible / UV (315-689 nm)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 0.5,
+        "unit": "m",
+        "condition": "NAC 0.5-2 m/px; WAC 100 m/px global",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS LROC Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lroc.htm",
+          "attribution": "ASU / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["moon"],
+      "provenance": {
+        "sourceName": "PDS LROC",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/lroc.htm",
+        "attribution": "ASU / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "mro-sharad",
+      "name": "Shallow Radar (SHARAD)",
+      "missionId": "mro",
+      "type": "radar_sounder",
+      "spectralOrFrequencyBand": "15-25 MHz HF/VHF (20 MHz centre)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 300,
+        "unit": "m",
+        "condition": "Along-track ~300-1000 m, vertical ~15 m in rock/ice (top ~10 m blind zone)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS SHARAD Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/sharad.htm",
+          "attribution": "ASI / NASA / JPL / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mars"],
+      "provenance": {
+        "sourceName": "PDS SHARAD",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/sharad.htm",
+        "attribution": "ASI / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "mro-crism",
+      "name": "Compact Reconnaissance Imaging Spectrometer for Mars (CRISM)",
+      "missionId": "mro",
+      "type": "imaging_spectrometer",
+      "spectralOrFrequencyBand": "0.362-3.92 um hyperspectral",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 18,
+        "unit": "m",
+        "condition": "Targeted 18-36 m/px (~2% of Mars surface); multispectral global ~200 m/px",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS CRISM Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/crism.htm",
+          "attribution": "JHUAPL / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mars"],
+      "provenance": {
+        "sourceName": "PDS CRISM",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/crism.htm",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "mro-hirise",
+      "name": "High Resolution Imaging Science Experiment (HiRISE)",
+      "missionId": "mro",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "Visible / NIR (400-1000 nm)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 0.3,
+        "unit": "m",
+        "condition": "~0.25-0.5 m/px targeted swaths (~5% global surface coverage)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS HiRISE Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/hirise.htm",
+          "attribution": "University of Arizona / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mars"],
+      "provenance": {
+        "sourceName": "PDS HiRISE",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/mro/hirise.htm",
+        "attribution": "UArizona / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "odyssey-themis",
+      "name": "Thermal Emission Imaging System (THEMIS)",
+      "missionId": "mars-odyssey",
+      "type": "thermal_radiometer",
+      "spectralOrFrequencyBand": "VIS (18 m) & TIR 6.8-14.9 um (100 m)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 100,
+        "unit": "m",
+        "condition": "Global TIR thermal inertia mosaic 100 m/px",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS THEMIS Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/themis.htm",
+          "attribution": "ASU / NASA / PDS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mars"],
+      "provenance": {
+        "sourceName": "PDS THEMIS",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/themis.htm",
+        "attribution": "ASU / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "odyssey-grs-ns",
+      "name": "Mars Odyssey Neutron Spectrometer (MONS)",
+      "missionId": "mars-odyssey",
+      "type": "neutron_spectrometer",
+      "spectralOrFrequencyBand": "Thermal / Epithermal / Fast Neutrons",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 500000,
+        "unit": "m",
+        "condition": "~500 km footprint, top ~1 m regolith sensitivity",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS GRS Archive",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/grs.htm",
+          "attribution": "UArizona / LANL / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mars"],
+      "provenance": {
+        "sourceName": "PDS GRS",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/odyssey/grs.htm",
+        "attribution": "UArizona / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "messenger-mdis",
+      "name": "Mercury Dual Imaging System (MDIS)",
+      "missionId": "messenger",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "395-1040 nm",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 166,
+        "unit": "m",
+        "condition": "Global mosaic 166 m/px; targeted north < 20 m/px",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS MESSENGER",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+          "attribution": "JHUAPL / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mercury"],
+      "provenance": {
+        "sourceName": "PDS MESSENGER",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "messenger-mla",
+      "name": "Mercury Laser Altimeter (MLA)",
+      "missionId": "messenger",
+      "type": "laser_altimeter",
+      "spectralOrFrequencyBand": "1064 nm",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 500,
+        "unit": "m",
+        "condition": "Northern hemisphere dense coverage; sparse south of 20S",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS MESSENGER MLA",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+          "attribution": "NASA GSFC",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mercury"],
+      "provenance": {
+        "sourceName": "PDS MESSENGER",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+        "attribution": "NASA GSFC",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "messenger-ns",
+      "name": "MESSENGER Neutron Spectrometer",
+      "missionId": "messenger",
+      "type": "neutron_spectrometer",
+      "spectralOrFrequencyBand": "Thermal / Epithermal Neutrons",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 250000,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS MESSENGER NS",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+          "attribution": "JHUAPL / NASA",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["mercury"],
+      "provenance": {
+        "sourceName": "PDS MESSENGER",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/messenger/",
+        "attribution": "JHUAPL / NASA",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "magellan-sar",
+      "name": "Magellan S-band SAR",
+      "missionId": "magellan",
+      "type": "sar_radar",
+      "spectralOrFrequencyBand": "2.385 GHz S-band SAR",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 120,
+        "unit": "m",
+        "condition": "~100-300 m radar backscatter resolution (1990-1994)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Magellan SAR",
+          "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["venus"],
+      "provenance": {
+        "sourceName": "PDS Magellan",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/magellan/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "juno-mwr",
+      "name": "Juno Microwave Radiometer (MWR)",
+      "missionId": "juno",
+      "type": "thermal_radiometer",
+      "spectralOrFrequencyBand": "0.6-22 GHz (6 channels probing 0.5-30+ bar)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 500000,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Juno MWR",
+          "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+          "attribution": "NASA/JPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["jupiter"],
+      "provenance": {
+        "sourceName": "PDS Juno",
+        "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/JUNO/juno.html",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "juno-mag",
+      "name": "Juno Fluxgate Magnetometer (MAG)",
+      "missionId": "juno",
+      "type": "magnetometer",
+      "spectralOrFrequencyBand": "DC vector magnetic field",
+      "typicalSpatialResolutionM": {
+        "status": "not_applicable",
+        "reason": "In-situ orbital point vector field measurement.",
+        "classification": "observed"
+      },
+      "targetBodyIds": ["jupiter"],
+      "provenance": {
+        "sourceName": "PDS PPI Juno MAG",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA GSFC / JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "cassini-iss",
+      "name": "Cassini Imaging Science Subsystem (ISS)",
+      "missionId": "cassini",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "200-1100 nm",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 50,
+        "unit": "m",
+        "condition": "Variable by flyby range (sub-100 m on targeted moons)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Cassini ISS",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL / SSI",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["saturn"],
+      "provenance": {
+        "sourceName": "PDS Cassini",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "cassini-vims",
+      "name": "Cassini Visual and Infrared Mapping Spectrometer (VIMS)",
+      "missionId": "cassini",
+      "type": "imaging_spectrometer",
+      "spectralOrFrequencyBand": "0.3-5.1 um",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 2000,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Cassini VIMS",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL / UArizona",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["saturn"],
+      "provenance": {
+        "sourceName": "PDS Cassini",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "cassini-radar",
+      "name": "Cassini Ku-band RADAR",
+      "missionId": "cassini",
+      "type": "sar_radar",
+      "spectralOrFrequencyBand": "13.78 GHz Ku-band",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 350,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Cassini RADAR",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["saturn"],
+      "provenance": {
+        "sourceName": "PDS Cassini",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "voyager-iss",
+      "name": "Voyager Imaging Science (ISS)",
+      "missionId": "voyager-2",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "280-640 nm",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 15000,
+        "unit": "m",
+        "condition": "Flyby closest-approach geometry (~10-50 km on ice giants)",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Voyager ISS",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA/JPL",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["uranus", "neptune", "jupiter", "saturn"],
+      "provenance": {
+        "sourceName": "PDS Voyager",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "voyager-iris",
+      "name": "Voyager Infrared Interferometer Spectrometer (IRIS)",
+      "missionId": "voyager-2",
+      "type": "thermal_radiometer",
+      "spectralOrFrequencyBand": "2.5-50 um thermal IR",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 200000,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS Voyager IRIS",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA GSFC / JPL",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["uranus", "neptune"],
+      "provenance": {
+        "sourceName": "PDS Voyager",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA/JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "voyager-mag",
+      "name": "Voyager Triaxial Fluxgate Magnetometer",
+      "missionId": "voyager-2",
+      "type": "magnetometer",
+      "spectralOrFrequencyBand": "DC vector magnetic field",
+      "typicalSpatialResolutionM": {
+        "status": "not_applicable",
+        "reason": "Single-pass 1986/1989 flyby trajectory vector sampling.",
+        "classification": "observed"
+      },
+      "targetBodyIds": ["uranus", "neptune"],
+      "provenance": {
+        "sourceName": "PDS PPI Voyager MAG",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA GSFC / JPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "nh-lorri",
+      "name": "New Horizons LORRI",
+      "missionId": "new-horizons",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "350-850 nm panchromatic",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 76,
+        "unit": "m",
+        "condition": "Closest encounter hemisphere 76 m/px; anti-encounter ~30 km/px; southern pole un-imaged",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS New Horizons LORRI",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA / JHUAPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["pluto"],
+      "provenance": {
+        "sourceName": "PDS New Horizons",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA / JHUAPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "nh-mvic",
+      "name": "New Horizons MVIC",
+      "missionId": "new-horizons",
+      "type": "imaging_spectrometer",
+      "spectralOrFrequencyBand": "400-975 nm colour/methane",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 315,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "PDS New Horizons MVIC",
+          "sourceUrl": "https://pds.nasa.gov/",
+          "attribution": "NASA / JHUAPL / SwRI",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["pluto"],
+      "provenance": {
+        "sourceName": "PDS New Horizons",
+        "sourceUrl": "https://pds.nasa.gov/",
+        "attribution": "NASA / JHUAPL",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "terra-modis",
+      "name": "Terra MODIS",
+      "missionId": "terra",
+      "type": "imaging_spectrometer",
+      "spectralOrFrequencyBand": "0.4-14.4 um (36 spectral bands)",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 250,
+        "unit": "m",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA Earthdata CMR",
+          "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+          "attribution": "NASA EOSDIS",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["earth"],
+      "provenance": {
+        "sourceName": "NASA Earthdata CMR",
+        "sourceUrl": "https://cmr.earthdata.nasa.gov/",
+        "attribution": "NASA EOSDIS",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "sdo-aia",
+      "name": "SDO Atmospheric Imaging Assembly (AIA)",
+      "missionId": "sdo",
+      "type": "high_res_camera",
+      "spectralOrFrequencyBand": "9.4-450 nm EUV/UV",
+      "typicalSpatialResolutionM": {
+        "status": "available",
+        "value": 440000,
+        "unit": "m",
+        "condition": "0.6 arcsec/pixel full solar disk every 12 s",
+        "classification": "observed",
+        "provenance": {
+          "sourceName": "NASA SDO",
+          "sourceUrl": "https://sdo.gsfc.nasa.gov/",
+          "attribution": "NASA GSFC / LMSAL",
+          "license": "Public Domain"
+        }
+      },
+      "targetBodyIds": ["sun"],
+      "provenance": {
+        "sourceName": "NASA SDO",
+        "sourceUrl": "https://sdo.gsfc.nasa.gov/",
+        "attribution": "NASA GSFC",
+        "license": "Public Domain"
+      }
+    }
+  ]
+}

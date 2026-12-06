@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "cases": [
+    {
+      "id": "sufficient-evidence",
+      "questionId": "q-moon-psr-water-ice",
+      "expectedStatusForReq": {
+        "req-moon-topography": "satisfied",
+        "req-moon-thermal-stability": "satisfied"
+      }
+    },
+    {
+      "id": "contradictory-and-gap-mars",
+      "questionId": "q-mars-buried-ice-isru",
+      "expectedTopNboModality": "high_frequency_gpr_1_to_15m",
+      "expectedMinimumGaps": 1
+    },
+    {
+      "id": "unknown-unsearched-archive",
+      "targetBodyId": "pluto",
+      "archiveSearchCompleteness": "unsearched",
+      "expectedStatus": "unknown"
+    },
+    {
+      "id": "impossible-solid-surface-gas-giant",
+      "targetBodyId": "saturn",
+      "modality": "in_situ_nir_drill_mass_spec",
+      "expectedFeasibility": false
+    }
+  ]
+}
