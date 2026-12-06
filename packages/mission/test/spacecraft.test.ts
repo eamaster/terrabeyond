@@ -300,6 +300,39 @@ describe('V3.0 Remediation Regressions: Astrodynamics, Manoeuvres, Power & Obser
     expect(asyncCancelled.lifecycle).toBe('cancelled');
     expect(asyncCancelled.samples.length).toBe(0);
 
+    // Default Mars crewed mission closes cleanly on conjunction window with realistic wet mass & zero unmet energy
+    const defaultMars = runDeterministicMissionSimulation(
+      createDefaultMissionScenario('mars', 'crewed_surface'),
+      { maxSteps: 96 },
+    );
+    expect(defaultMars.lifecycle).toBe('completed');
+    expect(defaultMars.massBudget.isComplete).toBe(true);
+    expect(defaultMars.massBudget.wetMassTotalKg!).toBeGreaterThan(20_000);
+    expect(defaultMars.massBudget.wetMassTotalKg!).toBeLessThan(1e7);
+    expect(defaultMars.totalUnmetEnergyWh).toBe(0);
+    expect(
+      defaultMars.constraints.some(
+        (c) => c.category === 'energy_storage' && c.state === 'satisfied_within_model',
+      ),
+    ).toBe(true);
+
+    // Multi-day integrateBatteryStep steps daily cycles so normal eclipses do not collapse into mega-blackouts
+    const multiDayStep = integrateBatteryStep({
+      currentSocWh: 72_000,
+      solarGenerationW: 15_000,
+      auxiliaryNuclearGenerationW: 0,
+      demandW: 11_585,
+      capacityWh: 72_000,
+      reserveSocFloorWh: 14_400,
+      chargeEfficiency: 0.92,
+      dischargeEfficiency: 0.9,
+      eclipseHoursPerDay: 1.5,
+      dtDays: 10,
+    });
+    expect(multiDayStep.energyConservationResidualWh).toBeLessThan(1e-6);
+    expect(multiDayStep.unmetDemandWh).toBe(0);
+    expect(multiDayStep.minSocWh).toBeGreaterThanOrEqual(14_400);
+
     // Invalid scenario rejected cleanly
     const invalid = runDeterministicMissionSimulation({ ...scenario, outboundTransitDays: -5 });
     expect(invalid.lifecycle).toBe('invalid');

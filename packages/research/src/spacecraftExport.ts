@@ -349,7 +349,27 @@ export function validateImportedSimulationManifest(
   if (
     manifest.simulationResultSnapshot.phases.length > SPACECRAFT_SOLVER_CONFIG.maxPhasesPerMission
   ) {
-    errors.push('Phases array exceeds maxPhasesPerMission limit.');
+    errors.push('Phases array exceeds maxPhasesPerManifest limit.');
+  }
+
+  // Verify sample monotonic elapsed-day order & valid ISO epoch timestamps across samples and events
+  let prevSampleDay = Number.NEGATIVE_INFINITY;
+  for (const s of manifest.simulationResultSnapshot.samples) {
+    if (!isValidIsoTimestamp(s.epochUtc)) {
+      errors.push(`Invalid sample epochUtc at step ${s.stepIndex}.`);
+      break;
+    }
+    if (s.elapsedDays < prevSampleDay) {
+      errors.push(`Non-monotonic sample elapsedDays at step ${s.stepIndex}.`);
+      break;
+    }
+    prevSampleDay = s.elapsedDays;
+  }
+  for (const ev of manifest.simulationResultSnapshot.events) {
+    if (!isValidIsoTimestamp(ev.epochUtc)) {
+      errors.push(`Invalid event epochUtc "${ev.phaseId}".`);
+      break;
+    }
   }
 
   let expectedSolarArea = 0;
@@ -413,10 +433,20 @@ export function validateImportedSimulationManifest(
     manifest.simulationResultSnapshot,
     manifest.datasetIds,
   );
+  const hashVerified = expectedHash === manifest.deterministicContentHash;
+
+  if (!hashVerified) {
+    return {
+      ok: false,
+      errors: [
+        'SHA-256 content digest mismatch detected (deterministicContentHash does not match manifest contents).',
+      ],
+    };
+  }
 
   return {
     ok: true,
     manifest,
-    hashVerified: expectedHash === manifest.deterministicContentHash,
+    hashVerified: true,
   };
 }

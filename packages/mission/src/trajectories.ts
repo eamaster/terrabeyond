@@ -2,6 +2,7 @@ import {
   AU_KM,
   GM_KM3_S2,
   SECONDS_PER_DAY,
+  SPACECRAFT_SOLVER_CONFIG,
   STANDARD_GRAVITY_M_S2,
   lightTimeSecondsFromKm,
   normalizeDeg360,
@@ -184,7 +185,7 @@ function assertValidEpoch(date: Date, label: string): Date {
   return date;
 }
 
-function requireBodyAvailableMetric(
+export function requireBodyAvailableMetric(
   metric: { status: string; value?: number; reason?: string },
   bodyName: string,
   fieldLabel: string,
@@ -261,6 +262,7 @@ export function propagateKeplerUniversalKm(
   let chi =
     Math.abs(alpha) > 1e-12 ? sqrtMu * Math.abs(alpha) * dtSeconds : (sqrtMu * dtSeconds) / r0;
 
+  let converged = false;
   for (let iter = 0; iter < 60; iter++) {
     const z = alpha * chi * chi;
     const c = stumpffC(z);
@@ -271,9 +273,24 @@ export function propagateKeplerUniversalKm(
       r0 * chi -
       sqrtMu * dtSeconds;
     const fp = ((r0 * vr0) / sqrtMu) * chi * (1 - z * s) + (1 - alpha * r0) * chi * chi * c + r0;
+    if (!Number.isFinite(fp) || Math.abs(fp) < 1e-14) {
+      throw new AstrodynamicsError(
+        'UNCONVERGED_TRAJECTORY',
+        'Universal-variable Kepler propagation encountered singular derivative.',
+      );
+    }
     const step = f / fp;
     chi -= step;
-    if (Math.abs(step) < 1e-8) break;
+    if (Math.abs(step) < 1e-8) {
+      converged = true;
+      break;
+    }
+  }
+  if (!converged) {
+    throw new AstrodynamicsError(
+      'UNCONVERGED_TRAJECTORY',
+      'Universal-variable Kepler propagation did not converge within 60 iterations.',
+    );
   }
 
   const z = alpha * chi * chi;
@@ -433,32 +450,49 @@ export function computeHohmannTransfer(
     throw new AstrodynamicsError('INVALID_INPUT', 'parkingOrbitAltitudeKm must be >= 0.');
   }
 
-  // Handle Earth <-> Moon geocentric patched transfer cleanly
+  // Handle Earth <-> Moon geocentric patched transfer cleanly using canonical lunar & Earth metrics
   if ((dep.id === 'earth' && arr.id === 'moon') || (dep.id === 'moon' && arr.id === 'earth')) {
-    const muEarth = requireBodyAvailableMetric(
-      requireCelestialBody('earth').physical.gmKm3S2,
-      'Earth',
-      'gmKm3S2',
-    );
+    const earthBody = requireCelestialBody('earth');
+    const moonBody = requireCelestialBody('moon');
+    const muEarth = requireBodyAvailableMetric(earthBody.physical.gmKm3S2, 'Earth', 'gmKm3S2');
     const rEarthKm = requireBodyAvailableMetric(
-      requireCelestialBody('earth').physical.equatorialRadiusKm,
+      earthBody.physical.equatorialRadiusKm,
       'Earth',
       'equatorialRadiusKm',
     );
-    const rPark = rEarthKm + parkAlt;
-    const rMoonOrbit = 384_400;
+    const muMoon = requireBodyAvailableMetric(moonBody.physical.gmKm3S2, 'Moon', 'gmKm3S2');
+    const rMoonBodyKm = requireBodyAvailableMetric(
+      moonBody.physical.equatorialRadiusKm,
+      'Moon',
+      'equatorialRadiusKm',
+    );
+    const isReturnFromMoon = dep.id === 'moon' && arr.id === 'earth';
+    const earthAltKm = isReturnFromMoon ? (propulsion.arrivalOrbitAltitudeKm ?? 250) : parkAlt;
+    const lunarAltKm = isReturnFromMoon ? parkAlt : (propulsion.arrivalOrbitAltitudeKm ?? 100);
+    if (
+      !Number.isFinite(earthAltKm) ||
+      earthAltKm < 0 ||
+      !Number.isFinite(lunarAltKm) ||
+      lunarAltKm < 0
+    ) {
+      throw new AstrodynamicsError('INVALID_INPUT', 'Cislunar orbit altitudes must be >= 0.');
+    }
+    const rPark = rEarthKm + earthAltKm;
+    const rMoonOrbit = SPACECRAFT_SOLVER_CONFIG.earthMoonMeanDistanceKm;
     const aTrans = 0.5 * (rPark + rMoonOrbit);
     const vPark = Math.sqrt(muEarth / rPark);
     const vTransPerigee = Math.sqrt(muEarth * (2 / rPark - 1 / aTrans));
     const vTransApogee = Math.sqrt(muEarth * (2 / rMoonOrbit - 1 / aTrans));
     const vMoon = Math.sqrt(muEarth / rMoonOrbit);
-    const isReturnFromMoon = dep.id === 'moon' && arr.id === 'earth';
-    const earthCapture = missionClass === 'flyby' ? 0 : Math.abs(vTransPerigee - vPark);
-    const lunarCapture = missionClass === 'flyby' ? 0 : Math.abs(vMoon - vTransApogee) + 0.7;
-    const dv1 = isReturnFromMoon
-      ? Math.abs(vMoon - vTransApogee) + 0.7
-      : Math.abs(vTransPerigee - vPark);
-    const dv2 = isReturnFromMoon ? earthCapture : lunarCapture;
+
+    const vInfMoon = Math.abs(vMoon - vTransApogee);
+    const rLunarOrbit = rMoonBodyKm + lunarAltKm;
+    const lunarHyperbolicBurn =
+      Math.sqrt(vInfMoon * vInfMoon + (2 * muMoon) / rLunarOrbit) - Math.sqrt(muMoon / rLunarOrbit);
+
+    const earthBurn = Math.abs(vTransPerigee - vPark);
+    const dv1 = isReturnFromMoon ? lunarHyperbolicBurn : earthBurn;
+    const dv2 = missionClass === 'flyby' ? 0 : isReturnFromMoon ? earthBurn : lunarHyperbolicBurn;
     const totalDv = dv1 + dv2;
     const tofDays = (Math.PI * Math.sqrt((aTrans * aTrans * aTrans) / muEarth)) / SECONDS_PER_DAY;
     const { propellantMassKg, wetMassKg } = computeTsiolkovskyMass(
@@ -488,7 +522,7 @@ export function computeHohmannTransfer(
       propellantMassKg,
       wetMassKg,
       assumptions: [
-        `Geocentric patched Hohmann transfer (${parkAlt} km parking orbit, 384,400 km lunar distance, mission class: ${missionClass}).`,
+        `Geocentric patched Hohmann + hyperbolic lunar capture/escape (${earthAltKm} km Earth orbit, ${lunarAltKm} km lunar orbit, ${rMoonOrbit} km lunar distance, mission class: ${missionClass}).`,
         `Vehicle Isp = ${propulsion.ispSeconds} s, dry mass = ${propulsion.dryMassKg} kg.`,
       ],
       omittedPhysics: [

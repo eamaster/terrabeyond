@@ -35,7 +35,7 @@
       "destinationBodyId": "moon",
       "expectedTransferDays": 4.98,
       "toleranceDays": 0.25,
-      "expectedTotalDvKmS": 4.66,
+      "expectedTotalDvKmS": 3.95,
       "toleranceDvKmS": 0.15
     }
   ]

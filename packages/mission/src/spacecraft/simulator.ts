@@ -21,6 +21,7 @@ import {
   computeHohmannTransfer,
   computeLambertMissionTransfer,
   propagateKeplerUniversalKm,
+  requireBodyAvailableMetric,
 } from '../trajectories.js';
 import {
   buildMissionPhases,
@@ -79,9 +80,29 @@ function getBodyEclipticStateKm(
   };
 }
 
+function normalizeVec(v: {
+  x: number;
+  y: number;
+  z: number;
+}): { x: number; y: number; z: number } | null {
+  const m = Math.hypot(v.x, v.y, v.z);
+  return Number.isFinite(m) && m > 1e-12 ? { x: v.x / m, y: v.y / m, z: v.z / m } : null;
+}
+
+function crossVec(
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+): { x: number; y: number; z: number } {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+}
+
 /**
- * Propagate Earth–Moon patched two-body Keplerian position & velocity in ICRF/ECLIPJ2000 by
- * composing a geocentric transfer ellipse with Earth's heliocentric ephemeris at `epoch`.
+ * Propagate Earth–Moon patched two-body Keplerian position & velocity in ICRF/ECLIPJ2000 using
+ * universal-variable Kepler propagation inside the instantaneous Earth–Moon orbital plane.
  */
 function propagateGeocentricCislunarEcliptic(
   depBodyId: string,
@@ -90,45 +111,59 @@ function propagateGeocentricCislunarEcliptic(
   parkingAltKm: number,
   epoch: Date,
 ): { rAu: { x: number; y: number; z: number }; vKmS: { x: number; y: number; z: number } } {
-  const earth = requireCelestialBody('earth');
-  const rEarthKm =
-    earth.physical.equatorialRadiusKm.status === 'available'
-      ? earth.physical.equatorialRadiusKm.value
-      : 6378.137;
+  const earthBody = requireCelestialBody('earth');
+  const rEarthKm = requireBodyAvailableMetric(
+    earthBody.physical.equatorialRadiusKm,
+    'Earth',
+    'equatorialRadiusKm',
+  );
+  const muEarth = requireBodyAvailableMetric(earthBody.physical.gmKm3S2, 'Earth', 'gmKm3S2');
+  const clampedFrac = Math.max(0, Math.min(1, fraction));
   const rParkKm = rEarthKm + parkingAltKm;
   const rMoonKm = SPACECRAFT_SOLVER_CONFIG.earthMoonMeanDistanceKm;
   const aTransKm = 0.5 * (rParkKm + rMoonKm);
-  const eTrans = (rMoonKm - rParkKm) / (rMoonKm + rParkKm);
-  const nu =
-    depBodyId === 'earth' && arrBodyId === 'moon'
-      ? Math.PI * Math.max(0, Math.min(1, fraction))
-      : Math.PI * (1 + Math.max(0, Math.min(1, fraction)));
-
-  const rGeoKm = (aTransKm * (1 - eTrans * eTrans)) / (1 + eTrans * Math.cos(nu));
-  const hGeo = Math.sqrt(GM_KM3_S2.earth * aTransKm * (1 - eTrans * eTrans));
-  const vrGeo = (GM_KM3_S2.earth / hGeo) * eTrans * Math.sin(nu);
-  const vtGeo = (GM_KM3_S2.earth / hGeo) * (1 + eTrans * Math.cos(nu));
-
-  const cosN = Math.cos(nu);
-  const sinN = Math.sin(nu);
-  const rGeoVecKm = { x: rGeoKm * cosN, y: rGeoKm * sinN, z: 0 };
-  const vGeoVecKmS = {
-    x: vrGeo * cosN - vtGeo * sinN,
-    y: vrGeo * sinN + vtGeo * cosN,
-    z: 0,
-  };
+  const vPerigeeKmS = Math.sqrt(muEarth * (2 / rParkKm - 1 / aTransKm));
+  const vApogeeKmS = Math.sqrt(muEarth * (2 / rMoonKm - 1 / aTransKm));
+  const halfPeriodSec = Math.PI * Math.sqrt((aTransKm * aTransKm * aTransKm) / muEarth);
 
   const earthState = getBodyEclipticStateKm('earth', epoch);
+  const moonState = getBodyEclipticStateKm('moon', epoch);
+  const relR = {
+    x: moonState.rKm.x - earthState.rKm.x,
+    y: moonState.rKm.y - earthState.rKm.y,
+    z: moonState.rKm.z - earthState.rKm.z,
+  };
+  const relV = {
+    x: moonState.vKmS.x - earthState.vKmS.x,
+    y: moonState.vKmS.y - earthState.vKmS.y,
+    z: moonState.vKmS.z - earthState.vKmS.z,
+  };
+  const moonDir = normalizeVec(relR) ?? { x: 1, y: 0, z: 0 };
+  const hHat = normalizeVec(crossVec(relR, relV)) ?? { x: 0, y: 0, z: 1 };
+  const isOutbound = depBodyId === 'earth' && arrBodyId === 'moon';
+  const uHat = isOutbound ? { x: -moonDir.x, y: -moonDir.y, z: -moonDir.z } : moonDir;
+  const vHat = normalizeVec(crossVec(hHat, uHat)) ?? { x: 0, y: 1, z: 0 };
+
+  const r0Mag = isOutbound ? rParkKm : rMoonKm;
+  const v0Mag = isOutbound ? vPerigeeKmS : vApogeeKmS;
+  const r0Km = { x: r0Mag * uHat.x, y: r0Mag * uHat.y, z: r0Mag * uHat.z };
+  const v0KmS = { x: v0Mag * vHat.x, y: v0Mag * vHat.y, z: v0Mag * vHat.z };
+  const dtSec = clampedFrac * halfPeriodSec;
+  const prop =
+    dtSec > 1e-6
+      ? propagateKeplerUniversalKm(r0Km, v0KmS, dtSec, muEarth)
+      : { rKm: r0Km, vKmS: v0KmS };
+
   return {
     rAu: {
-      x: (earthState.rKm.x + rGeoVecKm.x) / AU_KM,
-      y: (earthState.rKm.y + rGeoVecKm.y) / AU_KM,
-      z: (earthState.rKm.z + rGeoVecKm.z) / AU_KM,
+      x: (earthState.rKm.x + prop.rKm.x) / AU_KM,
+      y: (earthState.rKm.y + prop.rKm.y) / AU_KM,
+      z: (earthState.rKm.z + prop.rKm.z) / AU_KM,
     },
     vKmS: {
-      x: earthState.vKmS.x + vGeoVecKmS.x,
-      y: earthState.vKmS.y + vGeoVecKmS.y,
-      z: earthState.vKmS.z + vGeoVecKmS.z,
+      x: earthState.vKmS.x + prop.vKmS.x,
+      y: earthState.vKmS.y + prop.vKmS.y,
+      z: earthState.vKmS.z + prop.vKmS.z,
     },
   };
 }
@@ -672,6 +707,7 @@ function evaluateStepSample(
 ): {
   sample: SimulationSample;
   nextSocWh: number;
+  minSocWh: number;
   unmetDemandWh: number;
   powerAtSample: ReturnType<typeof computePowerAndEnergyBudget>;
   newEvent: SimulationState['events'][number] | null;
@@ -867,6 +903,7 @@ function evaluateStepSample(
       cumulativeGcrSv,
     },
     nextSocWh: batteryStep.nextSocWh,
+    minSocWh: batteryStep.minSocWh,
     unmetDemandWh: batteryStep.unmetDemandWh,
     powerAtSample,
     newEvent,
@@ -987,7 +1024,7 @@ function createStepAccumulator(prep: PreparedLegSolutions) {
       }
 
       batterySocWh = res.nextSocWh;
-      minBatterySocWh = Math.min(minBatterySocWh, batterySocWh);
+      minBatterySocWh = Math.min(minBatterySocWh, res.minSocWh);
       totalUnmetEnergyWh += res.unmetDemandWh;
       previousPos = res.sample.positionEclipticAu;
       distanceTravelledAu = res.distanceTravelledAu;
@@ -1000,12 +1037,12 @@ function createStepAccumulator(prep: PreparedLegSolutions) {
       }
 
       const storageGapScore =
-        res.unmetDemandWh * 1000 + (res.powerAtSample.storageCapacityWh - batterySocWh);
+        res.unmetDemandWh * 1000 + (res.powerAtSample.storageCapacityWh - res.minSocWh);
       if (storageGapScore > worstSocGap) {
         worstSocGap = storageGapScore;
         worstStoragePowerBudget = {
           ...res.powerAtSample,
-          minBatterySocWh: batterySocWh,
+          minBatterySocWh: res.minSocWh,
           unmetDemandWh: res.unmetDemandWh,
         };
       }

@@ -209,6 +209,7 @@ export interface BatteryIntegrationInput {
 
 export interface BatteryIntegrationResult {
   nextSocWh: number;
+  minSocWh: number;
   generatedWh: number;
   demandWh: number;
   batteryChargedWh: number;
@@ -219,57 +220,70 @@ export interface BatteryIntegrationResult {
 }
 
 /**
- * Conserve electrical energy rigorously across sunlit and eclipse intervals within a time step,
- * explicitly accounting for negative daytime balances, round-trip efficiencies, and unmet demand.
+ * Conserve electrical energy rigorously across daily sunlit and eclipse cycles within a time
+ * step (`dtDays` stepped day-by-day so multi-day intervals never collapse into one continuous
+ * eclipse), accounting for negative daytime balances, round-trip efficiencies, and unmet demand.
  */
 export function integrateBatteryStep(input: BatteryIntegrationInput): BatteryIntegrationResult {
   const dtDays = Math.max(0, input.dtDays);
-  const dtSunlitH = (24 - input.eclipseHoursPerDay) * dtDays;
-  const dtEclipseH = input.eclipseHoursPerDay * dtDays;
-
-  const genSunlitWh = (input.solarGenerationW + input.auxiliaryNuclearGenerationW) * dtSunlitH;
-  const genEclipseWh = input.auxiliaryNuclearGenerationW * dtEclipseH;
-  const generatedWh = genSunlitWh + genEclipseWh;
-
-  const demandSunlitWh = input.demandW * dtSunlitH;
-  const demandEclipseWh = input.demandW * dtEclipseH;
-  const demandWh = demandSunlitWh + demandEclipseWh;
-
   let soc = Math.max(0, Math.min(input.capacityWh, input.currentSocWh));
+  let minSocWh = soc;
+  let generatedWh = 0;
+  let demandWh = 0;
   let batteryChargedWh = 0;
   let batteryDischargedWh = 0;
   let curtailedWh = 0;
   let unmetDemandWh = 0;
 
-  // 1. Sunlit window (handles BOTH surplus charging and negative daytime deficit discharging!)
-  const daytimeBalanceWh = genSunlitWh - demandSunlitWh;
-  if (daytimeBalanceWh >= 0) {
-    const headroomWh = Math.max(0, input.capacityWh - soc);
-    const maxInputToFillWh = headroomWh / input.chargeEfficiency;
-    const busToChargeWh = Math.min(daytimeBalanceWh, maxInputToFillWh);
-    const storedWh = busToChargeWh * input.chargeEfficiency;
-    soc += storedWh;
-    batteryChargedWh += storedWh;
-    curtailedWh += daytimeBalanceWh - busToChargeWh;
-  } else {
-    const daytimeShortfallWh = -daytimeBalanceWh;
-    const maxDeliverableWh = soc * input.dischargeEfficiency;
-    const deliveredWh = Math.min(daytimeShortfallWh, maxDeliverableWh);
-    const drawnFromBattWh = deliveredWh / input.dischargeEfficiency;
-    soc -= drawnFromBattWh;
-    batteryDischargedWh += drawnFromBattWh;
-    unmetDemandWh += daytimeShortfallWh - deliveredWh;
-  }
+  const fullDays = Math.floor(dtDays);
+  const remDays = dtDays - fullDays;
+  const cycleSlices = remDays > 1e-12 ? fullDays + 1 : fullDays;
 
-  // 2. Eclipse window (nuclear auxiliary offsets demand; remainder drawn from battery)
-  const eclipseShortfallWh = Math.max(0, demandEclipseWh - genEclipseWh);
-  if (eclipseShortfallWh > 0) {
-    const maxDeliverableWh = soc * input.dischargeEfficiency;
-    const deliveredWh = Math.min(eclipseShortfallWh, maxDeliverableWh);
-    const drawnFromBattWh = deliveredWh / input.dischargeEfficiency;
-    soc -= drawnFromBattWh;
-    batteryDischargedWh += drawnFromBattWh;
-    unmetDemandWh += eclipseShortfallWh - deliveredWh;
+  for (let d = 0; d < cycleSlices; d++) {
+    const sliceDays = d < fullDays ? 1 : remDays;
+    const dtSunlitH = (24 - input.eclipseHoursPerDay) * sliceDays;
+    const dtEclipseH = input.eclipseHoursPerDay * sliceDays;
+
+    const genSunlitWh = (input.solarGenerationW + input.auxiliaryNuclearGenerationW) * dtSunlitH;
+    const genEclipseWh = input.auxiliaryNuclearGenerationW * dtEclipseH;
+    generatedWh += genSunlitWh + genEclipseWh;
+
+    const demandSunlitWh = input.demandW * dtSunlitH;
+    const demandEclipseWh = input.demandW * dtEclipseH;
+    demandWh += demandSunlitWh + demandEclipseWh;
+
+    // 1. Sunlit window (handles BOTH surplus charging and negative daytime deficit discharging)
+    const daytimeBalanceWh = genSunlitWh - demandSunlitWh;
+    if (daytimeBalanceWh >= 0) {
+      const headroomWh = Math.max(0, input.capacityWh - soc);
+      const maxInputToFillWh = headroomWh / input.chargeEfficiency;
+      const busToChargeWh = Math.min(daytimeBalanceWh, maxInputToFillWh);
+      const storedWh = busToChargeWh * input.chargeEfficiency;
+      soc += storedWh;
+      batteryChargedWh += storedWh;
+      curtailedWh += daytimeBalanceWh - busToChargeWh;
+    } else {
+      const daytimeShortfallWh = -daytimeBalanceWh;
+      const maxDeliverableWh = soc * input.dischargeEfficiency;
+      const deliveredWh = Math.min(daytimeShortfallWh, maxDeliverableWh);
+      const drawnFromBattWh = deliveredWh / input.dischargeEfficiency;
+      soc -= drawnFromBattWh;
+      batteryDischargedWh += drawnFromBattWh;
+      unmetDemandWh += daytimeShortfallWh - deliveredWh;
+    }
+    minSocWh = Math.min(minSocWh, soc);
+
+    // 2. Eclipse window (nuclear auxiliary offsets demand; remainder drawn from battery)
+    const eclipseShortfallWh = Math.max(0, demandEclipseWh - genEclipseWh);
+    if (eclipseShortfallWh > 0) {
+      const maxDeliverableWh = soc * input.dischargeEfficiency;
+      const deliveredWh = Math.min(eclipseShortfallWh, maxDeliverableWh);
+      const drawnFromBattWh = deliveredWh / input.dischargeEfficiency;
+      soc -= drawnFromBattWh;
+      batteryDischargedWh += drawnFromBattWh;
+      unmetDemandWh += eclipseShortfallWh - deliveredWh;
+    }
+    minSocWh = Math.min(minSocWh, soc);
   }
 
   const busChargedWh = batteryChargedWh / input.chargeEfficiency;
@@ -280,6 +294,7 @@ export function integrateBatteryStep(input: BatteryIntegrationInput): BatteryInt
 
   return {
     nextSocWh: Math.max(0, soc),
+    minSocWh: Math.max(0, minSocWh),
     generatedWh,
     demandWh,
     batteryChargedWh,
@@ -352,7 +367,7 @@ export function computePowerAndEnergyBudget(
 
   const energyStorageState =
     step.unmetDemandWh <= 1e-6 &&
-    step.nextSocWh >= reserveSocFloorWh - 1e-6 &&
+    step.minSocWh >= reserveSocFloorWh - 1e-6 &&
     eclipseEnergyDeficitWh <= usableStorageWh + 1e-6
       ? 'satisfied_within_model'
       : 'unsatisfied';
@@ -375,7 +390,7 @@ export function computePowerAndEnergyBudget(
     storageCapacityWh: capacityWh,
     usableStorageWh,
     reserveSocFloorWh,
-    minBatterySocWh: Math.min(startingSocWh, step.nextSocWh),
+    minBatterySocWh: Math.min(startingSocWh, step.minSocWh),
     eclipseBasisDisclosure: `Educational user-configured daily eclipse budget (${scenario.eclipseDurationHoursPerDay} h/d) — not dynamic orbital shadow geometry.`,
     powerState,
     energyStorageState,
@@ -619,7 +634,7 @@ export function computeManoeuvreMassLedger(
 ): { massBudget: MassBudget; manoeuvres: ManoeuvreLedgerEntry[] } {
   const dry = summarizeDryLedger(scenario, consumablesKg);
   const tankDisclosure = dry.hasPropellantStorageModule
-    ? 'Tank module contributes fixed structural dry mass only; propellant volume/ullage pressure capacity is not dynamically sized in v3.0.'
+    ? 'Tank module contributes fixed structural dry mass only; propellant volume/ullage pressure capacity is not dynamically sized in v3.0. Per-burn reserve reflects +delta-v FPR mass-penalty closure.'
     : 'No active propellant_storage module enabled; propellant tank capacity is unsatisfied.';
 
   const incompleteReasons = [...extraIncompleteReasons];
@@ -671,33 +686,36 @@ export function computeManoeuvreMassLedger(
   const reserveFraction = scenario.spacecraft.reservePropellantPct / 100;
   const dryPlusMarginKg = dry.dryMassTotalKg + dry.reservesAndMarginsKg;
 
-  // Fixed-point solve for inert reserve propellant carried across all prior burns.
-  let reservePropKg = 0;
-  let propPerBurn: number[] = [];
+  // Exact single-pass backward per-burn Flight Performance Reserve (FPR) closure:
+  // applies reserveFraction to per-burn delta-v so Tsiolkovsky mass penalty holds at every stage.
+  const propPerBurn = new Array<number>(ordered.length).fill(0);
+  const reservePerBurn = new Array<number>(ordered.length).fill(0);
+  let cumulativeRemainingProp = 0;
   try {
-    for (let iter = 0; iter < 16; iter++) {
-      propPerBurn = new Array<number>(ordered.length).fill(0);
-      let cumulativeRemainingProp = reservePropKg;
-      for (let k = ordered.length - 1; k >= 0; k--) {
-        const burn = ordered[k]!;
-        const remFrac = totalMissionDays > 0 ? Math.max(0, 1 - burn.day / totalMissionDays) : 0;
-        const onboardConsumablesAtBurn = dry.storedConsumablesKg * remFrac;
-        const massAfterBurn = dryPlusMarginKg + onboardConsumablesAtBurn + cumulativeRemainingProp;
-        const propUsed = computeTsiolkovskyMass(
-          burn.deltaVKmS,
-          isp,
-          massAfterBurn,
-        ).propellantMassKg;
-        propPerBurn[k] = propUsed;
-        cumulativeRemainingProp += propUsed;
+    for (let k = ordered.length - 1; k >= 0; k--) {
+      const burn = ordered[k]!;
+      const remFrac = totalMissionDays > 0 ? Math.max(0, 1 - burn.day / totalMissionDays) : 0;
+      const onboardConsumablesAtBurn = dry.storedConsumablesKg * remFrac;
+      const massAfterBurn = dryPlusMarginKg + onboardConsumablesAtBurn + cumulativeRemainingProp;
+      const propNominal = computeTsiolkovskyMass(
+        burn.deltaVKmS,
+        isp,
+        massAfterBurn,
+      ).propellantMassKg;
+      const propWithFpr = computeTsiolkovskyMass(
+        burn.deltaVKmS * (1 + reserveFraction),
+        isp,
+        massAfterBurn,
+      ).propellantMassKg;
+      const propReserve = Math.max(0, propWithFpr - propNominal);
+      propPerBurn[k] = propNominal;
+      reservePerBurn[k] = propReserve;
+      cumulativeRemainingProp += propNominal + propReserve;
+      if (!Number.isFinite(cumulativeRemainingProp) || cumulativeRemainingProp > 1e12) {
+        throw new RangeError(
+          'Single-stage impulsive propellant mass exceeds physical closure envelope; requires staging, aerocapture, higher Isp, or lower delta-v.',
+        );
       }
-      const nextUsable = propPerBurn.reduce((a, b) => a + b, 0);
-      const nextReserve = nextUsable * reserveFraction;
-      if (Math.abs(nextReserve - reservePropKg) < 1e-6) {
-        reservePropKg = nextReserve;
-        break;
-      }
-      reservePropKg = nextReserve;
     }
   } catch (err) {
     return {
@@ -722,15 +740,17 @@ export function computeManoeuvreMassLedger(
   }
 
   const usablePropellantKg = propPerBurn.reduce((a, b) => a + b, 0);
-  const propellantMassKg = usablePropellantKg + reservePropKg;
+  const reservePropellantKg = reservePerBurn.reduce((a, b) => a + b, 0);
+  const propellantMassKg = usablePropellantKg + reservePropellantKg;
 
   let remPropCursor = propellantMassKg;
   const ledger: ManoeuvreLedgerEntry[] = ordered.map((burn, k) => {
     const propUsed = propPerBurn[k]!;
+    const propReserve = reservePerBurn[k]!;
     const remFrac = totalMissionDays > 0 ? Math.max(0, 1 - burn.day / totalMissionDays) : 0;
     const consumablesAtBurn = dry.storedConsumablesKg * remFrac;
     const massBeforeKg = dryPlusMarginKg + consumablesAtBurn + remPropCursor;
-    remPropCursor = Math.max(reservePropKg, remPropCursor - propUsed);
+    remPropCursor = Math.max(0, remPropCursor - propUsed - propReserve);
     const massAfterKg = dryPlusMarginKg + consumablesAtBurn + remPropCursor;
     return {
       id: burn.id,
@@ -744,7 +764,7 @@ export function computeManoeuvreMassLedger(
       massAfterKg,
       propellantUsedKg: propUsed,
       remainingPropellantKg: remPropCursor,
-      reservePropellantKg: reservePropKg,
+      reservePropellantKg: propReserve,
       assumptions: burn.assumptions,
       limitations: burn.limitations,
     };
@@ -759,7 +779,7 @@ export function computeManoeuvreMassLedger(
     dry.reservesAndMarginsKg +
     dry.storedConsumablesKg +
     usablePropellantKg +
-    reservePropKg;
+    reservePropellantKg;
   const conservationResidualKg = Math.abs(wetMassTotalKg - sumCheck);
 
   return {
@@ -771,7 +791,7 @@ export function computeManoeuvreMassLedger(
       reservesAndMarginsKg: dry.reservesAndMarginsKg,
       storedConsumablesKg: dry.storedConsumablesKg,
       usablePropellantKg,
-      reservePropellantKg: reservePropKg,
+      reservePropellantKg,
       propellantMassKg,
       wetMassTotalKg,
       conservationResidualKg,

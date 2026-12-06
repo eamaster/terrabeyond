@@ -336,22 +336,27 @@ export function createDefaultMissionScenario(
   const semiMajorAu =
     body.orbital.semiMajorAxisAu.status === 'available' ? body.orbital.semiMajorAxisAu.value : 1.0;
   const isCislunar = destinationBodyId === 'moon';
+  const isMarsCrewed = destinationBodyId === 'mars' && missionClass === 'crewed_surface';
   const isCrewed = missionClass === 'crewed_surface';
 
   const outboundTransitDays = isCislunar
     ? 4
-    : Math.max(90, Math.round(140 * Math.pow((1 + semiMajorAu) / 2, 1.5)));
+    : isMarsCrewed
+      ? 210
+      : Math.max(90, Math.round(182.625 * Math.pow((1 + semiMajorAu) / 2, 1.5)));
   const orbitalStayDays =
     missionClass === 'flyby' ? 0 : isCislunar ? 4 : missionClass === 'crewed_surface' ? 30 : 365;
   const surfaceStayDays =
     missionClass === 'crewed_surface'
       ? isCislunar
         ? 14
-        : 400
+        : isMarsCrewed
+          ? 490
+          : 400
       : missionClass === 'robotic_lander'
         ? 180
         : 0;
-  const returnTransitDays = isCrewed ? outboundTransitDays : 0;
+  const returnTransitDays = isCrewed ? (isMarsCrewed ? 210 : outboundTransitDays) : 0;
 
   return {
     id: `scenario-${departureBodyId}-${destinationBodyId}-${missionClass}`,

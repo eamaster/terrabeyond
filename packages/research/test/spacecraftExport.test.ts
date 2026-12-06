@@ -320,15 +320,12 @@ describe('V3.0 SHA-256 Reproducible Manifest Export & Hardened Import Validation
     expect(validateImportedSimulationManifest('{"__proto__": {"polluted": true}}').ok).toBe(false);
     expect(validateImportedSimulationManifest('{"constructor": {"prototype": {}}}').ok).toBe(false);
 
-    // Tampered intermediate sample detected by SHA-256
+    // Tampered intermediate sample detected by SHA-256 and rejected
     const manifest = buildSimulationManifest(scenario, sim, []);
     const altered = structuredClone(manifest);
     altered.simulationResultSnapshot.samples[0]!.velocityKmS = 999.0;
     const alteredRes = validateImportedSimulationManifest(JSON.stringify(altered));
-    expect(alteredRes.ok).toBe(true);
-    if (alteredRes.ok) {
-      expect(alteredRes.hashVerified).toBe(false);
-    }
+    expect(alteredRes.ok).toBe(false);
 
     // Forged solarArrayAreaM2 inconsistent with catalog modules rejected
     const forgedArea = structuredClone(manifest);
