@@ -1,17 +1,9 @@
-# TerraBeyond Roadmap
+# TerraBeyond Authoritative Product & Scientific Roadmap
 
-## v1.0.0 (Current Release)
-
-- Unified 11-body registry (`Sun`, 8 planets, `Moon`, `Pluto`) with capability guards and full provenance.
-- Lazy-loaded 3D Three.js/R3F Solar System Observatory + automatic 2D Ecliptic Planisphere fallback.
-- `Astronomy Engine` ephemerides benchmarked against 40 JPL Horizons DE441 vectors.
-- Observation-to-Discovery & Next Best Observation Engine with weight sensitivity + OpenLayers Knowledge-Gap Map + Web Worker Change Detection.
-- Interplanetary Travel Lab (Hohmann + synodic windows + 3D Universal-Variable Lambert solver + BVAD consumables + Resource Intelligence + Mission Evidence Graph).
-- Comparative Planetary Lab, live/offline PDS & CMR dataset search, IndexedDB notes, reproducible exports, and offline PWA.
-
-## Post-v1.0 Planned Milestones (Only Added After Independent Verification)
-
-- **Natural Satellite Systems:** Galilean moons (Europa, Ganymede, Io, Callisto) and Saturnian moons (Titan, Enceladus) using verified JPL/NAIF satellite ephemerides.
-- **Small-Body & NEA Opportunity Module:** Controlled build-time/cached SBDB catalog integration for Mars-crosser and accessible Near-Earth Asteroids.
-- **ESA PSA & JAXA DARTS Adapters:** Contract-tested TAP/PDAP clients once schema fixtures and rate-limit tests pass.
-- **Porkchop Contour Grid Worker:** Web Worker Lambert C3 contour grid generator benchmarked against NASA Trajectory Browser cases.
+- **`v2.1` (Released):** Planetary scientific observatory, 3D/2D solar system ephemerides benchmarked against 40 JPL Horizons DE441 vectors, progressive WebP & live WMTS/WMS imagery (`NASA GIBS`, `Treks`, `USGS`), active observation feeds (`EPIC`, `Helioviewer`, `PDS ODE/OPUS`, `STScI MAST`, `Mars Rovers`), Observation-to-Discovery / Next Best Observation Engine, and dual-origin offline PWA + Cloudflare Free-plan Worker.
+- **`v2.2` (Integrated into `v3.0.0`):** Scientific correctness and architectural hardening (removed Mars/Earth constant fallbacks, removed unsupported Mars evidence-graph fallback, strict unconverged Lambert rejection, phase-separated radiation & BVAD models, explicit verified-footprint vs approximate-region discrimination, CSV formula injection protection, and error transparency).
+- **`v3.0.0` (Current Release Candidate — Implemented & Verified Conceptual Spacecraft Engineering Platform):**
+  - **Implemented & Verified:** Versioned NASA/ESA technology & component catalogs (`13` subsystem categories, explicit TRL & `isFlightQualifiedHardware: false` framing), NASA-STD-7009B aligned model credibility records (`unaccredited_open_source_research_software`), modular 3D/2D spacecraft assembly (`Spacecraft3DViewer` / `Spacecraft2DFallback` with 1:1 quantity meshes and WebGL context-loss handling), exact per-burn Flight Performance Reserve (FPR) backward manoeuvre mass ledger (`residual < 1e-6 kg`), independent outbound/return Keplerian state propagation (`ECLIPJ2000`), day-by-day coupled sunlit/eclipse battery SOC conservation, Stefan-Boltzmann radiative heat rejection, geometric Friis FSPL/EIRP + honest `unknown` operational RF link status, cooperative cancellable Web Worker (`missionSimulation.worker.ts`) with immutable `SimulationRunEnvelope`, coupled parameter sensitivity & 9 assumed contingency sweeps, >=2 Pareto alternative evaluation, IndexedDB `v2 -> v3` migration, and canonical SHA-256 manifest export/import hardening.
+  - **Implemented — Preliminary Conceptual Models:** Phase-A subsystem sizing rules, point-mass patched-conic trajectories, chronic GCR screening without acute SPE stochastic dosimetry, and qualitative observation-to-engineering blind-zone links.
+  - **Unsupported in `v3.0.0`:** Non-impulsive low-thrust propulsion (`SEP`, Solar Sails), theoretical propulsion concepts, jovian/saturnian radiation-belt human dose totals, operational RF receiver G/T / weather link closure, and CAD/FEA/CFD structural or propellant ullage sizing.
+- **`v3.1+` (Future Work — Not Yet Implemented):** Continuous low-thrust electric propulsion (`SEP`) trajectory integration, complete RF telemetry link-margin & solar-conjunction blackout solver, orbital shadow eclipse geometry model, finite-burn gravity-loss staging, cryogenic boiloff fluid model, and external preparation for archived DOI / aerospace peer review (not yet claimed or completed).

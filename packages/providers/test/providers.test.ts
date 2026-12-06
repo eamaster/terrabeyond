@@ -139,6 +139,8 @@ describe('@terrabeyond/providers adapters, observations, and security resilience
         ),
     });
     expect(epicObs[0]?.geometryType).toBe('disk_hemisphere_image');
+    expect(epicObs[0]?.publicationTimestampUtc).toBeNull();
+    expect(epicObs[0]?.footprint?.geometryVerification).toBe('approximate_viewing_region');
     expect(epicObs[0]?.previewImageUrl).toContain('epic.gsfc.nasa.gov/archive/natural/2026/12/03');
 
     const hvObs = await queryHelioviewerSolarObservations(
@@ -152,6 +154,7 @@ describe('@terrabeyond/providers adapters, observations, and security resilience
       },
     );
     expect(hvObs[0]?.colorInterpretation).toBe('narrowband_uv_euv');
+    expect(hvObs[0]?.publicationTimestampUtc).toBeNull();
     expect(hvObs[0]?.previewImageUrl).toContain('takeScreenshot');
 
     const odeMars = await queryOdePlanetaryProducts('mars', 2, 0, {
@@ -179,6 +182,7 @@ describe('@terrabeyond/providers adapters, observations, and security resilience
         ),
     });
     expect(odeMars[0]?.footprint?.spatialResolutionM).toBe(0.5);
+    expect(odeMars[0]?.footprint?.geometryVerification).toBe('verified_calibrated_footprint');
     expect(odeMars[0]?.deliveryStatus).toBe('historical_observation');
 
     const opusSaturn = await queryOpusOuterPlanetObservations('saturn', 1, {

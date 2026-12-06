@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENGINE_VERSION } from '@terrabeyond/domain';
 import { createWorkerApp } from '../../apps/worker/src/app.js';
 
 describe('@terrabeyond/worker API routing, layers, observations, resilience, and security', () => {
@@ -13,7 +14,7 @@ describe('@terrabeyond/worker API routing, layers, observations, resilience, and
       capabilities: { kvCacheBound: boolean; workersAiEnabled: boolean };
     };
     expect(health.status).toBe('ok');
-    expect(health.engineVersion).toBe('2.1.0');
+    expect(health.engineVersion).toBe(ENGINE_VERSION);
     expect(health.capabilities.kvCacheBound).toBe(false);
     expect(health.capabilities.workersAiEnabled).toBe(false);
 

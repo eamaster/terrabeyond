@@ -6,7 +6,9 @@
 - **GitHub Pages Mirror (Redirects to `hesam.me`):** https://eamaster.github.io/terrabeyond/
 - **Cloudflare Worker + Static Gateway:** https://terrabeyond.smah0085.workers.dev
 
-TerraBeyond (`v2.1.0`) is an open-source 3D solar system observatory, multi-planet scientific mapping environment, and planetary intelligence platform. Rather than acting as a passive sky simulator or static factsheet, TerraBeyond connects live and archived spacecraft/telescope observations, multi-planet WMTS/WMS mapping, deterministic astronomical calculations, scientific knowledge-gap identification, future observation prioritisation, and preliminary interplanetary exploration analysis inside a browser-first, offline-capable application built for the Cloudflare Free plan.
+TerraBeyond (`v3.0.0`) is an open-source 3D solar system observatory, multi-planet scientific mapping environment, planetary intelligence platform, and observation-driven conceptual spacecraft engineering laboratory. Rather than acting as a passive sky simulator or static factsheet, TerraBeyond connects live and archived spacecraft/telescope observations, multi-planet WMTS/WMS mapping, deterministic astronomical calculations, scientific knowledge-gap identification, future observation prioritisation, modular conceptual spacecraft sizing, and deterministic mission simulation inside a browser-first, offline-capable application built for the Cloudflare Free plan.
+
+> **Research Disclosure:** TerraBeyond is unaccredited open-source research software (`unaccredited_open_source_research_software`) intended for education, scientific exploration, and conceptual Phase-A trade studies — **not** flight-certified spacecraft engineering or human-rating software.
 
 ## Core Scientific Capabilities
 
@@ -21,10 +23,11 @@ TerraBeyond (`v2.1.0`) is an open-source 3D solar system observatory, multi-plan
    - Prioritises candidate future observations with physical feasibility gating before scoring, explicit theoretical-visibility disclaimers, and 4-profile sensitivity analysis.
    - Explicitly isolates synthetic educational raster change-detection fixtures (Browser Web Worker enforcing 10 compatibility checks) from live qualitative browse comparisons.
 
-3. **Explore (Interplanetary Travel Laboratory & Mission Evidence Graph)**
-   - Analytical Hohmann transfer + ephemeris phase-alignment window analysis and universal-variable 3D Keplerian Lambert trajectory solver with Tsiolkovsky mass sizing.
-   - Capability-driven enforcement disabling solid-surface landing scenarios for gas/ice giants (`Jupiter`, `Saturn`, `Uranus`, `Neptune`) and the Sun.
-   - Parameterised NASA BVAD human life-support consumables, Planetary Resource Intelligence (TRL & COSPAR planetary protection), active observational context, and deterministic Mission Evidence Graph dependency tracing.
+3. **Explore — 5-Stage Observation-Driven Spacecraft Engineering (`Mission -> Spacecraft -> Simulation -> Analysis -> Research Report`)**
+   - **Mission & Trajectory:** Analytical Hohmann + synodic alignment, universal-variable 3D Keplerian Lambert solver with independent outbound/return legs, explicit flyby vs capture and unconverged-solver rejection, contextual departure windows, explicit phase durations, and capability enforcement disabling solid-surface missions on gas/ice giants.
+   - **Modular Spacecraft Assembly (`3D & 2D`):** 13 subsystem categories across attributed NASA/ESA conceptual technologies (`spacecraft-components.json`), dependency & incompatibility checks, lazy Three.js procedural 3D assembly viewer (`Spacecraft3DViewer` with 1:1 quantity meshes and WebGL context recovery), and accessible 2D SVG schematic (`Spacecraft2DFallback`).
+   - **Deterministic Web Worker Simulation:** Cooperative cancellable offline Web Worker executing trajectory-synced samples (`0` API calls during simulation/playback), timeline scrubber, phase ledger, single-pass backward per-burn FPR mass closure (`residual < 1e-6 kg`), day-by-day coupled solar/MMRTG/battery SOC conservation, Stefan-Boltzmann thermal rejection, geometric Friis FSPL with honest `unknown` operational link status, and BVAD/GCR radiation budgets.
+   - **Observation-Driven Analysis & Credibility Reporting:** Curated observation-to-subsystem evidence links (`observation-engineering-rules.json`), off-thread parameter sensitivity sweeps (`component_quantity`, `environmental_degradation`, `engineering_parameter`), 9 assumed contingency evaluations, `>=2`-design Pareto comparison (`IndexedDB v3`), NASA-STD-7009B aligned model credibility records, reproducible JSON/CSV/Markdown exports, and canonical `SHA-256` verified JSON manifest import/export bound to immutable `SimulationRunEnvelope` snapshots.
 
 4. **Research (Comparative Planetary Laboratory & Reproducible Exports)**
    - Unit- and definition-compatible cross-planet comparison table and relative diameter visualiser.
@@ -52,8 +55,8 @@ VITE_BASE_PATH=/terrabeyond/ VITE_API_BASE_URL=https://terrabeyond.smah0085.work
 ## Documentation Index
 
 - [Architecture Overview](docs/architecture.md), [ADR 0001](docs/adr/0001-browser-first-cloudflare-worker-architecture.md) & [ADR 0005 — Dynamic Planetary Imagery & Layer Architecture](docs/adr/0005-dynamic-planetary-imagery-and-layer-architecture.md)
-- [Scientific Methodology](docs/scientific-methodology.md) & [Model Limitations](docs/scientific-limitations.md)
-- [Prior-Art Assessment](docs/prior-art.md)
+- [Scientific Methodology](docs/scientific-methodology.md), [Model Limitations](docs/scientific-limitations.md) & [Model Credibility Records](docs/model-credibility-records.md)
+- [Prior-Art Assessment](docs/prior-art.md) & [Storage Migration & Rollback Guide](docs/migration-and-rollback.md)
 - [Data Providers, Policies & 11-Body Capability Matrix](docs/data-providers.md) & [Asset Attribution](docs/asset-attribution.md)
 - [3D Rendering Architecture](docs/3d-rendering-architecture.md) & [UI/UX Specification](docs/ui-ux-specification.md)
 - [API Documentation](docs/api-documentation.md) & [Cloudflare Free-Tier & Imagery Request Budget](docs/cloudflare-budget-and-deployment.md)

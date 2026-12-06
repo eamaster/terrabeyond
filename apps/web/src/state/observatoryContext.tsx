@@ -174,7 +174,9 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
   const [earth3dLayerId, setEarth3dLayerId] = useState<string | null>(null);
-  const [imageryDateStr, setImageryDateStr] = useState<string>('2026-12-03');
+  const [imageryDateStr, setImageryDateStr] = useState<string>(() =>
+    new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10),
+  );
   const [liveObservations, setLiveObservations] = useState<ObservationProduct[]>([]);
   const [observationsLoading, setObservationsLoading] = useState<boolean>(false);
   const [observationsNotice, setObservationsNotice] = useState<string | null>(null);

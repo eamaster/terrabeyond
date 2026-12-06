@@ -1,0 +1,482 @@
+[
+  {
+    "id": "tech-chem-lox-lh2",
+    "name": "LOX / Liquid Hydrogen Bipropellant Chemical Propulsion",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "chemical_impulsive",
+    "summary": "High-Isp cryogenic chemical propulsion demonstrated on Centaur upper stages and SLS ICPS.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Centaur V / RL10 operational on Earth-escape and outer-planet injections; long-term cryogenic zero-boiloff deep-space storage remains in development.",
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 7-9 (short coast) / TRL 5 (long-duration zero-boiloff)",
+      "missionSpecificContext": "Validates Earth departure and short lunar transfers; multi-month Mars cruise zero-boiloff requires active cryocoolers.",
+      "humanRatedNote": "Flight-demonstrated in crew-rated exploration upper stages with strict cryogen boiloff controls.",
+      "disclosure": "Conceptual sizing parameters informed by NASA RL10 published performance."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "available",
+      "value": 450,
+      "unit": "s",
+      "condition": "Vacuum RL10-class nozzle expansion (~446-465 s)",
+      "classification": "derived",
+      "provenance": {
+        "sourceName": "NASA Glenn Cryogenic Propulsion & Space Transportation Archive",
+        "sourceUrl": "https://www1.grc.nasa.gov/research-and-engineering/cryogenic-propulsion/",
+        "attribution": "NASA GRC",
+        "license": "Public Domain"
+      }
+    },
+    "nominalEfficiency": {
+      "status": "not_applicable",
+      "reason": "Expressed via specific impulse (Isp) and combustion performance.",
+      "classification": "derived"
+    },
+    "operatingConstraints": [
+      "Requires multi-layer insulation and active sunshields/cryocoolers to limit LH2 (20 K) boiloff beyond ~1 week.",
+      "High volume per kg LH2 drives larger propellant tank structural fraction."
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA Exploration Systems Development / GRC",
+      "sourceUrl": "https://www.nasa.gov/mission/artemis/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-chem-lox-ch4",
+    "name": "LOX / Liquid Methane Methalox Chemical Propulsion",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "chemical_impulsive",
+    "summary": "Deep-space storable cryogenic propulsion compatible with Sabatier Mars ISRU.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Demonstrated in orbital launch stages and hot-fire vacuum test stands; deep-space crewed interplanetary flight heritage pending.",
+    "maturity": {
+      "level": "under_development",
+      "trlRange": "TRL 5-6 (deep-space cruise stage)",
+      "missionSpecificContext": "Moderate boiloff (~90 K LOX, ~111 K CH4) simplifies long cruise storage relative to LH2.",
+      "humanRatedNote": "Candidate NASA Moon to Mars architecture baseline; not yet crew-flight qualified beyond LEO/cislunar.",
+      "disclosure": "Conceptual interplanetary methalox sizing based on NASA DRA 5.0 / M2M literature."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "available",
+      "value": 360,
+      "unit": "s",
+      "condition": "Nominal vacuum methalox class (~350-380 s)",
+      "classification": "modelled",
+      "provenance": {
+        "sourceName": "NASA Mars Design Reference Architecture 5.0 (SP-2009-566)",
+        "sourceUrl": "https://ntrs.nasa.gov/citations/20090012109",
+        "attribution": "NASA",
+        "license": "Public Domain"
+      }
+    },
+    "nominalEfficiency": {
+      "status": "not_applicable",
+      "reason": "Characterised by Isp and O/F mixture ratio.",
+      "classification": "modelled"
+    },
+    "operatingConstraints": [
+      "Cryogenic propellant thermal conditioning required over multi-month coast phases."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Mars Design Reference Architecture 5.0 (SP-2009-566)",
+      "sourceUrl": "https://ntrs.nasa.gov/citations/20090012109",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-chem-hypergolic",
+    "name": "MMH / NTO Storable Hypergolic Bipropellant",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "chemical_impulsive",
+    "summary": "Ambient-temperature hypergolic propulsion used on Cassini, Juno, Orion ESM, and planetary orbiters.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Extensive >50-year interplanetary flight heritage at Venus, Mars, Jupiter, Saturn, Mercury.",
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9",
+      "missionSpecificContext": "Reliable multi-year deep-space restart without cryogenic boiloff loss.",
+      "humanRatedNote": "Human-rated on Apollo CSM, Space Shuttle OMS, and Orion European Service Module.",
+      "disclosure": "Representative storable bipropellant conceptual values."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "available",
+      "value": 318,
+      "unit": "s",
+      "condition": "Typical vacuum AJ10 / Leros-class hypergolic bipropellant",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "ESA / NASA Orion Service Module & Cassini Propulsion Heritage",
+        "sourceUrl": "https://www.nasa.gov/humans-in-space/orion-spacecraft/",
+        "attribution": "NASA / ESA",
+        "license": "Public Domain"
+      }
+    },
+    "nominalEfficiency": {
+      "status": "not_applicable",
+      "reason": "Evaluated via specific impulse.",
+      "classification": "observed"
+    },
+    "operatingConstraints": [
+      "Requires heater power in outer solar system (<250 K ambient) to avoid hydrazine freezing."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "ESA / NASA Orion Service Module & Cassini Propulsion Heritage",
+      "sourceUrl": "https://www.nasa.gov/humans-in-space/orion-spacecraft/",
+      "attribution": "NASA / ESA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-sep-hall",
+    "name": "Solar Electric Hall-Effect / Gridded Ion Propulsion (Low-Thrust)",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "solar_electric_low_thrust",
+    "summary": "High-Isp electrostatic xenon propulsion used on NASA Dawn, DART NEXT-C, Psyche, and Artemis PPE.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Demonstrated on robotic deep-space missions up to ~3 AU; multi-10 kWe crewed cargo tugs remain under development.",
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 8 (kW class) / TRL 5 (multi-10 kW class)",
+      "missionSpecificContext": "Continuous low-thrust spiral trajectories require specialized optimal-control propagation and high solar array power.",
+      "humanRatedNote": "NOT demonstrated for human rapid transit; requires validated low-thrust trajectory propagation.",
+      "disclosure": "Impulsive Hohmann/Lambert equations are unsupported for continuous low-thrust SEP trajectories."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "available",
+      "value": 2800,
+      "unit": "s",
+      "condition": "Hall / gridded ion xenon nominal band (1600-3600 s)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA Psyche / Dawn / GRC Electric Propulsion Program",
+        "sourceUrl": "https://www1.grc.nasa.gov/space/sep/",
+        "attribution": "NASA GRC / JPL",
+        "license": "Public Domain"
+      }
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.58,
+      "unit": "fraction",
+      "condition": "Total thruster + PPU efficiency (~50-65%)",
+      "classification": "derived",
+      "provenance": {
+        "sourceName": "NASA Psyche / Dawn / GRC Electric Propulsion Program",
+        "sourceUrl": "https://www1.grc.nasa.gov/space/sep/",
+        "attribution": "NASA GRC / JPL",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "Requires high electrical power (typically >= 5,000 W for spacecraft propulsion bus); degrades rapidly beyond ~2.5 AU on solar power.",
+      "Requires dedicated low-thrust numerical propagation (unsupported in TerraBeyond v3.0 analytical solver)."
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA Psyche / Dawn / GRC Electric Propulsion Program",
+      "sourceUrl": "https://www1.grc.nasa.gov/space/sep/",
+      "attribution": "NASA GRC / JPL",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-ntp-conceptual",
+    "name": "Nuclear Thermal Propulsion (Conceptual High-Assay LEU Fission)",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "nuclear_thermal_conceptual",
+    "summary": "Conceptual hydrogen-heated fission reactor propulsion researched under NASA/DARPA DRACO.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Ground reactor tests (NERVA/Rover 1960s-70s); zero orbital flight demonstrations to date.",
+    "maturity": {
+      "level": "under_development",
+      "trlRange": "TRL 3-4",
+      "missionSpecificContext": "High theoretical Isp (~850-900 s) with impulsive thrust, subject to LH2 boiloff, reactor shielding, and launch-safety approvals.",
+      "humanRatedNote": "NOT flight-qualified for human transportation.",
+      "disclosure": "Conceptual research model only; requires external propulsion validation."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "available",
+      "value": 875,
+      "unit": "s",
+      "condition": "Literature HALEU NTP design point (~850-900 s)",
+      "classification": "modelled",
+      "provenance": {
+        "sourceName": "NASA Space Nuclear Propulsion / DRA 5.0",
+        "sourceUrl": "https://www.nasa.gov/tdm/space-nuclear-propulsion/",
+        "attribution": "NASA STMD",
+        "license": "Public Domain"
+      }
+    },
+    "nominalEfficiency": {
+      "status": "not_applicable",
+      "reason": "Thermal reactor Isp model.",
+      "classification": "modelled"
+    },
+    "operatingConstraints": ["Requires shadow radiation shielding and LH2 thermal management."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Space Nuclear Propulsion / DRA 5.0",
+      "sourceUrl": "https://www.nasa.gov/tdm/space-nuclear-propulsion/",
+      "attribution": "NASA STMD",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-solar-sail-conceptual",
+    "name": "Deployable Photonic Solar Sail (Conceptual)",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "solar_sail_conceptual",
+    "summary": "Propellantless solar radiation pressure sail demonstrated at CubeSat scale (NEA Scout / ACS3).",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Demonstrated on small robotic spacecraft (IKAROS, LightSail-2, ACS3); non-viable for multi-tonne crewed transports.",
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 5-6 (smallsat)",
+      "missionSpecificContext": "Continuous thrust scales inversely with r_AU^2 and requires specialized orbital dynamics.",
+      "humanRatedNote": "NOT suitable for crewed spacecraft.",
+      "disclosure": "Unsupported in impulsive Hohmann/Lambert transfer solver; documented as conceptual non-impulsive regime."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "not_applicable",
+      "reason": "Propellantless photon momentum exchange.",
+      "classification": "derived"
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.85,
+      "unit": "fraction",
+      "condition": "Specular sail reflectivity",
+      "classification": "derived",
+      "provenance": {
+        "sourceName": "NASA Advanced Composite Solar Sail System (ACS3)",
+        "sourceUrl": "https://www.nasa.gov/acs3/",
+        "attribution": "NASA Ames / Langley",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "Acceleration scales with lightness number (area / mass); unsupported for crewed tonnages."
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA Advanced Composite Solar Sail System (ACS3)",
+      "sourceUrl": "https://www.nasa.gov/acs3/",
+      "attribution": "NASA Ames / Langley",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-theoretical-fusion",
+    "name": "Direct Fusion / Antimatter Propulsion (Theoretical Concept)",
+    "subsystemCategory": "propulsion",
+    "propulsionRegime": "theoretical_concept",
+    "summary": "Speculative future high-power fusion concept with unverified engineering mass/radiator closure.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Zero net-gain space propulsion demonstrations.",
+    "maturity": {
+      "level": "theoretical",
+      "trlRange": "TRL 1-2",
+      "missionSpecificContext": "Purely theoretical studies; cannot support mission feasibility conclusions.",
+      "humanRatedNote": "NEVER imply availability for human transportation.",
+      "disclosure": "Theoretical concept excluded from quantitative mission feasibility claims."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "unknown",
+      "reason": "Unverified system-level specific impulse depends on unsolved plasma containment & radiator mass.",
+      "classification": "hypothesised"
+    },
+    "nominalEfficiency": {
+      "status": "unknown",
+      "reason": "Theoretical net power gain unverified.",
+      "classification": "hypothesised"
+    },
+    "operatingConstraints": [
+      "Must remain strictly conceptual and unsupported in engineering feasibility checks."
+    ],
+    "classification": "hypothesised",
+    "provenance": {
+      "sourceName": "NASA NIAC / Fusion Propulsion Literature Overview",
+      "sourceUrl": "https://www.nasa.gov/niac/",
+      "attribution": "NASA NIAC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-solar-gaas",
+    "name": "Triple-Junction GaAs Photovoltaic Roll-Out / Rigid Solar Arrays",
+    "subsystemCategory": "power_generation",
+    "summary": "Flight-proven multi-junction solar arrays used from Mercury (MESSENGER) to Jupiter (Juno).",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "ISS ROSA, Orion ESM, Juno (~5.2 AU LILT cells), Europa Clipper.",
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9",
+      "missionSpecificContext": "Irradiance scales inversely with r_AU^2 (~1361 W/m^2 at 1 AU; ~589 W/m^2 at Mars; ~50 W/m^2 at Jupiter).",
+      "humanRatedNote": "Operational on ISS and Orion crewed spacecraft.",
+      "disclosure": "Configurable conceptual efficiency and degradation parameters."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "not_applicable",
+      "reason": "Electrical power generation subsystem.",
+      "classification": "observed"
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.29,
+      "unit": "fraction",
+      "condition": "BOL triple-junction InGaP/GaAs/Ge cell efficiency (~28-30%)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA Photovoltaic & Electrochemical Systems",
+        "sourceUrl": "https://www1.grc.nasa.gov/research-and-engineering/photovoltaic-and-electrochemical-systems/",
+        "attribution": "NASA GRC",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "Output drops by 1/r_AU^2 in outer solar system; lunar/planetary eclipses require battery storage."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA Photovoltaic & Electrochemical Systems",
+      "sourceUrl": "https://www1.grc.nasa.gov/research-and-engineering/photovoltaic-and-electrochemical-systems/",
+      "attribution": "NASA GRC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-mmrtg-power",
+    "name": "Multi-Mission Radioisotope Thermoelectric Generator (MMRTG)",
+    "subsystemCategory": "power_generation",
+    "summary": "Pu-238 decay thermoelectric power demonstrated on Curiosity and Perseverance rovers.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Distance-independent ~110 W_e BOL per unit; limited by global Pu-238 inventory for high-kWe human habitats.",
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9 (robotic 100W class)",
+      "missionSpecificContext": "Essential for outer-planet missions (>5 AU) or dusty Mars winter operations at robotic scale.",
+      "humanRatedNote": "Insufficient specific power and Pu-238 supply for multi-10 kWe crewed vehicles.",
+      "disclosure": "Unit output informed by NASA RPS program fact sheet (~110 W_e BOL, ~45 kg)."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "not_applicable",
+      "reason": "Electrical power generation subsystem.",
+      "classification": "observed"
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.06,
+      "unit": "fraction",
+      "condition": "Thermoelectric conversion (~6%, ~2000 W thermal -> ~110 W electrical)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA Radioisotope Power Systems (RPS)",
+        "sourceUrl": "https://rps.nasa.gov/",
+        "attribution": "NASA / DOE",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "High thermal dissipation (~1890 W heat per unit) must be managed during enclosed cruise."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA Radioisotope Power Systems (RPS)",
+      "sourceUrl": "https://rps.nasa.gov/",
+      "attribution": "NASA / DOE",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-eclss-regenerative",
+    "name": "Closed-Loop Water & Sabatier Oxygen ECLSS",
+    "subsystemCategory": "life_support",
+    "summary": "Regenerative physico-chemical urine/humidity water recovery (~94-98%) and Sabatier CO2 reduction.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "ISS Environmental Control and Life Support System achieved >93-98% water closure in LEO.",
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 7-8 (LEO) / TRL 5 (deep-space unresupplied >1 yr)",
+      "missionSpecificContext": "Demonstrated on ISS with regular LEO spare-parts resupply; zero >6-month unresupplied interplanetary closure validation.",
+      "humanRatedNote": "Mandatory NASA HRP risk mitigation required for multi-year spares & pump reliability.",
+      "disclosure": "Metabolic baselines from NASA/TP-2015-218570 (BVAD)."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "not_applicable",
+      "reason": "Life-support subsystem.",
+      "classification": "observed"
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.94,
+      "unit": "fraction",
+      "condition": "Water loop closure (O2 loop ~0.85 via Sabatier)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA BVAD (TP-2015-218570) & ISS ECLSS",
+        "sourceUrl": "https://ntrs.nasa.gov/citations/20150002905",
+        "attribution": "NASA JSC",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "Requires substantial continuous electrical power (~4.5 kW nominal for 4-crew loop) and thermal rejection."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA BVAD (TP-2015-218570) & ISS ECLSS",
+      "sourceUrl": "https://ntrs.nasa.gov/citations/20150002905",
+      "attribution": "NASA JSC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "tech-comms-heritage",
+    "name": "Deep-Space X/Ka-Band Telemetry & Optical Recon Payload Heritage",
+    "subsystemCategory": "communications",
+    "summary": "Deep-space coherent X/Ka-band transponder & high-gain parabolic dish with planetary reconnaissance camera heritage.",
+    "isConceptualOnly": true,
+    "flightHeritageNote": "Mars Reconnaissance Orbiter (X/Ka + HiRISE), Juno, Cassini, and Psyche DSOC optical downlink trials.",
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9 (X/Ka-band RF)",
+      "missionSpecificContext": "Free-space path loss scales as (4*pi*d/lambda)^2; solar conjunction causes RF blackout windows.",
+      "humanRatedNote": "Used on Artemis Orion optical/RF deep-space communications.",
+      "disclosure": "RF link budget modeled via conceptual Friis free-space path loss without weather attenuation."
+    },
+    "nominalSpecificImpulseS": {
+      "status": "not_applicable",
+      "reason": "Telecommunications and remote sensing subsystem.",
+      "classification": "observed"
+    },
+    "nominalEfficiency": {
+      "status": "available",
+      "value": 0.48,
+      "unit": "fraction",
+      "condition": "Traveling Wave Tube Amplifier (TWTA) RF DC-to-RF conversion efficiency",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA JPL DESCANSO Deep Space Communications Design Series",
+        "sourceUrl": "https://descanso.jpl.nasa.gov/",
+        "attribution": "NASA JPL",
+        "license": "Public Domain"
+      }
+    },
+    "operatingConstraints": [
+      "Requires line-of-sight to Earth DSN stations outside solar conjunction (SEP angle > ~3 deg) or relay orbiters during farside/surface occlusion."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA JPL DESCANSO Deep Space Communications Design Series",
+      "sourceUrl": "https://descanso.jpl.nasa.gov/",
+      "attribution": "NASA JPL",
+      "license": "Public Domain"
+    }
+  }
+]

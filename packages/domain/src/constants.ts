@@ -7,7 +7,11 @@
  * - JPL DE440 / DE441 Planetary and Lunar Ephemerides (Park et al., 2021, AJ 161:105)
  */
 
-export const ENGINE_VERSION = '2.1.0';
+export const ENGINE_VERSION = '3.0.0';
+export const CATALOG_VERSION = '1.0.0';
+
+/** CODATA 2022 Stefan-Boltzmann constant (W m^-2 K^-4). */
+export const STEFAN_BOLTZMANN_W_M2_K4 = 5.670374419e-8;
 
 /** Exact IAU 2012 astronomical unit in metres. */
 export const AU_M = 149_597_870_700;
@@ -66,4 +70,30 @@ export const CONSTANT_PROVENANCE = {
   codata: 'CODATA 2022 Fundamental Physical Constants (NIST)',
   iau2012: 'IAU 2012 Resolution B2 & IAU 2015 Resolution B3',
   de441: 'JPL DE440/DE441 (Park et al. 2021, Astronomical Journal 161:105)',
+} as const;
+
+/** Centralized solver, simulation & validation limits for TerraBeyond V3.0. */
+export const SPACECRAFT_SOLVER_CONFIG = {
+  lambertToleranceAu: 1e-4,
+  defaultSimulationMaxSteps: 180,
+  minAllowedSimulationSteps: 24,
+  maxAllowedSimulationSteps: 360,
+  sensitivityMaxSteps: 36,
+  cooperativeYieldStepCadence: 15,
+  workerTimeoutMs: 30_000,
+  maxManifestImportBytes: 512 * 1024,
+  maxJsonNestingDepth: 12,
+  maxSamplesPerManifest: 361,
+  maxModulesPerSpacecraft: 64,
+  maxPhasesPerMission: 20,
+  schemaVersion: '3.0.0',
+  supportedCatalogVersions: ['1.0.0'] as readonly string[],
+  supportedEngineVersions: ['3.0.0'] as readonly string[],
+  earthMoonMeanDistanceKm: 384_400,
+  apertureEfficiency: 0.6,
+  carrierFrequencyGHz: {
+    S: 2.25,
+    X: 8.4,
+    Ka: 32.0,
+  } as const,
 } as const;

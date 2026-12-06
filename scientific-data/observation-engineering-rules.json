@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "obs-mars-isru-overburden",
+      "targetBodyId": "mars",
+      "environmentalParameter": "Subsurface water-ice overburden depth (1-15 m dielectric blind zone)",
+      "measuredQuantity": "Radar subsurface basal interface (SHARAD ~15-20 MHz) & neutron H counts (MONS <=1 m)",
+      "subsystemCategory": "life_support",
+      "evidenceRelationship": "qualitative_research_recommendation",
+      "requirementStatement": "ISRU surface water offset depends on verifying whether candidate mid-latitude ice lies beneath <5 m regolith overburden; current PDS records leave a 1-15 m depth blind zone.",
+      "uncertaintySource": "Odyssey MONS senses <=1 m while MRO SHARAD resolves >15 m depth, leaving an unresolved 1-15 m overburden depth gap across candidate Arcadia/Deuteronilus sites.",
+      "recommendedObservationAction": "Conduct orbital 100-300 MHz high-frequency GPR precursor sounding over candidate ISRU landing sites.",
+      "decisionThresholdNote": "Heuristic conceptual scoping note only: unverified local overburden forces carrying Earth-launched ECLSS water reserves.",
+      "validityLimitations": "Qualitative research link connecting MRO SHARAD/Odyssey MONS coverage to excavation uncertainty; not a quantitative ISRU plant sizing model.",
+      "supportingDatasetIds": [
+        "urn:nasa:pds:mro-sharad-swim-mars",
+        "urn:nasa:pds:odyssey-mons-hydrogen",
+        "urn:nasa:pds:mars2020-moxie-o2"
+      ],
+      "provenance": {
+        "sourceName": "NASA MRO SHARAD / Mars Odyssey MONS PDS Geosciences",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/",
+        "attribution": "NASA / JPL / PSI",
+        "license": "Public Domain"
+      }
+    },
+    {
+      "id": "obs-moon-psr-thermal-power",
+      "targetBodyId": "moon",
+      "environmentalParameter": "South-polar permanently shadowed crater thermal extremes (~40 K) & illumination cycles",
+      "measuredQuantity": "Lunar south-polar laser altimetry (LOLA 5-20 m DEM), surface brightness temperature (Diviner), and neutron suppression (LEND)",
+      "subsystemCategory": "power_generation",
+      "evidenceRelationship": "qualitative_research_recommendation",
+      "requirementStatement": "Orbital & polar surface energy storage sizing depends on verified terrain shadow geometry and boulder slopes at landing scale.",
+      "uncertaintySource": "LRO LOLA 5-20 m/px DEM leaves sub-meter landing hazard slopes and localized PSR regolith volatile mixing heterogeneous.",
+      "recommendedObservationAction": "Target sub-meter stereo illumination & thermal inertia imaging along candidate south-polar peaks of eternal light.",
+      "decisionThresholdNote": "Qualitative architecture note: extended >24 h eclipses without nuclear power violate Li-Ion storage capacity unless illuminated ridge trajectories are confirmed.",
+      "validityLimitations": "Links macro-scale LRO datasets to qualitative power/thermal scoping; omits micro-topographic terrain shadow ray-tracing.",
+      "supportingDatasetIds": [
+        "urn:nasa:pds:lro-lola-south-pole-dem",
+        "urn:nasa:pds:lro-diviner-polar-thermal",
+        "urn:nasa:pds:lro-lend-polar-hydrogen"
+      ],
+      "provenance": {
+        "sourceName": "NASA LRO LOLA / Diviner / LEND PDS Geosciences",
+        "sourceUrl": "https://pds-geosciences.wustl.edu/missions/lro/",
+        "attribution": "NASA GSFC / UCLA / PSI",
+        "license": "Public Domain"
+      }
+    }
+  ]
+}

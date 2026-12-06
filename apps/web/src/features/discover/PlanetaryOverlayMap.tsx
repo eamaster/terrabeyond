@@ -56,6 +56,10 @@ const GAP_FILL_COLORS: Record<CellGapStatus, string> = {
   confirmed_coverage_limitation: 'rgba(239, 68, 68, 0.28)',
 };
 
+const DEFAULT_CONTEXTUAL_IMAGERY_DATE = new Date(Date.now() - 2 * 86_400_000)
+  .toISOString()
+  .slice(0, 10);
+
 let registeredPlanetaryProjections = false;
 
 function ensurePlanetaryProjectionsRegistered() {
@@ -142,7 +146,9 @@ function createOpenLayersScientificLayer(
 
       const template = buildRestWmtsTemplate(
         layerDef,
-        dateStr || layerDef.timeDimension.defaultDateStr || '2026-12-03',
+        dateStr ||
+          layerDef.timeDimension.defaultDateStr ||
+          new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10),
         matrix.matrixSetId,
       );
       const source = new WMTS({
@@ -203,7 +209,7 @@ export default function PlanetaryOverlayMap({
   activeLayerId,
   overlayLayerId = null,
   overlayOpacity = 0.72,
-  dateStr = '2026-12-03',
+  dateStr = DEFAULT_CONTEXTUAL_IMAGERY_DATE,
   isOnline = true,
   heightClassName = 'h-72 sm:h-80',
 }: {

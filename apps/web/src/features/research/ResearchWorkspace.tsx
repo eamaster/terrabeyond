@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ALL_CELESTIAL_BODIES,
+  ENGINE_VERSION,
   getLayersForBody,
   type ScientificDataset,
 } from '@terrabeyond/domain';
@@ -159,7 +160,7 @@ export function ResearchWorkspace() {
           sourceUrl: d.provenance.sourceUrl,
         })),
         parameters: {
-          engineVersion: '2.1.0',
+          engineVersion: ENGINE_VERSION,
           comparisonBodyIds,
           filterBody: filterBody || 'all',
           searchQuery: query,

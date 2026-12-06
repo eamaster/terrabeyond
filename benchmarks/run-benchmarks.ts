@@ -3,7 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import horizonsFixture from './fixtures/jpl-horizons-de441.json' with { type: 'json' };
 import missionFixture from './fixtures/mission-reference-cases.json' with { type: 'json' };
+import spacecraftFixture from './fixtures/spacecraft-reference-cases.json' with { type: 'json' };
 import {
+  AU_KM,
+  GM_KM3_S2,
   PRIMARY_SOLAR_SYSTEM_IDS,
   evaluateFreshnessStatus,
   getTileMatrixDefinition,
@@ -28,11 +31,20 @@ import {
   projectEclipticAuToScene,
 } from '../packages/visualisation/src/index.ts';
 import {
+  buildSpacecraftFromModules,
+  computeCommunicationsLinkBudget,
   computeHohmannTransfer,
   computeLambertMissionTransfer,
+  computePowerAndEnergyBudget,
+  computeThermalBudget,
   computeTsiolkovskyMass,
+  createDefaultMissionScenario,
+  evaluateMissionImpactAssessment,
+  integrateBatteryStep,
+  runDeterministicMissionSimulation,
   validateMissionCapability,
 } from '../packages/mission/src/index.ts';
+import { buildSimulationManifest } from '../packages/research/src/index.ts';
 import { CURATED_DATASETS } from '../packages/providers/src/index.ts';
 import {
   SEED_RESEARCH_QUESTIONS,
@@ -349,6 +361,150 @@ async function main() {
     if (!ok) failures++;
   }
 
+  // 6. V3.0 Coupled Spacecraft Systems & Mission Simulation Benchmarks
+  const v3Ref = spacecraftFixture.cases;
+  const marsScenario = createDefaultMissionScenario('mars', 'crewed_surface');
+  const pwr1Au = computePowerAndEnergyBudget(marsScenario, 1.0, 0);
+  const pwrMars = computePowerAndEnergyBudget(marsScenario, v3Ref.solarFluxMarsMeanAu, 0);
+  const pwrJup = computePowerAndEnergyBudget(marsScenario, v3Ref.solarFluxJupiterMeanAu, 0);
+  const inverseSquareOk =
+    Math.abs(pwr1Au.solarFluxWM2 - v3Ref.solarFlux1AuWM2) < 0.01 &&
+    Math.abs(pwrMars.solarFluxWM2 - v3Ref.solarFluxMarsWM2) < 0.5 &&
+    Math.abs(pwrJup.solarFluxWM2 - v3Ref.solarFluxJupiterWM2) < 0.5;
+
+  const negStep = integrateBatteryStep({
+    currentSocWh: 10_000,
+    solarGenerationW: 500,
+    auxiliaryNuclearGenerationW: 0,
+    demandW: 1000,
+    capacityWh: 24_000,
+    reserveSocFloorWh: 4800,
+    chargeEfficiency: 0.92,
+    dischargeEfficiency: 0.9,
+    eclipseHoursPerDay: 2,
+    dtDays: 1,
+  });
+  const batteryEnergyOk =
+    negStep.energyConservationResidualWh < 1e-6 &&
+    negStep.unmetDemandWh > 0 &&
+    negStep.nextSocWh === 0;
+
+  const thermalMars = computeThermalBudget(marsScenario, 1.0);
+  const stefanOk =
+    Math.abs(
+      thermalMars.radiativeRejectionCapacityW - v3Ref.stefanBoltzmannReference.expectedRejectionW,
+    ) < 5.0;
+
+  const kaLink = computeCommunicationsLinkBudget(
+    'Ka',
+    420,
+    3.0,
+    v3Ref.friisKaBandReference.distanceKm,
+  );
+  const friisOk =
+    Math.abs(kaLink.freeSpacePathLossDb - v3Ref.friisKaBandReference.expectedFsplDb) < 0.1 &&
+    Math.abs(kaLink.oneWayLightTimeSec - v3Ref.friisKaBandReference.expectedLightTimeSec) < 0.1 &&
+    kaLink.operationalLinkFeasibility === 'unknown';
+
+  const sim1 = runDeterministicMissionSimulation(marsScenario, { maxSteps: 60 });
+  const sim2 = runDeterministicMissionSimulation(marsScenario, { maxSteps: 60 });
+  const man1 = buildSimulationManifest(marsScenario, sim1, []);
+  const man2 = buildSimulationManifest(marsScenario, sim2, []);
+  const deterministicOk =
+    sim1.lifecycle === 'completed' &&
+    sim1.massBudget.isComplete &&
+    sim1.manoeuvres.length === 4 &&
+    (sim1.massBudget.conservationResidualKg ?? 99) < v3Ref.massConservationMaxResidualKg &&
+    man1.digestAlgorithm === 'SHA-256' &&
+    man1.deterministicContentHash === man2.deterministicContentHash;
+
+  // Verify vis-viva specific mechanical energy conservation along propagated outbound Keplerian leg!
+  const outboundSamples = sim1.samples.filter(
+    (s) =>
+      s.elapsedDays > 0 &&
+      s.elapsedDays <= marsScenario.outboundTransitDays &&
+      s.propagationStatus === 'propagated_keplerian',
+  );
+  const specificEnergies = outboundSamples.map((s) => {
+    const rKm =
+      Math.hypot(s.positionEclipticAu.x, s.positionEclipticAu.y, s.positionEclipticAu.z) * AU_KM;
+    return (s.velocityKmS * s.velocityKmS) / 2 - GM_KM3_S2.sun / rKm;
+  });
+  const visVivaDrift =
+    specificEnergies.length > 2
+      ? Math.max(...specificEnergies) - Math.min(...specificEnergies)
+      : 999;
+  const visVivaRelErr =
+    specificEnergies.length > 2 ? visVivaDrift / Math.abs(specificEnergies[0]!) : 999;
+  const outboundVisVivaOk = visVivaRelErr < v3Ref.visVivaRelativeTolerance;
+
+  // Verify non-Earth departure returns to departureBodyId and Lunar geocentric dynamics solve cleanly.
+  const marsToVenusSim = runDeterministicMissionSimulation(
+    {
+      ...createDefaultMissionScenario('venus', 'orbiter'),
+      departureBodyId: 'mars',
+      destinationBodyId: 'venus',
+      departureDateUtc: '2029-03-01',
+      outboundTransitDays: 220,
+      orbitalStayDays: 30,
+      surfaceStayDays: 0,
+      returnTransitDays: 220,
+    },
+    { maxSteps: 36 },
+  );
+  const nonEarthReturnOk =
+    marsToVenusSim.lifecycle === 'completed' &&
+    marsToVenusSim.samples[marsToVenusSim.samples.length - 1]!.heliocentricDistanceAu > 1.3;
+
+  const moonSim = runDeterministicMissionSimulation(
+    createDefaultMissionScenario('moon', 'crewed_surface'),
+    { maxSteps: 36 },
+  );
+  const moonCislunarOk =
+    moonSim.lifecycle === 'completed' &&
+    moonSim.samples.some((s) => s.propagationStatus === 'geocentric_patched_keplerian');
+
+  const impact = evaluateMissionImpactAssessment(marsScenario, sim1);
+  const wingSweep = impact.sensitivitySweeps.find((s) => s.sweepKind === 'component_quantity')!;
+  const sensitivityCouplingOk =
+    Boolean(wingSweep) &&
+    wingSweep.points[1]!.wetMassKg! > wingSweep.points[0]!.wetMassKg! &&
+    wingSweep.points[1]!.minPowerMarginW > wingSweep.points[0]!.minPowerMarginW;
+
+  const sepModules = marsScenario.spacecraft.modules.map((m) =>
+    m.componentId === 'comp-prop-methalox'
+      ? { componentId: 'comp-prop-sep-hall', quantity: 1, enabled: true }
+      : m,
+  );
+  const sepSim = runDeterministicMissionSimulation(
+    {
+      ...marsScenario,
+      spacecraft: buildSpacecraftFromModules('sep-bench', 'SEP Bench', sepModules),
+    },
+    { maxSteps: 24 },
+  );
+  const nonImpulsiveGuardOk =
+    !sepSim.massBudget.isComplete &&
+    sepSim.massBudget.propellantMassKg === null &&
+    sepSim.constraints.some((c) => c.state === 'unsupported');
+
+  const spacecraftChecks = [
+    ['inverse_square_solar_flux_1au_mars_jupiter', inverseSquareOk],
+    ['coupled_negative_daytime_battery_energy_conservation', batteryEnergyOk],
+    ['stefan_boltzmann_radiator_rejection', stefanOk],
+    ['friis_ka_band_fspl_light_time_and_unknown_comms_ops', friisOk],
+    ['manoeuvre_ledger_mass_conservation_and_sha256_replay', deterministicOk],
+    ['kepler_outbound_vis_viva_specific_energy_conservation', outboundVisVivaOk],
+    ['non_earth_departure_independent_return_trajectory', nonEarthReturnOk],
+    ['earth_moon_geocentric_cislunar_propagation', moonCislunarOk],
+    ['component_quantity_mass_power_sensitivity_coupling', sensitivityCouplingOk],
+    ['non_impulsive_sep_explicit_unsupported_guard', nonImpulsiveGuardOk],
+  ] as const;
+
+  for (const [, ok] of spacecraftChecks) {
+    if (!ok) failures++;
+  }
+
   const md = [
     '# TerraBeyond Scientific Benchmark Report',
     '',
@@ -398,6 +554,10 @@ async function main() {
     '## 5. Planetary Geodesy, Tile Matrix & Freshness Invariants',
     '',
     ...geodesyChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
+    '',
+    '## 6. V3.0.0 Spacecraft Systems & Mission Simulation Benchmarks',
+    '',
+    ...spacecraftChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
     '',
   ].join('\n');
 

@@ -1,0 +1,872 @@
+[
+  {
+    "id": "comp-cmd-avionics",
+    "name": "Dual-String Radiation-Tolerant Avionics & Star Tracker Bus",
+    "category": "command_navigation",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Flight computer, IMU, and star tracker navigation processor interfacing with DSN radiometrics.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 180,
+    "massMarginPct": 15,
+    "powerDemandW": 240,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 240,
+    "heatRejectionCapacityW": 0,
+    "minCount": 1,
+    "maxCount": 2,
+    "requiresCategories": ["power_generation", "communications"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "box",
+      "dimensionsM": { "x": 1.6, "y": 1.2, "z": 1.6 },
+      "mountZone": "core_bus",
+      "colorHex": "#64748b"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "Standard deep-space bus avionics class.",
+      "humanRatedNote": "Dual-string voting architecture conceptually compatible with crewed buses.",
+      "disclosure": "Conceptual mass/power estimate; DSN tracking still required."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 15,
+      "lowerBound": 150,
+      "upperBound": 210,
+      "unit": "kg",
+      "distributionBasis": "Conceptual Phase-A sizing margin",
+      "notes": "Assumes redundant radiation-hardened flight processors."
+    },
+    "knownLimitations": ["Does not model autonomous optical terminal navigation accuracy."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA SMAD / Exploration Bus Reference",
+      "sourceUrl": "https://ntrs.nasa.gov/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-struct-truss",
+    "name": "Composite Primary Spacecraft Truss & Fairing Adapter",
+    "category": "structural_mass",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Primary load-bearing spine connecting propulsion stage, habitat/payload, and deployable booms.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1450,
+    "massMarginPct": 18,
+    "powerDemandW": 0,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 0,
+    "heatRejectionCapacityW": 0,
+    "minCount": 1,
+    "maxCount": 4,
+    "requiresCategories": [],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "truss",
+      "dimensionsM": { "x": 2.2, "y": 4.2, "z": 2.2 },
+      "mountZone": "core_bus",
+      "colorHex": "#475569"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "Primary spacecraft structure concept.",
+      "humanRatedNote": "Requires full launch-vehicle coupled loads analysis before manufacturing.",
+      "disclosure": "Schematic geometry only; NOT FEA-validated primary structure."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 20,
+      "lowerBound": 1160,
+      "upperBound": 1740,
+      "unit": "kg",
+      "distributionBasis": "Phase-A structural mass allocation",
+      "notes": "Scales in discrete bus units."
+    },
+    "knownLimitations": [
+      "Omits launch-vehicle acoustic, modal, and buckling finite-element analysis."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA DRA 5.0 / SMAD Structural Ratios",
+      "sourceUrl": "https://ntrs.nasa.gov/citations/20090012109",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-comms-xka-hga",
+    "name": "3.0 m Dual X/Ka-Band High-Gain Gimballed Antenna",
+    "category": "communications",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Deep-space X/Ka transponder and parabolic dish for telemetry and science downlink.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 140,
+    "massMarginPct": 15,
+    "powerDemandW": 420,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 310,
+    "heatRejectionCapacityW": 0,
+    "minCount": 1,
+    "maxCount": 2,
+    "requiresCategories": ["power_generation"],
+    "incompatibleTechnologyIds": [],
+    "communicationsBand": "Ka",
+    "antennaDiameterM": 3.0,
+    "geometry": {
+      "shape": "dish",
+      "dimensionsM": { "x": 3.0, "y": 0.9, "z": 3.0 },
+      "mountZone": "dorsal_mast",
+      "colorHex": "#e2e8f0"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "Deep-space X/Ka link heritage (MRO, Juno, Cassini).",
+      "humanRatedNote": "Requires DSN 34 m/70 m ground aperture visibility.",
+      "disclosure": "Conceptual RF mass/power; link budget omits weather attenuation and solar conjunction."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 12,
+      "lowerBound": 123,
+      "upperBound": 157,
+      "unit": "kg",
+      "distributionBasis": "Deep-space RF heritage",
+      "notes": "TWTA RF power amplifier sizing."
+    },
+    "knownLimitations": [
+      "Solar superior conjunction (~<3 deg SEP angle) blacks out operational X/Ka links."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA JPL DESCANSO Deep Space Comms",
+      "sourceUrl": "https://descanso.jpl.nasa.gov/",
+      "attribution": "NASA / JPL",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-prop-methalox",
+    "name": "Deep-Space Methalox (LOX/CH4) Main Engine Stage",
+    "category": "propulsion",
+    "technologyId": "tech-chem-lox-ch4",
+    "description": "Conceptual interplanetary methalox propulsion cluster compatible with impulsive transfers.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1650,
+    "massMarginPct": 20,
+    "powerDemandW": 180,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 150,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": ["propellant_storage", "power_generation"],
+    "incompatibleTechnologyIds": ["tech-sep-hall", "tech-theoretical-fusion"],
+    "propulsionRegime": "chemical_impulsive",
+    "specificImpulseS": 360,
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 2.4, "y": 2.0, "z": 2.4 },
+      "mountZone": "aft_propulsion",
+      "colorHex": "#f97316"
+    },
+    "maturity": {
+      "level": "under_development",
+      "trlRange": "TRL 5-6",
+      "missionSpecificContext": "Conceptual Mars transit stage candidate; cryo-boiloff controls required.",
+      "humanRatedNote": "Pending deep-space human-rating qualification.",
+      "disclosure": "Conceptual performance (Isp 360 s) from NASA DRA 5.0 reference trades."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 15,
+      "lowerBound": 1400,
+      "upperBound": 1900,
+      "unit": "kg",
+      "distributionBasis": "Phase-A engine dry mass",
+      "notes": "Excludes unmodeled ullage settle thrusters."
+    },
+    "knownLimitations": ["Impulsive velocity assumption neglects finite-burn gravity loss."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA DRA 5.0",
+      "sourceUrl": "https://ntrs.nasa.gov/citations/20090012109",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-prop-hypergolic",
+    "name": "Storable Hypergolic (MMH/NTO) Interplanetary Thruster",
+    "category": "propulsion",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Storable bipropellant main engine suitable for planetary orbiters and uncrewed probes.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 420,
+    "massMarginPct": 12,
+    "powerDemandW": 95,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 80,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": ["propellant_storage", "thermal_management"],
+    "incompatibleTechnologyIds": ["tech-sep-hall", "tech-theoretical-fusion"],
+    "propulsionRegime": "chemical_impulsive",
+    "specificImpulseS": 318,
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 1.6, "y": 1.4, "z": 1.6 },
+      "mountZone": "aft_propulsion",
+      "colorHex": "#cbd5e1"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9",
+      "missionSpecificContext": "Proven multi-year deep-space restartable engine class.",
+      "humanRatedNote": "Heritage class flown on Orion ESM.",
+      "disclosure": "Conceptual module sized after Leros/AJ10-class orbiters."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 10,
+      "lowerBound": 378,
+      "upperBound": 462,
+      "unit": "kg",
+      "distributionBasis": "Historical orbiter bus data",
+      "notes": "Isp 318 s vacuum."
+    },
+    "knownLimitations": [
+      "Lower Isp yields high wet mass ratios for large outer-planet capture burns."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA / ESA Deep Space Heritage",
+      "sourceUrl": "https://www.nasa.gov/",
+      "attribution": "NASA / ESA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-prop-sep-hall",
+    "name": "Solar Electric Xenon Hall Thruster Array (Low-Thrust)",
+    "category": "propulsion",
+    "technologyId": "tech-sep-hall",
+    "description": "High-Isp continuous low-thrust electric propulsion module requiring multi-kWe power.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 680,
+    "massMarginPct": 20,
+    "powerDemandW": 6500,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 2100,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": ["propellant_storage", "power_generation", "thermal_management"],
+    "incompatibleTechnologyIds": ["tech-chem-lox-ch4", "tech-chem-hypergolic"],
+    "propulsionRegime": "solar_electric_low_thrust",
+    "specificImpulseS": 2800,
+    "geometry": {
+      "shape": "box",
+      "dimensionsM": { "x": 1.8, "y": 1.2, "z": 1.8 },
+      "mountZone": "aft_propulsion",
+      "colorHex": "#38bdf8"
+    },
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 7-8 (kW robotic) / TRL 5 (high-power tug)",
+      "missionSpecificContext": "Continuous low-thrust regime cannot reuse impulsive Lambert delta-v.",
+      "humanRatedNote": "NOT rated for crewed transit; unsupported in impulsive solver.",
+      "disclosure": "Requires external low-thrust trajectory propagation (v3.3 roadmap)."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 18,
+      "lowerBound": 558,
+      "upperBound": 802,
+      "unit": "kg",
+      "distributionBasis": "PPU + gimbal + thruster assembly margin",
+      "notes": "High PPU waste heat must be radiatively rejected."
+    },
+    "knownLimitations": [
+      "Unsupported by impulsive Lambert solver; flagged as unsupported in trajectory checks."
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA GRC Solar Electric Propulsion",
+      "sourceUrl": "https://www1.grc.nasa.gov/space/sep/",
+      "attribution": "NASA GRC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-tanks-cryo",
+    "name": "Zero-Boiloff Multi-Layer Cryogenic Tankage Module",
+    "category": "propellant_storage",
+    "technologyId": "tech-chem-lox-ch4",
+    "description": "Pressurized propellant tanks, PMDs, and cryocooler thermal control loops.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1950,
+    "massMarginPct": 18,
+    "powerDemandW": 900,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 850,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 3,
+    "requiresCategories": ["power_generation", "thermal_management"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "sphere",
+      "dimensionsM": { "x": 3.4, "y": 3.4, "z": 3.4 },
+      "mountZone": "aft_propulsion",
+      "colorHex": "#e2e8f0"
+    },
+    "maturity": {
+      "level": "under_development",
+      "trlRange": "TRL 5",
+      "missionSpecificContext": "Multi-month deep-space cryogen storage under active NASA ZBO development.",
+      "humanRatedNote": "Requires boiloff contingency margin on multi-month Mars cruise.",
+      "disclosure": "Structural tank dry mass represented separately from propellant mass."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 20,
+      "lowerBound": 1560,
+      "upperBound": 2340,
+      "unit": "kg",
+      "distributionBasis": "Cryotank + MLI + cryocooler allocation",
+      "notes": "Zero-boiloff cryocooler power depends strongly on sun-shielding."
+    },
+    "knownLimitations": [
+      "Does not vary tank structural mass dynamically with propellant volume in v3.0."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA GRC Cryogenic Fluid Management",
+      "sourceUrl": "https://www1.grc.nasa.gov/research-and-engineering/cryogenic-propulsion/",
+      "attribution": "NASA GRC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-tanks-storable",
+    "name": "Titanium Diaphragm Storable Propellant Tanks",
+    "category": "propellant_storage",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Ambient-temperature COPV/titanium tanks for storable bipropellants or xenon.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 340,
+    "massMarginPct": 10,
+    "powerDemandW": 80,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 80,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 4,
+    "requiresCategories": ["thermal_management"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "sphere",
+      "dimensionsM": { "x": 1.6, "y": 1.6, "z": 1.6 },
+      "mountZone": "aft_propulsion",
+      "colorHex": "#94a3b8"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9",
+      "missionSpecificContext": "Standard flight-proven planetary probe propellant tanks.",
+      "humanRatedNote": "Used in Apollo/Orion storable prop systems.",
+      "disclosure": "Conceptual structural dry mass only."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 10,
+      "lowerBound": 306,
+      "upperBound": 374,
+      "unit": "kg",
+      "distributionBasis": "COPV heritage ratio",
+      "notes": "Heater power assumes insulated bays."
+    },
+    "knownLimitations": ["Line-heater energy increases during outer-planet cruise."],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA Orbiter Tankage Heritage",
+      "sourceUrl": "https://ntrs.nasa.gov/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-pwr-solar-rosa",
+    "name": "GaAs Roll-Out Solar Array Wing (60 m², ~29% Eff.)",
+    "category": "power_generation",
+    "technologyId": "tech-solar-gaas",
+    "description": "Modular 60 m² triple-junction solar wing delivering ~18.5 kW at 1 AU BOL (before pointing/system losses).",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 390,
+    "massMarginPct": 15,
+    "powerDemandW": 25,
+    "powerGeneration1AuW": 18500,
+    "energyCapacityWh": 0,
+    "heatLoadW": 0,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 6,
+    "requiresCategories": ["energy_storage"],
+    "incompatibleTechnologyIds": [],
+    "solarArrayAreaM2": 60,
+    "solarCellEfficiency": 0.29,
+    "geometry": {
+      "shape": "panel",
+      "dimensionsM": { "x": 12.0, "y": 0.12, "z": 5.0 },
+      "mountZone": "port_wing",
+      "colorHex": "#1d4ed8"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "Inner/mid solar system; drops by 1/r_AU^2 at Jupiter (~50 W/m^2).",
+      "humanRatedNote": "ISS ROSA and DART heritage.",
+      "disclosure": "Actual output computed via 1361 / r_AU^2 * area * eta * pointing * systemLoss."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 12,
+      "lowerBound": 16280,
+      "upperBound": 20720,
+      "unit": "W",
+      "distributionBasis": "BOL cell + deployment harness variance",
+      "notes": "Radiation degradation tracked over mission duration."
+    },
+    "knownLimitations": [
+      "Zero generation during orbital eclipse periods; relies on energy storage."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA ISS ROSA / PPE Heritage",
+      "sourceUrl": "https://www.nasa.gov/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-pwr-mmrtg",
+    "name": "Dual Pu-238 MMRTG Outer-Planet Power Pair (220 Wₑ)",
+    "category": "power_generation",
+    "technologyId": "tech-mmrtg-power",
+    "description": "Distance-independent radioisotope power pair (~220 W electrical, ~3,780 W thermal heat).",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 92,
+    "massMarginPct": 10,
+    "powerDemandW": 0,
+    "powerGeneration1AuW": 220,
+    "energyCapacityWh": 0,
+    "heatLoadW": 3780,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 4,
+    "requiresCategories": ["thermal_management"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 0.9, "y": 1.4, "z": 0.9 },
+      "mountZone": "starboard_wing",
+      "colorHex": "#facc15"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9 (robotic scale)",
+      "missionSpecificContext": "Constant power independent of solar distance out to Neptune/Pluto.",
+      "humanRatedNote": "Low electrical power makes MMRTGs suitable for robotic outer-planet probes, NOT crewed habitats.",
+      "disclosure": "Conservative ~220 W_e per dual assembly; requires high thermal rejection capacity."
+    },
+    "uncertainty": {
+      "category": "measured_uncertainty",
+      "relativePlusMinusPct": 8,
+      "lowerBound": 202,
+      "upperBound": 238,
+      "unit": "W",
+      "distributionBasis": "Curiosity / Perseverance RPS telemetry",
+      "notes": "Pu-238 half-life decay ~0.8%/yr + thermocouple degradation."
+    },
+    "knownLimitations": ["Severe Pu-238 stockpile constraints limit multi-kWe scaling."],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA RPS Program",
+      "sourceUrl": "https://rps.nasa.gov/",
+      "attribution": "NASA / DOE",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-batt-liion",
+    "name": "Space-Qualified Li-Ion Energy Storage Bank (24 kWh)",
+    "category": "energy_storage",
+    "technologyId": "tech-solar-gaas",
+    "description": "Rechargeable lithium-ion battery bank supporting eclipse loads and peak bus transients.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 210,
+    "massMarginPct": 12,
+    "powerDemandW": 35,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 24000,
+    "heatLoadW": 95,
+    "heatRejectionCapacityW": 0,
+    "minCount": 1,
+    "maxCount": 6,
+    "requiresCategories": ["power_generation", "thermal_management"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "box",
+      "dimensionsM": { "x": 1.1, "y": 0.9, "z": 1.0 },
+      "mountZone": "core_bus",
+      "colorHex": "#06b6d4"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 9",
+      "missionSpecificContext": "ISS ORU Li-Ion and planetary orbiter heritage (~120 Wh/kg pack level).",
+      "humanRatedNote": "Requires thermal runaway containment enclosures for crewed cabins.",
+      "disclosure": "Usable capacity accounts for 20% minimum SoC reserve and discharge losses."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 10,
+      "lowerBound": 21600,
+      "upperBound": 26400,
+      "unit": "Wh",
+      "distributionBasis": "Pack cell-level BOL tolerance",
+      "notes": "Cycle-life calendar fade omitted from single-mission steady capacity."
+    },
+    "knownLimitations": [
+      "Cannot sustain multi-day solar outages without nuclear or oversized storage."
+    ],
+    "classification": "derived",
+    "provenance": {
+      "sourceName": "NASA GRC Energy Storage Systems",
+      "sourceUrl": "https://www1.grc.nasa.gov/research-and-engineering/photovoltaic-and-electrochemical-systems/",
+      "attribution": "NASA GRC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-therm-radiators",
+    "name": "Deployable Ammonia Thermal Radiator Panels (35 m²)",
+    "category": "thermal_management",
+    "technologyId": "tech-chem-hypergolic",
+    "description": "Active two-phase/single-phase fluid loop and 35 m² high-emissivity radiative panels.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 440,
+    "massMarginPct": 15,
+    "powerDemandW": 210,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 210,
+    "heatRejectionCapacityW": 10500,
+    "minCount": 1,
+    "maxCount": 6,
+    "requiresCategories": ["power_generation"],
+    "incompatibleTechnologyIds": [],
+    "radiatorAreaM2": 35,
+    "geometry": {
+      "shape": "panel",
+      "dimensionsM": { "x": 4.5, "y": 0.1, "z": 7.8 },
+      "mountZone": "ventral_radiator",
+      "colorHex": "#f1f5f9"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "ISS EATCS / Orion ATCS radiative rejection class.",
+      "humanRatedNote": "Mandatory heat rejection for crewed habitats and high-power avionics.",
+      "disclosure": "Stefan-Boltzmann grey-body area ~35 m^2 (~300 W/m^2 @ 280 K, eps=0.88)."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 15,
+      "lowerBound": 8900,
+      "upperBound": 12100,
+      "unit": "W",
+      "distributionBasis": "Coating alpha/eps aging tolerance",
+      "notes": "Solar/planetary IR sink varies strongly near Mercury or Venus."
+    },
+    "knownLimitations": ["Steady-state average temperature assumes deep-space radiative sink."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Active Thermal Control Systems",
+      "sourceUrl": "https://ntrs.nasa.gov/",
+      "attribution": "NASA JSC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-hab-deep-space",
+    "name": "Deep-Space Pressurized Transit & Crew Habitat (4-Crew)",
+    "category": "crew_habitat",
+    "technologyId": "tech-eclss-regenerative",
+    "description": "4-crew pressurized habitat volume with sleeping quarters, galley, medical bay, and airlock.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 11500,
+    "massMarginPct": 20,
+    "powerDemandW": 4200,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 4200,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": [
+      "life_support",
+      "radiation_protection",
+      "thermal_management",
+      "power_generation"
+    ],
+    "incompatibleTechnologyIds": ["tech-solar-sail-conceptual"],
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 4.4, "y": 6.5, "z": 4.4 },
+      "mountZone": "forward_payload",
+      "colorHex": "#38bdf8"
+    },
+    "maturity": {
+      "level": "under_development",
+      "trlRange": "TRL 5-6 (Gateway / Mars transit hab)",
+      "missionSpecificContext": "Conceptual NASA Gateway / Deep Space Transport habitat sizing.",
+      "humanRatedNote": "Crewed multi-year habitation beyond cislunar space remains unvalidated.",
+      "disclosure": "Mass includes primary pressure shell and internal outfitting only (excludes ECLSS & consumables)."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 22,
+      "lowerBound": 8970,
+      "upperBound": 14030,
+      "unit": "kg",
+      "distributionBasis": "DRA 5.0 / Moon to Mars transit habitat estimates",
+      "notes": "Strongly sensitive to crew volume requirements."
+    },
+    "knownLimitations": [
+      "Requires dedicated ECLSS and SPE storm shelter modules; does not certify crew health."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Gateway / Mars Transit Habitat Studies",
+      "sourceUrl": "https://www.nasa.gov/mission/gateway/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-eclss-closedloop",
+    "name": "Regenerative Water & Sabatier Oxygen ECLSS Rack",
+    "category": "life_support",
+    "technologyId": "tech-eclss-regenerative",
+    "description": "ISS-class regenerative water processor, OGA electrolyzer, Sabatier CO2 reducer, and trace contaminant scrubber.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1900,
+    "massMarginPct": 15,
+    "powerDemandW": 4500,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 4500,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": ["crew_habitat", "power_generation", "thermal_management"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "box",
+      "dimensionsM": { "x": 2.2, "y": 2.0, "z": 2.2 },
+      "mountZone": "core_bus",
+      "colorHex": "#10b981"
+    },
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 7-8 (LEO) / TRL 5 (unresupplied transit)",
+      "missionSpecificContext": "Reduces net crew water makeup by ~94%; unresupplied deep-space MTBF remains high risk.",
+      "humanRatedNote": "Mandatory for multi-month crewed missions; requires spares allowance.",
+      "disclosure": "Metabolic rates per NASA BVAD (TP-2015-218570)."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 18,
+      "lowerBound": 1558,
+      "upperBound": 2242,
+      "unit": "kg",
+      "distributionBasis": "ISPR-rack mass + spare pumps",
+      "notes": "Peak power during Sabatier/compressor cycles."
+    },
+    "knownLimitations": [
+      "Requires continuous ~4.5 kWe; degraded loop closure increases makeup water steeply."
+    ],
+    "classification": "observed",
+    "provenance": {
+      "sourceName": "NASA BVAD & ISS ECLSS",
+      "sourceUrl": "https://ntrs.nasa.gov/citations/20150002905",
+      "attribution": "NASA JSC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-rad-water-wall",
+    "name": "Polyethylene & Water-Wall SPE Storm Shelter Shielding (20 g/cm²)",
+    "category": "radiation_protection",
+    "technologyId": "tech-eclss-regenerative",
+    "description": "High-hydrogen polyethylene liner and crew water-bag storm shelter reducing chronic GCR and acute SPE risk.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1250,
+    "massMarginPct": 15,
+    "powerDemandW": 0,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 0,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 2,
+    "requiresCategories": ["crew_habitat"],
+    "incompatibleTechnologyIds": [],
+    "radiationShieldingGcm2": 20,
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 3.6, "y": 2.4, "z": 3.6 },
+      "mountZone": "forward_payload",
+      "colorHex": "#a855f7"
+    },
+    "maturity": {
+      "level": "demonstrated_limited_env",
+      "trlRange": "TRL 6-7",
+      "missionSpecificContext": "Passive hydrogen-rich shielding mitigates secondary neutron production better than Al.",
+      "humanRatedNote": "Insufficient to stop extreme Jovian trapped electron/proton belts; acute SPEs still require event operational alerts.",
+      "disclosure": "20 g/cm^2 areal density conceptual equivalent."
+    },
+    "uncertainty": {
+      "category": "model_uncertainty",
+      "relativePlusMinusPct": 25,
+      "lowerBound": 15,
+      "upperBound": 25,
+      "unit": "g/cm^2",
+      "distributionBasis": "OLTARIS/HZETRN transport secondary sensitivity",
+      "notes": "GCR attenuation saturates above ~25 g/cm^2 due to secondary fragments."
+    },
+    "knownLimitations": [
+      "Acute Solar Particle Event dosimetry depends on solar cycle and event energy spectrum."
+    ],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Space Radiation Analysis Group / OLTARIS",
+      "sourceUrl": "https://srag.jsc.nasa.gov/",
+      "attribution": "NASA JSC / LaRC",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-payload-recon-suite",
+    "name": "Orbital / Surface Reconnaissance & GPR Science Payload (850 kg)",
+    "category": "scientific_payload",
+    "technologyId": "tech-comms-heritage",
+    "description": "High-frequency (100-300 MHz) GPR sounder, hyperspectral NIR/TIR imager, and neutron spectrometer suite.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 850,
+    "massMarginPct": 15,
+    "powerDemandW": 780,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 780,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 3,
+    "requiresCategories": ["power_generation", "communications", "command_navigation"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "box",
+      "dimensionsM": { "x": 1.8, "y": 1.4, "z": 1.8 },
+      "mountZone": "forward_payload",
+      "colorHex": "#f59e0b"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 7-9",
+      "missionSpecificContext": "Directly addresses Mars 1-15 m overburden blind zone and lunar PSR volatile mapping.",
+      "humanRatedNote": "Robotic/precursor science instrument suite.",
+      "disclosure": "Conceptual instrument allocation; counted exclusively in Payload Mass ledger."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 15,
+      "lowerBound": 722,
+      "upperBound": 978,
+      "unit": "kg",
+      "distributionBasis": "MRO/LRO instrument suite scaling",
+      "notes": "Power assumes active radar sounding duty cycle."
+    },
+    "knownLimitations": ["Requires antenna pointing and high-rate Ka-band downlink."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA Discovery / Reconnaissance Instrument Studies",
+      "sourceUrl": "https://pds.nasa.gov/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "comp-cargo-logistics",
+    "name": "Pressurized Logistics & ECLSS Spares Carrier Module",
+    "category": "cargo_logistics",
+    "technologyId": "tech-eclss-regenerative",
+    "description": "Dedicated spare pumps, filters, O2/N2 repressurization tanks, and ISRU precursor cargo bay.",
+    "isFlightQualifiedHardware": false,
+    "dryMassKg": 1600,
+    "massMarginPct": 12,
+    "powerDemandW": 150,
+    "powerGeneration1AuW": 0,
+    "energyCapacityWh": 0,
+    "heatLoadW": 150,
+    "heatRejectionCapacityW": 0,
+    "minCount": 0,
+    "maxCount": 4,
+    "requiresCategories": ["structural_mass"],
+    "incompatibleTechnologyIds": [],
+    "geometry": {
+      "shape": "cylinder",
+      "dimensionsM": { "x": 3.0, "y": 2.6, "z": 3.0 },
+      "mountZone": "core_bus",
+      "colorHex": "#fbbf24"
+    },
+    "maturity": {
+      "level": "demonstrated_relevant_env",
+      "trlRange": "TRL 8-9",
+      "missionSpecificContext": "Addresses NASA HRP deep-space maintenance spares risk without Cygnus/Dragon resupply.",
+      "humanRatedNote": "Required logistics carrier for sustained crewed operations.",
+      "disclosure": "Dry rack & logistics container mass; consumables are tracked separately."
+    },
+    "uncertainty": {
+      "category": "engineering_assumption_range",
+      "relativePlusMinusPct": 20,
+      "lowerBound": 1280,
+      "upperBound": 1920,
+      "unit": "kg",
+      "distributionBasis": "Cygnus/HTV logistics module scaling",
+      "notes": "Excludes surface descent lander aeroshell."
+    },
+    "knownLimitations": ["Actual spare-parts volume scales with hardware reliability MTBF data."],
+    "classification": "modelled",
+    "provenance": {
+      "sourceName": "NASA HRP Exploration Logistics",
+      "sourceUrl": "https://ntrs.nasa.gov/",
+      "attribution": "NASA",
+      "license": "Public Domain"
+    }
+  }
+]

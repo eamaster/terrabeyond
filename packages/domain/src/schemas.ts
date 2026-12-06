@@ -247,6 +247,9 @@ export const ObservationFootprintSchema = z.object({
   lonMaxDeg: z.number().min(-180).max(360),
   spatialResolutionM: z.number().positive().optional(),
   coverageFractionPct: z.number().min(0).max(100).optional(),
+  geometryVerification: z
+    .enum(['verified_calibrated_footprint', 'approximate_viewing_region', 'nominal_site_region'])
+    .default('verified_calibrated_footprint'),
 });
 export type ObservationFootprint = z.infer<typeof ObservationFootprintSchema>;
 
@@ -502,7 +505,7 @@ export const TechnologyGapSchema = z.object({
 });
 export type TechnologyGap = z.infer<typeof TechnologyGapSchema>;
 
-export const MissionScenarioSchema = z.object({
+export const LegacyMissionScenarioSchema = z.object({
   id: z.string().min(1),
   departureBodyId: z.string().min(1),
   destinationBodyId: z.string().min(1),
@@ -522,7 +525,7 @@ export const MissionScenarioSchema = z.object({
   omittedPhysics: z.array(z.string().min(1)).min(1),
   disclaimer: z.string().min(1),
 });
-export type MissionScenario = z.infer<typeof MissionScenarioSchema>;
+export type LegacyMissionScenario = z.infer<typeof LegacyMissionScenarioSchema>;
 
 export const ResearchResultSchema = z.object({
   schemaVersion: z.literal('1.0.0'),
