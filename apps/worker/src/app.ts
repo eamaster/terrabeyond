@@ -1,10 +1,21 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { ENGINE_VERSION, getCelestialBody } from '@terrabeyond/domain';
 import {
+  ALL_PLANETARY_LAYERS,
+  ENGINE_VERSION,
+  TILE_MATRIX_DEFINITIONS,
+  evaluateFreshnessStatus,
+  getCelestialBody,
+  getLayersForBody,
+  getReferenceFrameForBody,
+} from '@terrabeyond/domain';
+import {
+  HELIOVIEWER_CHANNELS,
   PROVIDER_CAPABILITIES,
   ProviderError,
   buildCanonicalCacheKey,
+  fetchBodyObservations,
+  queryEpicAvailableDates,
   queryNasaCmrEarthCollections,
   queryNoaaSpaceWeatherKp,
   queryPdsCollections,
@@ -44,13 +55,23 @@ const DatasetSearchQuerySchema = z.object({
   bodyId: z.string().min(1).max(40).optional(),
   q: z.string().max(120).optional(),
   limit: z.coerce.number().int().min(1).max(20).default(8),
+  offset: z.coerce.number().int().min(0).max(200).default(0),
   live: z.enum(['true', 'false']).default('true'),
+});
+
+const ObservationsLatestQuerySchema = z.object({
+  bodyId: z.string().min(1).max(40).default('mars'),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/)
+    .optional(),
+  sourceId: z.coerce.number().int().positive().max(500).optional(),
+  limit: z.coerce.number().int().min(1).max(12).default(6),
 });
 
 export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
   const app = new Hono<{ Bindings: WorkerBindings }>();
 
-  // Security headers on every API response
   app.use('/api/*', async (c, next) => {
     await next();
     c.header('X-Content-Type-Options', 'nosniff');
@@ -97,11 +118,183 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
     });
   });
 
+  app.get('/api/v1/layers', (c) => {
+    const bodyId = c.req.query('bodyId')?.trim().toLowerCase();
+    if (bodyId && !getCelestialBody(bodyId)) {
+      return c.json({ error: `Unknown celestial body "${bodyId}".` }, 400);
+    }
+    const layers = bodyId ? getLayersForBody(bodyId) : ALL_PLANETARY_LAYERS;
+    const referenceFrame = bodyId ? (getReferenceFrameForBody(bodyId) ?? null) : null;
+    const matrixIds = new Set(
+      layers.map((l) => l.tileMatrixDefinitionId).filter((id): id is string => Boolean(id)),
+    );
+    const tileMatrices = TILE_MATRIX_DEFINITIONS.filter((m) => matrixIds.has(m.id));
+    c.header('Cache-Control', 'public, max-age=3600');
+    return c.json({
+      bodyId: bodyId ?? 'all',
+      referenceFrame,
+      layers,
+      tileMatrices,
+      retrievedAtUtc: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/v1/observations/dates', async (c) => {
+    const bodyId = (c.req.query('bodyId') ?? 'earth').trim().toLowerCase();
+    if (!getCelestialBody(bodyId)) {
+      return c.json({ error: `Unknown celestial body "${bodyId}".` }, 400);
+    }
+    const fetchOpts: ResilientFetchOptions = {
+      fetchImpl: deps.fetchImpl,
+      userAgent: c.env?.TERRABEYOND_USER_AGENT,
+      timeoutMs: 5000,
+      maxBytes: 262_144,
+    };
+
+    if (bodyId === 'earth') {
+      try {
+        const epicDates = await queryEpicAvailableDates(fetchOpts);
+        c.header('Cache-Control', 'public, max-age=1800');
+        return c.json({
+          bodyId,
+          availableDates: epicDates.slice(-45),
+          supportsArbitraryDateSelection: true,
+          earliestUtc: epicDates[0] ?? '2000-02-24',
+          latestUtc: epicDates[epicDates.length - 1] ?? null,
+          cadenceSummary: 'NASA GIBS daily since 2000-02-24; DSCOVR EPIC sunlit-disk dates listed.',
+        });
+      } catch {
+        return c.json({
+          bodyId,
+          availableDates: [],
+          supportsArbitraryDateSelection: true,
+          earliestUtc: '2000-02-24',
+          latestUtc: null,
+          cadenceSummary:
+            'EPIC date list temporarily unreachable; GIBS WMTS daily tiles remain selectable since 2000-02-24.',
+        });
+      }
+    }
+
+    if (bodyId === 'sun') {
+      c.header('Cache-Control', 'public, max-age=1800');
+      return c.json({
+        bodyId,
+        availableDates: [],
+        supportsArbitraryDateSelection: true,
+        earliestUtc: '2010-05-01',
+        latestUtc: new Date().toISOString().slice(0, 10),
+        channels: HELIOVIEWER_CHANNELS.map((ch) => ({
+          sourceId: ch.sourceId,
+          label: ch.label,
+          wavelength: ch.wavelength,
+        })),
+        cadenceSummary:
+          'SDO AIA/HMI near-real-time cadence since 2010-05-01; SOHO LASCO C2 since 1997.',
+      });
+    }
+
+    return c.json({
+      bodyId,
+      availableDates: [],
+      supportsArbitraryDateSelection: false,
+      earliestUtc: null,
+      latestUtc: null,
+      cadenceSummary:
+        'Historical/intermittent archival cadence; select from returned observation timestamps.',
+    });
+  });
+
+  app.get('/api/v1/observations/latest', async (c) => {
+    const parsed = ObservationsLatestQuerySchema.safeParse({
+      bodyId: c.req.query('bodyId'),
+      date: c.req.query('date'),
+      sourceId: c.req.query('sourceId'),
+      limit: c.req.query('limit'),
+    });
+    if (!parsed.success) {
+      return c.json(
+        { error: 'Invalid observation query parameters', details: parsed.error.flatten() },
+        400,
+      );
+    }
+
+    const { bodyId, date, sourceId, limit } = parsed.data;
+    const norm = bodyId.toLowerCase();
+    if (!getCelestialBody(norm)) {
+      return c.json({ error: `Unknown celestial body "${bodyId}".` }, 400);
+    }
+
+    const ttlSec = norm === 'sun' ? 900 : norm === 'earth' || norm === 'mars' ? 3600 : 21600;
+    const cacheKey = buildCanonicalCacheKey('observations', 'latest', {
+      bodyId: norm,
+      date,
+      sourceId,
+      limit,
+    });
+
+    if (c.env?.TERRABEYOND_KV) {
+      try {
+        const cached = await c.env.TERRABEYOND_KV.get(cacheKey, 'text');
+        if (cached) {
+          const obj = JSON.parse(cached) as Awaited<ReturnType<typeof fetchBodyObservations>> & {
+            cachedAtUtc?: string;
+          };
+          const nowMs = Date.now();
+          c.header('X-TerraBeyond-Cache', 'kv-hit');
+          return c.json({
+            ...obj,
+            servedFromCache: true,
+            observations: obj.observations.map((obs) => ({
+              ...obs,
+              deliveryStatus: evaluateFreshnessStatus(obs, nowMs, true),
+            })),
+          });
+        }
+      } catch {
+        // Non-fatal KV fallback
+      }
+    }
+
+    const fetchOpts: ResilientFetchOptions = {
+      fetchImpl: deps.fetchImpl,
+      userAgent: c.env?.TERRABEYOND_USER_AGENT,
+      timeoutMs: 6000,
+      maxBytes: 524_288,
+    };
+
+    const payload = await fetchBodyObservations(
+      norm,
+      { dateUtc: date, sourceId, limit },
+      fetchOpts,
+    );
+
+    if (c.env?.TERRABEYOND_KV && payload.observations.length > 0) {
+      try {
+        await c.env.TERRABEYOND_KV.put(
+          cacheKey,
+          JSON.stringify({ ...payload, cachedAtUtc: new Date().toISOString() }),
+          { expirationTtl: ttlSec },
+        );
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    c.header('Cache-Control', `public, max-age=${Math.min(ttlSec, 1800)}`);
+    c.header('X-TerraBeyond-Cache', payload.observations.length > 0 ? 'origin-live' : 'empty');
+    return c.json({
+      ...payload,
+      servedFromCache: false,
+    });
+  });
+
   app.get('/api/v1/datasets/search', async (c) => {
     const parsedQuery = DatasetSearchQuerySchema.safeParse({
       bodyId: c.req.query('bodyId'),
       q: c.req.query('q'),
       limit: c.req.query('limit'),
+      offset: c.req.query('offset'),
       live: c.req.query('live'),
     });
 
@@ -112,22 +305,38 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
       );
     }
 
-    const { bodyId, q, limit, live } = parsedQuery.data;
+    const { bodyId, q, limit, offset, live } = parsedQuery.data;
     if (bodyId && !getCelestialBody(bodyId)) {
       return c.json({ error: `Unknown celestial body "${bodyId}".` }, 400);
     }
 
-    const bundled = searchBundledDatasets({ bodyId, query: q }).slice(0, limit);
+    const bundled = searchBundledDatasets({ bodyId, query: q }).slice(offset, offset + limit);
     const ttlSec = Number(c.env?.CACHE_TTL_DATASETS_SECONDS ?? '21600') || 21600;
-    const cacheKey = buildCanonicalCacheKey('datasets', 'search', { bodyId, q, limit });
+    const cacheKey = buildCanonicalCacheKey('datasets', 'search', {
+      bodyId,
+      q,
+      limit,
+      offset,
+    });
 
-    // Check optional KV cache first
     if (live === 'true' && c.env?.TERRABEYOND_KV) {
       try {
         const cached = await c.env.TERRABEYOND_KV.get(cacheKey, 'text');
         if (cached) {
+          const parsedCached = JSON.parse(cached) as {
+            retrievedAtUtc?: string;
+            status: string;
+            [k: string]: unknown;
+          };
+          const ageSec = parsedCached.retrievedAtUtc
+            ? (Date.now() - Date.parse(parsedCached.retrievedAtUtc)) / 1000
+            : ttlSec + 1;
           c.header('X-TerraBeyond-Cache', 'kv-hit');
-          return c.json(JSON.parse(cached));
+          return c.json({
+            ...parsedCached,
+            status: ageSec > ttlSec ? 'stale' : 'cached',
+            servedFromCache: true,
+          });
         }
       } catch {
         // Ignore transient KV errors; degrade cleanly
@@ -142,7 +351,7 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
     };
 
     let liveDatasets = [] as typeof bundled;
-    let totalLiveHits = 0;
+    let totalLiveHits: number | null = null;
     let upstreamStatus: 'live' | 'degraded_fallback' | 'bundled_only' =
       live === 'false' ? 'bundled_only' : 'live';
     let upstreamNotice: string | null = null;
@@ -150,19 +359,31 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
     if (live === 'true') {
       try {
         if (bodyId === 'earth') {
-          liveDatasets = await queryNasaCmrEarthCollections(q || 'terra', limit, fetchOpts);
-          totalLiveHits = liveDatasets.length;
-        } else if (bodyId && bodyId !== 'sun') {
-          const pds = await queryPdsCollections(bodyId, limit, fetchOpts);
-          liveDatasets = pds.datasets;
-          totalLiveHits = pds.totalHits;
+          liveDatasets = await queryNasaCmrEarthCollections(
+            q || 'Earth observation',
+            limit,
+            fetchOpts,
+            offset,
+          );
+          totalLiveHits = null; // CMR collection feed does not populate guaranteed total hits cleanly in JSON feed body
         } else if (bodyId === 'sun') {
           upstreamStatus = 'bundled_only';
+          totalLiveHits = null;
           upstreamNotice =
-            'Solar operational indices are served via /api/v1/space-weather/summary.';
+            'Solar Helioviewer & SWPC streams are served via /api/v1/observations/latest?bodyId=sun and /api/v1/space-weather/summary.';
+        } else if (bodyId || (q && q.trim().length > 0)) {
+          const pds = await queryPdsCollections(bodyId, limit, fetchOpts, q, offset);
+          liveDatasets = pds.datasets;
+          totalLiveHits = pds.totalHits;
+        } else {
+          upstreamStatus = 'bundled_only';
+          totalLiveHits = null;
+          upstreamNotice =
+            'Select a celestial body or enter a keyword filter to query live NASA PDS / CMR archives.';
         }
       } catch (err) {
         upstreamStatus = 'degraded_fallback';
+        totalLiveHits = null;
         upstreamNotice =
           err instanceof ProviderError
             ? `Upstream archive unavailable (${err.code}); serving verified bundled catalog.`
@@ -170,7 +391,6 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
       }
     }
 
-    // Deduplicate by dataset id, bundled first
     const seen = new Set(bundled.map((d) => d.id));
     const merged = [...bundled, ...liveDatasets.filter((d) => !seen.has(d.id))].slice(0, 25);
 
@@ -178,6 +398,7 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
       status: upstreamStatus,
       notice: upstreamNotice,
       totalLiveHits,
+      offset,
       count: merged.length,
       datasets: merged,
       retrievedAtUtc: new Date().toISOString(),
@@ -206,8 +427,17 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
       try {
         const cached = await c.env.TERRABEYOND_KV.get(cacheKey, 'text');
         if (cached) {
+          const parsedCached = JSON.parse(cached) as {
+            summary?: { provenance?: { retrievalTimeUtc?: string } } | null;
+          };
+          const retrieved = parsedCached.summary?.provenance?.retrievalTimeUtc;
+          const ageSec = retrieved ? (Date.now() - Date.parse(retrieved)) / 1000 : ttlSec + 1;
           c.header('X-TerraBeyond-Cache', 'kv-hit');
-          return c.json(JSON.parse(cached));
+          return c.json({
+            ...parsedCached,
+            status: ageSec > ttlSec ? 'stale' : 'cached',
+            servedFromCache: true,
+          });
         }
       } catch {
         // Ignore KV failure
@@ -305,12 +535,10 @@ export function createWorkerApp(deps: WorkerRuntimeDeps = {}) {
       });
       return c.json(validateAiCitationsAgainstEvidence(candidate, parsed.data.suppliedDatasetIds));
     } catch {
-      // Graceful fallback to deterministic template
       return c.json(deterministic);
     }
   });
 
-  // Unapproved proxy paths are explicitly rejected
   app.all('/api/*', (c) => {
     return c.json({ error: 'Not found' }, 404);
   });

@@ -1,35 +1,109 @@
 import { describe, expect, it } from 'vitest';
 import { createWorkerApp } from '../../apps/worker/src/app.js';
 
-describe('@terrabeyond/worker API routing, resilience, and security', () => {
-  it('serves /api/v1/health and /api/v1/providers without KV or AI bindings', async () => {
+describe('@terrabeyond/worker API routing, layers, observations, resilience, and security', () => {
+  it('serves /api/v1/health, /api/v1/providers, and /api/v1/layers without KV or AI bindings', async () => {
     const app = createWorkerApp();
     const healthRes = await app.request('http://localhost/api/v1/health');
     expect(healthRes.status).toBe(200);
     expect(healthRes.headers.get('X-Content-Type-Options')).toBe('nosniff');
     const health = (await healthRes.json()) as {
       status: string;
+      engineVersion: string;
       capabilities: { kvCacheBound: boolean; workersAiEnabled: boolean };
     };
     expect(health.status).toBe('ok');
+    expect(health.engineVersion).toBe('2.1.0');
     expect(health.capabilities.kvCacheBound).toBe(false);
     expect(health.capabilities.workersAiEnabled).toBe(false);
 
     const provRes = await app.request('http://localhost/api/v1/providers');
     expect(provRes.status).toBe(200);
+
+    const marsLayersRes = await app.request('http://localhost/api/v1/layers?bodyId=mars');
+    expect(marsLayersRes.status).toBe(200);
+    const marsLayers = (await marsLayersRes.json()) as {
+      layers: Array<{ id: string }>;
+      tileMatrices: Array<{ id: string }>;
+      referenceFrame: { crsCode: string };
+    };
+    expect(marsLayers.layers.some((l) => l.id === 'mars-trek-viking-color')).toBe(true);
+    expect(marsLayers.tileMatrices.some((m) => m.id === 'trek-eq-default028mm-z7')).toBe(true);
+    expect(marsLayers.referenceFrame.crsCode).toBe('urn:ogc:def:crs:EPSG::104905');
+
+    const badLayerBody = await app.request('http://localhost/api/v1/layers?bodyId=pluton');
+    expect(badLayerBody.status).toBe(400);
+  });
+
+  it('serves /api/v1/observations/latest and /api/v1/observations/dates with KV freshness updates', async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      get: async (k: string) => store.get(k) ?? null,
+      put: async (k: string, v: string) => {
+        store.set(k, v);
+      },
+    };
+    let fetchCount = 0;
+    const app = createWorkerApp({
+      fetchImpl: async (u) => {
+        fetchCount++;
+        if (String(u).includes('epic.gsfc.nasa.gov/api/natural/available')) {
+          return new Response(JSON.stringify(['2026-12-01', '2026-12-03']), { status: 200 });
+        }
+        return new Response(
+          JSON.stringify([
+            {
+              identifier: '202612030003',
+              image: 'epic_1b_202612030003',
+              date: '2026-12-03 00:03:42',
+            },
+          ]),
+          { status: 200 },
+        );
+      },
+    });
+
+    const datesRes = await app.request('http://localhost/api/v1/observations/dates?bodyId=earth');
+    expect(datesRes.status).toBe(200);
+    const datesJson = (await datesRes.json()) as { latestUtc: string; availableDates: string[] };
+    expect(datesJson.latestUtc).toBe('2026-12-03');
+
+    const obs1 = await app.request(
+      'http://localhost/api/v1/observations/latest?bodyId=earth&date=2026-12-03',
+      {},
+      { TERRABEYOND_KV: kv },
+    );
+    expect(obs1.status).toBe(200);
+    expect(obs1.headers.get('X-TerraBeyond-Cache')).toBe('origin-live');
+    expect(fetchCount).toBe(2); // dates + latest frame
+
+    const obs2 = await app.request(
+      'http://localhost/api/v1/observations/latest?bodyId=earth&date=2026-12-03',
+      {},
+      { TERRABEYOND_KV: kv },
+    );
+    expect(obs2.status).toBe(200);
+    expect(obs2.headers.get('X-TerraBeyond-Cache')).toBe('kv-hit');
+    const obs2Json = (await obs2.json()) as {
+      servedFromCache: boolean;
+      observations: Array<{ deliveryStatus: string }>;
+    };
+    expect(obs2Json.servedFromCache).toBe(true);
+    expect(obs2Json.observations[0]?.deliveryStatus).toBe('cached');
+    expect(fetchCount).toBe(2);
   });
 
   it('handles CORS preflight OPTIONS cleanly', async () => {
     const app = createWorkerApp();
     const res = await app.request('http://localhost/api/v1/datasets/search', {
       method: 'OPTIONS',
-      headers: { Origin: 'https://terrabeyond.org' },
+      headers: { Origin: 'https://hesam.me' },
     });
     expect(res.status).toBe(204);
     expect(res.headers.get('Access-Control-Allow-Methods')).toContain('GET');
   });
 
-  it('uses optional KV cache when bound and returns kv-hit on repeat', async () => {
+  it('downgrades KV dataset hits to cached/stale instead of pretending live', async () => {
     const store = new Map<string, string>();
     const kv = {
       get: async (k: string) => store.get(k) ?? null,
@@ -67,6 +141,9 @@ describe('@terrabeyond/worker API routing, resilience, and security', () => {
     );
     expect(r2.status).toBe(200);
     expect(r2.headers.get('X-TerraBeyond-Cache')).toBe('kv-hit');
+    const r2Json = (await r2.json()) as { status: string; servedFromCache: boolean };
+    expect(r2Json.status).toBe('cached');
+    expect(r2Json.servedFromCache).toBe(true);
     expect(fetchCalls).toBe(1);
   });
 
@@ -99,7 +176,7 @@ describe('@terrabeyond/worker API routing, resilience, and security', () => {
     expect(failJson.summary).toBeNull();
   });
 
-  it('routes Earth queries to NASA CMR and degrades cleanly to bundled catalog when upstream PDS fails', async () => {
+  it('routes Earth queries to CMR, returns bundled_only when no target/q sent, and degrades on 503', async () => {
     const cmrApp = createWorkerApp({
       fetchImpl: async () =>
         new Response(
@@ -111,9 +188,22 @@ describe('@terrabeyond/worker API routing, resilience, and security', () => {
       'http://localhost/api/v1/datasets/search?bodyId=earth&q=modis&live=true',
     );
     expect(cmrRes.status).toBe(200);
-    const cmrBody = (await cmrRes.json()) as { status: string; datasets: Array<{ id: string }> };
+    const cmrBody = (await cmrRes.json()) as {
+      status: string;
+      totalLiveHits: number | null;
+      datasets: Array<{ id: string }>;
+    };
     expect(cmrBody.status).toBe('live');
+    expect(cmrBody.totalLiveHits).toBeNull();
     expect(cmrBody.datasets.some((d) => d.id.includes('C999'))).toBe(true);
+
+    const noTargetRes = await cmrApp.request('http://localhost/api/v1/datasets/search?live=true');
+    const noTargetBody = (await noTargetRes.json()) as {
+      status: string;
+      totalLiveHits: number | null;
+    };
+    expect(noTargetBody.status).toBe('bundled_only');
+    expect(noTargetBody.totalLiveHits).toBeNull();
 
     const app = createWorkerApp({
       fetchImpl: async () => new Response('Service Unavailable', { status: 503 }),
@@ -191,5 +281,51 @@ describe('@terrabeyond/worker API routing, resilience, and security', () => {
     const jsonAi = (await resAi.json()) as { mode: string; citedDatasetIds: string[] };
     expect(jsonAi.mode).toBe('workers_ai_verified');
     expect(jsonAi.citedDatasetIds).toEqual(['urn:nasa:pds:mro-sharad-swim-mars']);
+  });
+
+  it('handles sun/moon/bad observations/dates and stale KV space-weather downgrade cleanly', async () => {
+    const app = createWorkerApp({
+      fetchImpl: async () => new Response('down', { status: 503 }),
+    });
+
+    const sunDates = await app.request('http://localhost/api/v1/observations/dates?bodyId=sun');
+    expect(sunDates.status).toBe(200);
+    const marsDates = await app.request('http://localhost/api/v1/observations/dates?bodyId=mars');
+    expect(marsDates.status).toBe(200);
+    const badDates = await app.request('http://localhost/api/v1/observations/dates?bodyId=vulcan');
+    expect(badDates.status).toBe(400);
+    const earthDatesFallback = await app.request(
+      'http://localhost/api/v1/observations/dates?bodyId=earth',
+    );
+    expect(earthDatesFallback.status).toBe(200);
+
+    const badObs = await app.request('http://localhost/api/v1/observations/latest?bodyId=vulcan');
+    expect(badObs.status).toBe(400);
+
+    // Stale SWPC KV hit downgrades to stale when past TTL
+    const staleStore = new Map<string, string>([
+      [
+        'tb:v2:noaa-swpc:kp:',
+        JSON.stringify({
+          status: 'live',
+          summary: { provenance: { retrievalTimeUtc: '2020-01-01T00:00:00Z' } },
+        }),
+      ],
+    ]);
+    const swStale = await app.request(
+      'http://localhost/api/v1/space-weather/summary',
+      {},
+      { TERRABEYOND_KV: { get: async (k) => staleStore.get(k) ?? null, put: async () => {} } },
+    );
+    expect(((await swStale.json()) as { status: string }).status).toBe('stale');
+
+    const allLayers = await app.request('http://localhost/api/v1/layers');
+    expect(allLayers.status).toBe(200);
+    const sunSearch = await app.request('http://localhost/api/v1/datasets/search?bodyId=sun');
+    expect(((await sunSearch.json()) as { status: string }).status).toBe('bundled_only');
+    const badObsDate = await app.request(
+      'http://localhost/api/v1/observations/latest?bodyId=earth&date=not-a-date',
+    );
+    expect(badObsDate.status).toBe(400);
   });
 });

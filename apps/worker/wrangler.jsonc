@@ -7,6 +7,9 @@
   "workers_dev": true,
   "observability": {
     "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
   },
   "assets": {
     "directory": "../web/dist",
