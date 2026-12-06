@@ -5,11 +5,19 @@ test.describe('3D Solar System Observatory & 2D Fallback', () => {
     page,
   }) => {
     const consoleErrors: string[] = [];
+    const clockWarnings: string[] = [];
+    const pageErrors: string[] = [];
     const apiRequestsDuringNav: string[] = [];
     let trackingAnimationRequests = false;
 
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
+      if (msg.type() === 'warning' && msg.text().includes('THREE.Clock')) {
+        clockWarnings.push(msg.text());
+      }
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
     });
     page.on('request', (req) => {
       if (trackingAnimationRequests && req.url().includes('/api/')) {
@@ -71,6 +79,8 @@ test.describe('3D Solar System Observatory & 2D Fallback', () => {
     await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
 
     expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(clockWarnings).toEqual([]);
   });
 
   test('activates usable 2D Planisphere automatically when WebGL is unsupported', async ({
@@ -107,6 +117,48 @@ test.describe('3D Solar System Observatory & 2D Fallback', () => {
 
     await page.getByTestId('observe-mode-globe').click();
     await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
+  });
+
+  test('loads paused Mars & Jupiter textures promptly and switches 3D Globe <-> Observations <-> Map without removeChild or THREE.Clock warnings', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    const clockWarnings: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'warning' && msg.text().includes('THREE.Clock')) {
+        clockWarnings.push(msg.text());
+      }
+    });
+
+    await page.goto('/');
+    await expect(page.getByTestId('observatory-3d-container')).toBeVisible();
+    await page.waitForFunction(
+      () => performance.getEntriesByName('terrabeyond:3d-ready').length > 0,
+    );
+
+    await page.getByTestId('select-body-mars').click();
+    await page.waitForFunction(() => {
+      const tex = (window as unknown as { __TB_TEXTURED_BODIES__?: Record<string, boolean> })
+        .__TB_TEXTURED_BODIES__;
+      return Boolean(tex?.mars && tex?.jupiter);
+    });
+
+    // Cycle 3D Globe -> Latest Observations -> Scientific Map -> 3D Globe -> Latest Observations
+    await page.getByTestId('observe-mode-observations').click();
+    await expect(page.getByTestId('observation-viewer')).toBeVisible();
+
+    await page.getByTestId('observe-mode-map').click();
+    await expect(page.getByTestId('discover-openlayers-map')).toBeVisible();
+
+    await page.getByTestId('observe-mode-globe').click();
+    await expect(page.getByTestId('observatory-3d-container')).toBeVisible();
+
+    await page.getByTestId('observe-mode-observations').click();
+    await expect(page.getByTestId('observation-viewer')).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+    expect(clockWarnings).toEqual([]);
   });
 
   test('keeps Moon orbital circle synchronized with Earth during live 3D playback and 2D fallback', async ({

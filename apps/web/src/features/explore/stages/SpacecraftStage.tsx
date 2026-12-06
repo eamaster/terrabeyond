@@ -275,6 +275,7 @@ export function SpacecraftStage({
 
           {viewerMode === '3d' && webglSupported ? (
             <Suspense
+              key="spacecraft-stage-3d-suspense"
               fallback={
                 <Spacecraft2DFallback
                   spacecraft={scenario.spacecraft}

@@ -602,6 +602,7 @@ export function MissionStage({
         <section className="relative h-80 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 lg:col-span-7 lg:h-[460px] dark:border-slate-800">
           {rendererMode === '3d' && webglSupported ? (
             <Suspense
+              key="mission-stage-3d-suspense"
               fallback={
                 <Observatory2DFallback
                   selectedBodyId={destinationId}

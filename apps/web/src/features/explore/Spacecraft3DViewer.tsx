@@ -1,9 +1,15 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ComponentDefinition, SpacecraftConfiguration } from '@terrabeyond/domain';
 import { getComponentById } from '@terrabeyond/mission';
+import {
+  SceneLabelProjector,
+  useProjectedLabelController,
+  type ProjectedLabelController,
+} from '../shared3d/ProjectedLabels3D.js';
+import { useSafeWebglCanvasListeners } from '../shared3d/webglSafeListeners.js';
 
 export interface Spacecraft3DViewerProps {
   spacecraft: SpacecraftConfiguration;
@@ -85,7 +91,7 @@ function ComponentMesh({
   isSelected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { component, position, quantity, unitIndex } = item;
+  const { component, position } = item;
   const { shape, dimensionsM, colorHex } = component.geometry;
   const sx = Math.max(0.5, Math.min(7.5, dimensionsM.x * 0.48));
   const sy = Math.max(0.35, Math.min(5.0, dimensionsM.y * 0.48));
@@ -134,13 +140,6 @@ function ComponentMesh({
           emissiveIntensity={isSelected ? 0.45 : 0}
         />
       </mesh>
-      {isSelected && unitIndex === 0 && (
-        <Html distanceFactor={14} center>
-          <div className="pointer-events-none whitespace-nowrap rounded bg-slate-950/90 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shadow ring-1 ring-cyan-500/60">
-            {component.name.split('(')[0]!.trim()} ×{quantity}
-          </div>
-        </Html>
-      )}
     </group>
   );
 }
@@ -152,6 +151,7 @@ function SpacecraftRig({
   exploded,
   resetSignal,
   reduceMotion,
+  labelController,
 }: {
   spacecraft: SpacecraftConfiguration;
   selectedComponentId: string | null;
@@ -159,15 +159,37 @@ function SpacecraftRig({
   exploded: boolean;
   resetSignal: number;
   reduceMotion: boolean;
+  labelController: ProjectedLabelController;
 }) {
   const groupRef = useRef<THREE.Group | null>(null);
   const { camera } = useThree();
   const placed = useMemo(() => computeModuleLayout(spacecraft, exploded), [spacecraft, exploded]);
+  const selectedPrimary = useMemo(
+    () => placed.find((m) => m.component.id === selectedComponentId && m.unitIndex === 0) ?? null,
+    [placed, selectedComponentId],
+  );
 
   useEffect(() => {
     camera.position.set(11.5, 6.8, 12.5);
     camera.lookAt(0, 0, 0);
   }, [camera, resetSignal]);
+
+  useEffect(() => {
+    if (!selectedPrimary) {
+      labelController.unregisterAnchor('selected-module');
+      return;
+    }
+    const [px, py, pz] = selectedPrimary.position;
+    labelController.registerAnchor('selected-module', (out) => {
+      out.set(px, py + 0.9, pz);
+      if (groupRef.current) {
+        groupRef.current.updateMatrixWorld();
+        groupRef.current.localToWorld(out);
+      }
+      return true;
+    });
+    return () => labelController.unregisterAnchor('selected-module');
+  }, [selectedPrimary, labelController]);
 
   useFrame((_, delta) => {
     if (groupRef.current && !reduceMotion) {
@@ -197,6 +219,7 @@ function SpacecraftRig({
         minDistance={5}
         maxDistance={35}
       />
+      <SceneLabelProjector controller={labelController} />
     </>
   );
 }
@@ -214,31 +237,22 @@ export default function Spacecraft3DViewer({
   onWebglContextLost,
 }: Spacecraft3DViewerProps) {
   const [resetSignal, setResetSignal] = useState(0);
-  const [contextLost, setContextLost] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
-  const mountedRef = useRef(true);
-  const canvasListenersRef = useRef<{
-    canvas: HTMLCanvasElement;
-    onLost: (e: Event) => void;
-    onRestored: () => void;
-  } | null>(null);
+  const { contextLost, bindCanvasListeners } = useSafeWebglCanvasListeners(onWebglContextLost);
+  const labelController = useProjectedLabelController();
 
-  useLayoutEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      const entry = canvasListenersRef.current;
-      if (entry) {
-        entry.canvas.removeEventListener('webglcontextlost', entry.onLost);
-        entry.canvas.removeEventListener('webglcontextrestored', entry.onRestored);
-        canvasListenersRef.current = null;
-      }
-    };
-  }, []);
+  const selectedMod = useMemo(() => {
+    if (!selectedComponentId) return null;
+    const mod = spacecraft.modules.find(
+      (m) => m.enabled && m.quantity > 0 && m.componentId === selectedComponentId,
+    );
+    const comp = mod ? getComponentById(mod.componentId) : null;
+    return mod && comp ? { name: comp.name.split('(')[0]!.trim(), quantity: mod.quantity } : null;
+  }, [spacecraft.modules, selectedComponentId]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -291,30 +305,12 @@ export default function Spacecraft3DViewer({
         </div>
       ) : null}
 
-      <div className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+      <div className="relative h-[300px] w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
         <Canvas
           camera={{ position: [11.5, 6.8, 12.5], fov: 44 }}
           dpr={[1, 2]}
           onCreated={({ gl }) => {
-            const prev = canvasListenersRef.current;
-            if (prev) {
-              prev.canvas.removeEventListener('webglcontextlost', prev.onLost);
-              prev.canvas.removeEventListener('webglcontextrestored', prev.onRestored);
-            }
-            const canvas = gl.domElement;
-            const onLost = (e: Event) => {
-              if (!mountedRef.current) return;
-              e.preventDefault();
-              setContextLost(true);
-              onWebglContextLost?.();
-            };
-            const onRestored = () => {
-              if (!mountedRef.current) return;
-              setContextLost(false);
-            };
-            canvas.addEventListener('webglcontextlost', onLost);
-            canvas.addEventListener('webglcontextrestored', onRestored);
-            canvasListenersRef.current = { canvas, onLost, onRestored };
+            bindCanvasListeners(gl.domElement);
           }}
         >
           <SpacecraftRig
@@ -324,8 +320,20 @@ export default function Spacecraft3DViewer({
             exploded={exploded}
             resetSignal={resetSignal}
             reduceMotion={reduceMotion}
+            labelController={labelController}
           />
         </Canvas>
+        {selectedMod ? (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div
+              ref={(el) => labelController.setLabelElement('selected-module', el)}
+              className="pointer-events-none absolute top-0 left-0 whitespace-nowrap rounded bg-slate-950/90 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shadow ring-1 ring-cyan-500/60"
+              style={{ display: 'none' }}
+            >
+              {selectedMod.name} ×{selectedMod.quantity}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

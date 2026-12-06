@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -9,10 +9,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 const rawBase = process.env.VITE_BASE_PATH || '/';
 const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+const threeClockCompatPath = path.resolve(__dirname, 'src/services/threeClockCompat.ts');
+
+function threeTimerClockCompatPlugin(): Plugin {
+  return {
+    name: 'terrabeyond-three-timer-clock-compat',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source !== 'three') return null;
+      if (importer && importer.replace(/\\/g, '/').endsWith('src/services/threeClockCompat.ts')) {
+        return null;
+      }
+      return threeClockCompatPath;
+    },
+  };
+}
 
 export default defineConfig(({ isPreview }) => ({
   base: basePath,
   plugins: [
+    threeTimerClockCompatPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -113,6 +129,9 @@ export default defineConfig(({ isPreview }) => ({
       '@terrabeyond/ui': path.join(rootDir, 'packages/ui/src/index.ts'),
     },
   },
+  optimizeDeps: {
+    exclude: ['@react-three/fiber', '@react-three/drei'],
+  },
   build: {
     outDir: 'dist',
     sourcemap: false,
@@ -124,7 +143,11 @@ export default defineConfig(({ isPreview }) => ({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three') || id.includes('@react-three')) {
+          if (
+            id.includes('node_modules/three') ||
+            id.includes('@react-three') ||
+            id.includes('threeClockCompat')
+          ) {
             return 'three-engine';
           }
           if (id.includes('node_modules/ol')) {
