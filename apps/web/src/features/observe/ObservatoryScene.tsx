@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, Line, OrbitControls } from '@react-three/drei';
+import { Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import {
   ALL_CELESTIAL_BODIES,
@@ -12,7 +12,6 @@ import {
 } from '@terrabeyond/domain';
 import { computeBodyEphemeris } from '@terrabeyond/astronomy';
 import {
-  LruTextureBudget,
   computeMoonRelativeOrbitPath,
   computeRadialRingUvs,
   computeRenderOrbitPath,
@@ -22,8 +21,19 @@ import {
   projectEclipticAuToScene,
   type ScaleMode,
 } from '@terrabeyond/visualisation';
-import { resolvePublicAssetUrl } from '../../services/assetUrl.js';
 import { simulationClock } from '../../state/simulationClock.js';
+import {
+  SceneLabelProjector,
+  useProjectedLabelController,
+  type ProjectedLabelController,
+} from '../shared3d/ProjectedLabels3D.js';
+import { useSafeWebglCanvasListeners } from '../shared3d/webglSafeListeners.js';
+import {
+  getCachedPlanetTexture,
+  loadManagedPlanetTexture,
+  releasePlanetTexture,
+  retainPlanetTexture,
+} from './planetTextureLoader.js';
 
 export interface ObservatorySceneProps {
   selectedBodyId: string;
@@ -41,52 +51,16 @@ export interface ObservatorySceneProps {
   onWebglError: () => void;
 }
 
-const textureCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(16);
-const highResCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(4);
-const inFlightLoads = new Map<string, Array<(tex: THREE.Texture) => void>>();
 const DEFAULT_CONTEXTUAL_IMAGERY_DATE = new Date(Date.now() - 2 * 86_400_000)
   .toISOString()
   .slice(0, 10);
 
-function loadManagedTexture(
-  url: string,
-  highRes: boolean,
-  onReady: (tex: THREE.Texture) => void,
-): void {
-  const resolvedUrl = resolvePublicAssetUrl(url);
-  const budget = highRes ? highResCache : textureCache;
-  const hit = budget.get(resolvedUrl);
-  if (hit) {
-    onReady(hit.tex);
-    return;
-  }
-
-  const waiters = inFlightLoads.get(resolvedUrl);
-  if (waiters) {
-    waiters.push(onReady);
-    return;
-  }
-
-  inFlightLoads.set(resolvedUrl, [onReady]);
-  const loader = new THREE.TextureLoader();
-  loader.setCrossOrigin('anonymous');
-  loader.load(
-    resolvedUrl,
-    (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      tex.needsUpdate = true;
-      budget.set(resolvedUrl, { tex, dispose: () => tex.dispose() });
-      const callbacks = inFlightLoads.get(resolvedUrl) ?? [];
-      inFlightLoads.delete(resolvedUrl);
-      for (const cb of callbacks) cb(tex);
-    },
-    undefined,
-    () => {
-      inFlightLoads.delete(resolvedUrl);
-      // Keep fallback color material if texture request fails offline
-    },
-  );
+function setBodyTexturedFlag(bodyId: string, loaded: boolean): void {
+  if (typeof window === 'undefined') return;
+  const win = window as unknown as { __TB_TEXTURED_BODIES__?: Record<string, boolean> };
+  if (!win.__TB_TEXTURED_BODIES__) win.__TB_TEXTURED_BODIES__ = {};
+  if (loaded) win.__TB_TEXTURED_BODIES__[bodyId] = true;
+  else delete win.__TB_TEXTURED_BODIES__[bodyId];
 }
 
 function getFloatingOriginAu(selectedBodyId: string, epoch: Date, scaleMode: ScaleMode): Vector3 {
@@ -112,6 +86,7 @@ function PlanetMesh({
   earth3dLayerId,
   imageryDateStr,
   observationFootprints,
+  labelController,
   onSelect,
   onUpdateBodyPosition,
 }: {
@@ -125,13 +100,15 @@ function PlanetMesh({
   earth3dLayerId?: string | null;
   imageryDateStr?: string;
   observationFootprints?: ObservationFootprint[];
+  labelController: ProjectedLabelController;
   onSelect: (id: string) => void;
   onUpdateBodyPosition: (id: string, x: number, y: number, z: number) => void;
 }) {
   const body = requireCelestialBody(bodyId);
   const groupRef = useRef<THREE.Group>(null);
   const spinMeshRef = useRef<THREE.Mesh>(null);
-  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+  const matRef = useRef<THREE.MeshStandardMaterial | THREE.MeshBasicMaterial | null>(null);
+  const invalidate = useThree((s) => s.invalidate);
 
   const earthDynamicWmsUrl = useMemo(() => {
     if (bodyId !== 'earth' || !earth3dLayerId) return null;
@@ -152,19 +129,37 @@ function PlanetMesh({
         ? body.rendering.highResTexturePath
         : body.rendering.overviewTexturePath;
 
+  const cachedTargetTex = getCachedPlanetTexture(targetTexPath, useHighRes);
+  const cachedOverviewTex = getCachedPlanetTexture(body.rendering.overviewTexturePath, false);
+  const [loadedTex, setLoadedTex] = useState<{ key: string; tex: THREE.Texture } | null>(null);
+  const textureKey = `${targetTexPath}:${useHighRes ? 'hi' : 'lo'}`;
+  const texture =
+    cachedTargetTex ?? (loadedTex?.key === textureKey ? loadedTex.tex : null) ?? cachedOverviewTex;
+
   useEffect(() => {
     let active = true;
-    const resolved = resolvePublicAssetUrl(targetTexPath);
-    const budget = useHighRes ? highResCache : textureCache;
-    budget.retain(resolved);
-    loadManagedTexture(targetTexPath, useHighRes, (tex) => {
-      if (active) setTexture(tex);
-    });
+    const resolved = retainPlanetTexture(targetTexPath, useHighRes);
+    if (!cachedTargetTex) {
+      loadManagedPlanetTexture(targetTexPath, useHighRes, (tex) => {
+        if (active) {
+          setLoadedTex({ key: textureKey, tex });
+          invalidate();
+        }
+      });
+    }
     return () => {
       active = false;
-      budget.release(resolved);
+      releasePlanetTexture(resolved, useHighRes);
     };
-  }, [targetTexPath, useHighRes]);
+  }, [targetTexPath, useHighRes, textureKey, cachedTargetTex, invalidate]);
+
+  useEffect(() => {
+    if (matRef.current) {
+      matRef.current.needsUpdate = true;
+    }
+    setBodyTexturedFlag(bodyId, Boolean(texture));
+    invalidate();
+  }, [bodyId, texture, invalidate]);
 
   // Ring geometry with radial UVs (Saturn & subtle Uranus)
   const ringGeo = useMemo(() => {
@@ -180,17 +175,24 @@ function PlanetMesh({
     return geo;
   }, [bodyId]);
 
-  const [ringTexture, setRingTexture] = useState<THREE.Texture | null>(null);
+  const [ringTexture, setRingTexture] = useState<THREE.Texture | null>(() =>
+    body.rendering.ringAlphaTexturePath
+      ? getCachedPlanetTexture(body.rendering.ringAlphaTexturePath, false)
+      : null,
+  );
   useEffect(() => {
     if (!body.rendering.ringAlphaTexturePath) return;
     let active = true;
-    loadManagedTexture(body.rendering.ringAlphaTexturePath, false, (tex) => {
-      if (active) setRingTexture(tex);
+    loadManagedPlanetTexture(body.rendering.ringAlphaTexturePath, false, (tex) => {
+      if (active) {
+        setRingTexture(tex);
+        invalidate();
+      }
     });
     return () => {
       active = false;
     };
-  }, [body.rendering.ringAlphaTexturePath]);
+  }, [body.rendering.ringAlphaTexturePath, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -214,6 +216,30 @@ function PlanetMesh({
     );
   }, [bodyId, initialState, onUpdateBodyPosition]);
 
+  const radius = initialState.visualRadius;
+  const obliquityRad = initialState.obliquityRad;
+
+  useEffect(() => {
+    if (!showLabels) {
+      labelController.unregisterAnchor(bodyId);
+      return;
+    }
+    labelController.registerAnchor(bodyId, (out) => {
+      const grp = groupRef.current;
+      if (grp) {
+        out.set(grp.position.x, grp.position.y + radius + 0.35, grp.position.z);
+      } else {
+        out.set(
+          initialState.renderPosition.x,
+          initialState.renderPosition.y + radius + 0.35,
+          initialState.renderPosition.z,
+        );
+      }
+      return true;
+    });
+    return () => labelController.unregisterAnchor(bodyId);
+  }, [bodyId, showLabels, radius, initialState, labelController]);
+
   useFrame(() => {
     const epoch = simulationClock.getEpochDate();
     const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
@@ -227,9 +253,6 @@ function PlanetMesh({
       spinMeshRef.current.rotation.y = st.spinAngleRad;
     }
   });
-
-  const radius = initialState.visualRadius;
-  const obliquityRad = initialState.obliquityRad;
 
   return (
     <group
@@ -253,11 +276,15 @@ function PlanetMesh({
           <sphereGeometry args={[radius, useHighRes ? 64 : 40, useHighRes ? 48 : 28]} />
           {bodyId === 'sun' ? (
             <meshBasicMaterial
+              ref={matRef as React.RefObject<THREE.MeshBasicMaterial>}
+              key={texture ? 'sun-tex' : 'sun-solid'}
               map={texture ?? undefined}
               color={texture ? '#ffffff' : body.rendering.accentHex}
             />
           ) : (
             <meshStandardMaterial
+              ref={matRef as React.RefObject<THREE.MeshStandardMaterial>}
+              key={texture ? 'planet-tex' : 'planet-solid'}
               map={texture ?? undefined}
               color={texture ? '#ffffff' : body.rendering.accentHex}
               roughness={0.82}
@@ -270,6 +297,7 @@ function PlanetMesh({
           <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[radius, radius, radius]}>
             <primitive object={ringGeo} attach="geometry" />
             <meshStandardMaterial
+              key={ringTexture ? 'ring-tex' : 'ring-solid'}
               map={ringTexture ?? undefined}
               color={bodyId === 'saturn' ? '#f3e5c8' : '#a5f3fc'}
               transparent
@@ -304,22 +332,6 @@ function PlanetMesh({
           <ringGeometry args={[radius * 1.42, radius * 1.5, 48]} />
           <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} transparent opacity={0.85} />
         </mesh>
-      ) : null}
-
-      {showLabels ? (
-        <Html position={[0, radius + 0.35, 0]} center zIndexRange={[5, 0]}>
-          <button
-            type="button"
-            onClick={() => onSelect(bodyId)}
-            className={`rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
-              isSelected
-                ? 'bg-sky-500 text-slate-950 shadow'
-                : 'border border-slate-700/70 bg-slate-950/85 text-slate-200 hover:bg-sky-500/80 hover:text-slate-950'
-            }`}
-          >
-            {body.name}
-          </button>
-        </Html>
       ) : null}
     </group>
   );
@@ -609,8 +621,9 @@ export default function ObservatoryScene({
 }: ObservatorySceneProps) {
   const [playing, setPlaying] = useState(() => simulationClock.isPlaying());
   const [hidden, setHidden] = useState(false);
-  const [contextLost, setContextLost] = useState(false);
   const bodyPositionMap = useRef<Record<string, THREE.Vector3>>({});
+  const { contextLost, bindCanvasListeners } = useSafeWebglCanvasListeners();
+  const labelController = useProjectedLabelController();
 
   useEffect(() => {
     const unsub = simulationClock.subscribe(() => {
@@ -645,7 +658,7 @@ export default function ObservatoryScene({
           </button>
         </div>
       ) : (
-        <div className="absolute inset-0">
+        <div className="relative h-full w-full">
           <Canvas
             style={{ width: '100%', height: '100%' }}
             dpr={[1, 2]}
@@ -654,14 +667,7 @@ export default function ObservatoryScene({
             gl={{ antialias: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
               performance.mark('terrabeyond:3d-ready');
-              const dom = gl.domElement;
-              dom.addEventListener('webglcontextlost', (e) => {
-                e.preventDefault();
-                setContextLost(true);
-              });
-              dom.addEventListener('webglcontextrestored', () => {
-                setContextLost(false);
-              });
+              bindCanvasListeners(gl.domElement);
             }}
           >
             <color attach="background" args={['#040710']} />
@@ -685,6 +691,7 @@ export default function ObservatoryScene({
                     ? observationFootprints.filter((fp) => fp.targetBodyId === id)
                     : undefined
                 }
+                labelController={labelController}
                 onSelect={onSelectBody}
                 onUpdateBodyPosition={(id, x, y, z) => {
                   bodyPositionMap.current[id] = new THREE.Vector3(x, y, z);
@@ -713,7 +720,42 @@ export default function ObservatoryScene({
               scaleMode={scaleMode}
               bodyPositionMap={bodyPositionMap}
             />
+
+            <SceneLabelProjector controller={labelController} />
           </Canvas>
+
+          {/* React-owned projected planet label overlay (no Drei <Html> DOM portals) */}
+          {showLabels ? (
+            <div
+              className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+              aria-label="Projected celestial body labels"
+            >
+              {PRIMARY_SOLAR_SYSTEM_IDS.map((id) => {
+                const body = requireCelestialBody(id);
+                const isSelected = selectedBodyId === id;
+                return (
+                  <div
+                    key={id}
+                    ref={(el) => labelController.setLabelElement(id, el)}
+                    className="pointer-events-auto absolute top-0 left-0"
+                    style={{ display: 'none' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectBody(id)}
+                      className={`rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                        isSelected
+                          ? 'bg-sky-500 text-slate-950 shadow'
+                          : 'border border-slate-700/70 bg-slate-950/85 text-slate-200 hover:bg-sky-500/80 hover:text-slate-950'
+                      }`}
+                    >
+                      {body.name}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       )}
 

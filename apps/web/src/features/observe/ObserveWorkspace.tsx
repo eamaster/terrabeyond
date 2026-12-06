@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ALL_CELESTIAL_BODIES,
   PRIMARY_SOLAR_SYSTEM_IDS,
@@ -9,6 +9,7 @@ import { useObservatory, type ObserveViewMode } from '../../state/observatoryCon
 import { Observatory2DFallback } from './Observatory2DFallback.js';
 import { InspectorPanel } from './InspectorPanel.js';
 import { TimelineBar } from './TimelineBar.js';
+import { prewarmOverviewTextures } from './planetTextureLoader.js';
 
 const LazyObservatoryScene = React.lazy(() => import('./ObservatoryScene.js'));
 const LazyPlanetaryOverlayMap = React.lazy(() => import('../discover/PlanetaryOverlayMap.js'));
@@ -46,6 +47,12 @@ export function ObserveWorkspace() {
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [venusRadarMode, setVenusRadarMode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (rendererMode === '3d' && webglSupported) {
+      prewarmOverviewTextures(selectedBodyId);
+    }
+  }, [selectedBodyId, rendererMode, webglSupported]);
 
   const earth3dLayers = useMemo(
     () =>
@@ -185,8 +192,9 @@ export function ObserveWorkspace() {
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:flex-row">
         <div className="relative h-[48vh] min-h-[340px] w-full min-w-0 lg:h-full lg:min-h-0 lg:flex-1">
           {observeViewMode === 'map' ? (
-            <div className="h-full overflow-y-auto p-2 sm:p-3">
+            <div key="observe-view-map" className="h-full overflow-y-auto p-2 sm:p-3">
               <Suspense
+                key="observe-suspense-map"
                 fallback={
                   <div className="p-6 text-center text-xs">Loading Scientific Tile Map…</div>
                 }
@@ -205,52 +213,66 @@ export function ObserveWorkspace() {
                 />
               </Suspense>
             </div>
-          ) : observeViewMode === 'observations' ? (
-            <Suspense
-              fallback={<div className="p-6 text-center text-xs">Loading Observation Viewer…</div>}
-            >
-              <LazyObservationViewer />
-            </Suspense>
-          ) : rendererMode === '3d' && webglSupported ? (
-            <Suspense
-              fallback={
+          ) : null}
+
+          {observeViewMode === 'observations' ? (
+            <div key="observe-view-observations" className="h-full">
+              <Suspense
+                key="observe-suspense-observations"
+                fallback={
+                  <div className="p-6 text-center text-xs">Loading Observation Viewer…</div>
+                }
+              >
+                <LazyObservationViewer />
+              </Suspense>
+            </div>
+          ) : null}
+
+          {observeViewMode === 'globe' ? (
+            <div key="observe-view-globe" className="relative h-full w-full">
+              {rendererMode === '3d' && webglSupported ? (
+                <Suspense
+                  key="observe-suspense-globe-3d"
+                  fallback={
+                    <Observatory2DFallback
+                      selectedBodyId={selectedBodyId}
+                      onSelectBody={(id) => selectBody(id, true)}
+                      scaleMode={scaleMode}
+                      showOrbits={showOrbits}
+                      showLabels={showLabels}
+                      webglUnavailableReason="Loading 3D WebGL engine…"
+                    />
+                  }
+                >
+                  <LazyObservatoryScene
+                    selectedBodyId={selectedBodyId}
+                    onSelectBody={(id) => selectBody(id, true)}
+                    focusTrigger={focusTrigger}
+                    focusMode={focusMode}
+                    scaleMode={scaleMode}
+                    showOrbits={showOrbits}
+                    showLabels={showLabels}
+                    venusRadarMode={venusRadarMode}
+                    earth3dLayerId={earth3dLayerId}
+                    imageryDateStr={imageryDateStr}
+                    observationFootprints={activeBodyFootprints}
+                    onWebglError={reportWebglFailed}
+                  />
+                </Suspense>
+              ) : (
                 <Observatory2DFallback
                   selectedBodyId={selectedBodyId}
                   onSelectBody={(id) => selectBody(id, true)}
                   scaleMode={scaleMode}
                   showOrbits={showOrbits}
                   showLabels={showLabels}
-                  webglUnavailableReason="Loading 3D WebGL engine…"
+                  webglUnavailableReason={
+                    webglSupported ? null : 'WebGL unavailable — interactive 2D fallback active'
+                  }
                 />
-              }
-            >
-              <LazyObservatoryScene
-                selectedBodyId={selectedBodyId}
-                onSelectBody={(id) => selectBody(id, true)}
-                focusTrigger={focusTrigger}
-                focusMode={focusMode}
-                scaleMode={scaleMode}
-                showOrbits={showOrbits}
-                showLabels={showLabels}
-                venusRadarMode={venusRadarMode}
-                earth3dLayerId={earth3dLayerId}
-                imageryDateStr={imageryDateStr}
-                observationFootprints={activeBodyFootprints}
-                onWebglError={reportWebglFailed}
-              />
-            </Suspense>
-          ) : (
-            <Observatory2DFallback
-              selectedBodyId={selectedBodyId}
-              onSelectBody={(id) => selectBody(id, true)}
-              scaleMode={scaleMode}
-              showOrbits={showOrbits}
-              showLabels={showLabels}
-              webglUnavailableReason={
-                webglSupported ? null : 'WebGL unavailable — interactive 2D fallback active'
-              }
-            />
-          )}
+              )}
+            </div>
+          ) : null}
         </div>
 
         {inspectorOpen ? (

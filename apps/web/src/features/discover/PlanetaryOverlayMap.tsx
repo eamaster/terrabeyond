@@ -648,11 +648,12 @@ export default function PlanetaryOverlayMap({
 
       {/* OpenLayers Canvas Viewport */}
       <div
-        ref={containerRef}
         className={`${heightClassName} w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-950 dark:border-slate-800`}
         aria-label={`Scientific map for ${body.name} in ${refFrame?.bodyFixedFrame ?? effectiveBaseLayer?.crs}`}
         data-testid="discover-openlayers-map"
-      />
+      >
+        <div ref={containerRef} className="h-full w-full" />
+      </div>
 
       {/* Legend, Reference Frame & Planetary Coordinate Telemetry */}
       {effectiveBaseLayer ? (
