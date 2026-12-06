@@ -247,6 +247,9 @@ export const ObservationFootprintSchema = z.object({
   lonMaxDeg: z.number().min(-180).max(360),
   spatialResolutionM: z.number().positive().optional(),
   coverageFractionPct: z.number().min(0).max(100).optional(),
+  geometryVerification: z
+    .enum(['verified_calibrated_footprint', 'approximate_viewing_region', 'nominal_site_region'])
+    .default('verified_calibrated_footprint'),
 });
 export type ObservationFootprint = z.infer<typeof ObservationFootprintSchema>;
 

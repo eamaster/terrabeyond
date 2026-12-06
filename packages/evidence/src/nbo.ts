@@ -468,6 +468,7 @@ export function observationProductsToEvidenceDatasets(
     if (
       !p.isCalibratedQuantitative ||
       !p.footprint ||
+      p.footprint.geometryVerification !== 'verified_calibrated_footprint' ||
       p.spatialResolutionM === null ||
       (p.processingLevel !== 'calibrated' && p.processingLevel !== 'derived')
     ) {

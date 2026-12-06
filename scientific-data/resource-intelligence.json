@@ -61,7 +61,7 @@
     "trlEstimate": 6,
     "planetaryProtectionNote": "Minimal forward-contamination amplification from atmospheric gas intake with HEPA filtration.",
     "missionImplication": "Decouples O2 oxidiser production from uncertain subsurface water mining; CH4 fuel production still requires H2 feedstock or water ice.",
-    "supportingDatasetIds": ["urn:nasa:pds:mro-crism-hydrated-minerals"],
+    "supportingDatasetIds": ["urn:nasa:pds:mars2020-moxie-o2"],
     "classification": "observed",
     "provenance": {
       "sourceName": "NASA Mars 2020 MOXIE / Hecht et al. (2022)",
@@ -82,7 +82,7 @@
     "trlEstimate": 3,
     "planetaryProtectionNote": "COSPAR Category II.",
     "missionImplication": "Fallback oxygen pathway if polar water ice proves difficult to mine or heavily contaminated with H2S/Hg.",
-    "supportingDatasetIds": ["urn:nasa:pds:lro-lola-south-pole-dem"],
+    "supportingDatasetIds": ["urn:nasa:pds:apollo-lunar-sample-catalog"],
     "classification": "observed",
     "provenance": {
       "sourceName": "NASA Lunar Sourcebook / Apollo Sample Catalog",

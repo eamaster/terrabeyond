@@ -14,11 +14,30 @@ import {
   equatorialToEclipticJ2000,
 } from '@terrabeyond/astronomy';
 
+export type AstrodynamicsErrorCode =
+  | 'INVALID_INPUT'
+  | 'MISSING_BODY_PARAMETER'
+  | 'UNSUPPORTED_BODY'
+  | 'UNSUPPORTED_MISSION_CLASS'
+  | 'DEGENERATE_GEOMETRY'
+  | 'UNCONVERGED_TRAJECTORY'
+  | 'NUMERICAL_OVERFLOW';
+
+export class AstrodynamicsError extends Error {
+  readonly code: AstrodynamicsErrorCode;
+  constructor(code: AstrodynamicsErrorCode, message: string) {
+    super(message);
+    this.name = 'AstrodynamicsError';
+    this.code = code;
+  }
+}
+
 export interface PropulsionInput {
   ispSeconds: number;
   dryMassKg: number;
   parkingOrbitAltitudeKm?: number;
   arrivalOrbitAltitudeKm?: number;
+  missionClass?: 'flyby' | 'orbiter' | 'crewed_surface' | 'robotic_lander';
 }
 
 export interface HohmannTransferResult {
@@ -124,21 +143,59 @@ export function computeTsiolkovskyMass(
   dryMassKg: number,
 ): { propellantMassKg: number; wetMassKg: number } {
   if (!Number.isFinite(deltaVKmS) || deltaVKmS < 0) {
-    throw new Error('deltaVKmS must be a non-negative finite number.');
+    throw new AstrodynamicsError(
+      'INVALID_INPUT',
+      'deltaVKmS must be a non-negative finite number.',
+    );
   }
   if (!Number.isFinite(ispSeconds) || ispSeconds <= 0) {
-    throw new Error('ispSeconds must be > 0.');
+    throw new AstrodynamicsError('INVALID_INPUT', 'ispSeconds must be a positive finite number.');
   }
   if (!Number.isFinite(dryMassKg) || dryMassKg <= 0) {
-    throw new Error('dryMassKg must be > 0.');
+    throw new AstrodynamicsError('INVALID_INPUT', 'dryMassKg must be a positive finite number.');
   }
   const veKmS = (ispSeconds * STANDARD_GRAVITY_M_S2) / 1000;
-  const massRatio = Math.exp(deltaVKmS / veKmS);
+  const exponent = deltaVKmS / veKmS;
+  if (!Number.isFinite(exponent) || exponent > 50) {
+    throw new AstrodynamicsError(
+      'NUMERICAL_OVERFLOW',
+      `Required delta-v (${deltaVKmS.toFixed(2)} km/s) exceeds physical mass-ratio bounds for Isp ${ispSeconds} s.`,
+    );
+  }
+  const massRatio = Math.exp(exponent);
   const wetMassKg = dryMassKg * massRatio;
+  if (!Number.isFinite(wetMassKg) || !Number.isFinite(wetMassKg - dryMassKg)) {
+    throw new AstrodynamicsError('NUMERICAL_OVERFLOW', 'Tsiolkovsky mass calculation overflowed.');
+  }
   return {
     propellantMassKg: wetMassKg - dryMassKg,
     wetMassKg,
   };
+}
+
+function assertValidEpoch(date: Date, label: string): Date {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+    throw new AstrodynamicsError('INVALID_INPUT', `${label} must be a valid finite Date.`);
+  }
+  return date;
+}
+
+function requireBodyAvailableMetric(
+  metric: { status: string; value?: number; reason?: string },
+  bodyName: string,
+  fieldLabel: string,
+): number {
+  if (
+    metric.status !== 'available' ||
+    typeof metric.value !== 'number' ||
+    !Number.isFinite(metric.value)
+  ) {
+    throw new AstrodynamicsError(
+      'MISSING_BODY_PARAMETER',
+      `${bodyName} is missing canonical ${fieldLabel}: ${metric.reason ?? metric.status}.`,
+    );
+  }
+  return metric.value;
 }
 
 /**
@@ -179,10 +236,19 @@ export function propagateKeplerUniversalKm(
   dtSeconds: number,
   muKm3S2: number,
 ): { rKm: Vector3; vKmS: Vector3 } {
+  if (!Number.isFinite(muKm3S2) || muKm3S2 <= 0) {
+    throw new AstrodynamicsError('INVALID_INPUT', 'Gravitational parameter muKm3S2 must be > 0.');
+  }
+  if (!Number.isFinite(dtSeconds)) {
+    throw new AstrodynamicsError('INVALID_INPUT', 'Propagation dtSeconds must be finite.');
+  }
   if (Math.abs(dtSeconds) < 1e-6) {
     return { rKm: { ...r0Km }, vKmS: { ...v0KmS } };
   }
   const r0 = norm(r0Km);
+  if (!Number.isFinite(r0) || r0 <= 0) {
+    throw new AstrodynamicsError('INVALID_INPUT', 'Initial radius vector magnitude must be > 0.');
+  }
   const v0Sq = dot(v0KmS, v0KmS);
   const vr0 = dot(r0Km, v0KmS) / r0;
   const alpha = 2 / r0 - v0Sq / muKm3S2;
@@ -238,8 +304,20 @@ export function solveLambertUniversalKm(
   muKm3S2: number,
   prograde = true,
 ): { v1KmS: Vector3; v2KmS: Vector3; converged: boolean; residualAu: number } {
+  if (!Number.isFinite(muKm3S2) || muKm3S2 <= 0 || !Number.isFinite(dtSeconds) || dtSeconds <= 0) {
+    throw new AstrodynamicsError(
+      'INVALID_INPUT',
+      'Lambert solver requires finite positive dtSeconds and muKm3S2.',
+    );
+  }
   const r1 = norm(r1Km);
   const r2 = norm(r2Km);
+  if (!Number.isFinite(r1) || r1 <= 0 || !Number.isFinite(r2) || r2 <= 0) {
+    throw new AstrodynamicsError(
+      'INVALID_INPUT',
+      'Lambert endpoint radii must be positive finite values.',
+    );
+  }
   const c12 = cross(r1Km, r2Km);
   const cosDnu = Math.max(-1, Math.min(1, dot(r1Km, r2Km) / (r1 * r2)));
   let dnu = Math.acos(cosDnu);
@@ -250,7 +328,8 @@ export function solveLambertUniversalKm(
   const sinDnu = Math.sin(dnu);
   const A = sinDnu * Math.sqrt((r1 * r2) / (1 - cosDnu));
   if (!Number.isFinite(A) || Math.abs(A) < 1e-9) {
-    throw new Error(
+    throw new AstrodynamicsError(
+      'DEGENERATE_GEOMETRY',
       'Degenerate 180-degree Lambert geometry; adjust transfer duration by 1-2 days.',
     );
   }
@@ -328,16 +407,41 @@ export function computeHohmannTransfer(
   departureEpoch: Date,
   propulsion: PropulsionInput,
 ): HohmannTransferResult {
+  assertValidEpoch(departureEpoch, 'departureEpoch');
   const dep = requireCelestialBody(departureBodyId);
   const arr = requireCelestialBody(destinationBodyId);
   if (dep.id === arr.id || dep.id === 'sun' || arr.id === 'sun') {
-    throw new Error('Select two distinct planetary/lunar bodies (not Sun).');
+    throw new AstrodynamicsError(
+      'UNSUPPORTED_BODY',
+      'Select two distinct planetary/lunar bodies (not Sun).',
+    );
+  }
+  const missionClass = propulsion.missionClass ?? 'orbiter';
+  const capCheck = validateMissionCapability(arr.id, missionClass);
+  if (!capCheck.valid) {
+    throw new AstrodynamicsError(
+      'UNSUPPORTED_MISSION_CLASS',
+      capCheck.reason ?? 'Unsupported mission class.',
+    );
+  }
+  const parkAlt = propulsion.parkingOrbitAltitudeKm ?? 200;
+  if (!Number.isFinite(parkAlt) || parkAlt < 0) {
+    throw new AstrodynamicsError('INVALID_INPUT', 'parkingOrbitAltitudeKm must be >= 0.');
   }
 
   // Handle Earth <-> Moon geocentric patched transfer cleanly
   if ((dep.id === 'earth' && arr.id === 'moon') || (dep.id === 'moon' && arr.id === 'earth')) {
-    const muEarth = GM_KM3_S2.earth;
-    const rPark = 6378.137 + (propulsion.parkingOrbitAltitudeKm ?? 200);
+    const muEarth = requireBodyAvailableMetric(
+      requireCelestialBody('earth').physical.gmKm3S2,
+      'Earth',
+      'gmKm3S2',
+    );
+    const rEarthKm = requireBodyAvailableMetric(
+      requireCelestialBody('earth').physical.equatorialRadiusKm,
+      'Earth',
+      'equatorialRadiusKm',
+    );
+    const rPark = rEarthKm + parkAlt;
     const rMoonOrbit = 384_400;
     const aTrans = 0.5 * (rPark + rMoonOrbit);
     const vPark = Math.sqrt(muEarth / rPark);
@@ -345,7 +449,7 @@ export function computeHohmannTransfer(
     const vTransApogee = Math.sqrt(muEarth * (2 / rMoonOrbit - 1 / aTrans));
     const vMoon = Math.sqrt(muEarth / rMoonOrbit);
     const dv1 = Math.abs(vTransPerigee - vPark);
-    const dv2 = Math.abs(vMoon - vTransApogee) + 0.7; // includes nominal lunar orbit insertion margin
+    const dv2 = missionClass === 'flyby' ? 0 : Math.abs(vMoon - vTransApogee) + 0.7; // LOI margin omitted on flyby
     const totalDv = dv1 + dv2;
     const tofDays = (Math.PI * Math.sqrt((aTrans * aTrans * aTrans) / muEarth)) / SECONDS_PER_DAY;
     const { propellantMassKg, wetMassKg } = computeTsiolkovskyMass(
@@ -375,7 +479,7 @@ export function computeHohmannTransfer(
       propellantMassKg,
       wetMassKg,
       assumptions: [
-        'Geocentric patched Hohmann transfer between 200 km LEO and 384,400 km lunar distance.',
+        `Geocentric patched Hohmann transfer (${parkAlt} km parking orbit, 384,400 km lunar distance, mission class: ${missionClass}).`,
         `Vehicle Isp = ${propulsion.ispSeconds} s, dry mass = ${propulsion.dryMassKg} kg.`,
       ],
       omittedPhysics: [
@@ -384,10 +488,8 @@ export function computeHohmannTransfer(
     };
   }
 
-  const r1Au =
-    dep.orbital.semiMajorAxisAu.status === 'available' ? dep.orbital.semiMajorAxisAu.value : 1;
-  const r2Au =
-    arr.orbital.semiMajorAxisAu.status === 'available' ? arr.orbital.semiMajorAxisAu.value : 1.524;
+  const r1Au = requireBodyAvailableMetric(dep.orbital.semiMajorAxisAu, dep.name, 'semiMajorAxisAu');
+  const r2Au = requireBodyAvailableMetric(arr.orbital.semiMajorAxisAu, arr.name, 'semiMajorAxisAu');
   const r1Km = r1Au * AU_KM;
   const r2Km = r2Au * AU_KM;
   const muSun = GM_KM3_S2.sun;
@@ -399,19 +501,21 @@ export function computeHohmannTransfer(
   const vTrans2 = Math.sqrt(muSun * (2 / r2Km - 1 / aTransKm));
 
   const dv1 = Math.abs(vTrans1 - v1);
-  const dv2 = Math.abs(v2 - vTrans2);
+  const dv2 = missionClass === 'flyby' ? 0 : Math.abs(v2 - vTrans2);
   const totalDv = dv1 + dv2;
   const transferTimeSec = Math.PI * Math.sqrt((aTransKm * aTransKm * aTransKm) / muSun);
   const transferTimeDays = transferTimeSec / SECONDS_PER_DAY;
 
-  const p1Days =
-    dep.orbital.siderealOrbitPeriodDays.status === 'available'
-      ? dep.orbital.siderealOrbitPeriodDays.value
-      : 365.256;
-  const p2Days =
-    arr.orbital.siderealOrbitPeriodDays.status === 'available'
-      ? arr.orbital.siderealOrbitPeriodDays.value
-      : 686.98;
+  const p1Days = requireBodyAvailableMetric(
+    dep.orbital.siderealOrbitPeriodDays,
+    dep.name,
+    'siderealOrbitPeriodDays',
+  );
+  const p2Days = requireBodyAvailableMetric(
+    arr.orbital.siderealOrbitPeriodDays,
+    arr.name,
+    'siderealOrbitPeriodDays',
+  );
 
   const omega1 = 360 / p1Days; // deg/day
   const omega2 = 360 / p2Days;
@@ -515,18 +619,51 @@ export function computeLambertMissionTransfer(
   arrivalEpoch: Date,
   propulsion: PropulsionInput,
 ): LambertTransferResult {
+  assertValidEpoch(departureEpoch, 'departureEpoch');
+  assertValidEpoch(arrivalEpoch, 'arrivalEpoch');
   const dep = requireCelestialBody(departureBodyId);
   const arr = requireCelestialBody(destinationBodyId);
   if (dep.id === arr.id || dep.id === 'sun' || arr.id === 'sun') {
-    throw new Error('Heliocentric Lambert transfer requires two distinct planetary bodies.');
+    throw new AstrodynamicsError(
+      'UNSUPPORTED_BODY',
+      'Heliocentric Lambert transfer requires two distinct planetary bodies.',
+    );
   }
   if ((dep.id === 'earth' && arr.id === 'moon') || (dep.id === 'moon' && arr.id === 'earth')) {
-    throw new Error('Use Earth–Moon geocentric Hohmann transfer model for cislunar trajectories.');
+    throw new AstrodynamicsError(
+      'UNSUPPORTED_BODY',
+      'Use Earth–Moon geocentric Hohmann transfer model for cislunar trajectories.',
+    );
+  }
+  const missionClass = propulsion.missionClass ?? 'orbiter';
+  const capCheck = validateMissionCapability(arr.id, missionClass);
+  if (!capCheck.valid) {
+    throw new AstrodynamicsError(
+      'UNSUPPORTED_MISSION_CLASS',
+      capCheck.reason ?? 'Selected mission class is unsupported at target body.',
+    );
+  }
+
+  const parkAltDep = propulsion.parkingOrbitAltitudeKm ?? 200;
+  const parkAltArr = propulsion.arrivalOrbitAltitudeKm ?? 400;
+  if (
+    !Number.isFinite(parkAltDep) ||
+    parkAltDep < 0 ||
+    !Number.isFinite(parkAltArr) ||
+    parkAltArr < 0
+  ) {
+    throw new AstrodynamicsError(
+      'INVALID_INPUT',
+      'Parking/arrival orbit altitudes must be finite and >= 0.',
+    );
   }
 
   const dtDays = (arrivalEpoch.getTime() - departureEpoch.getTime()) / 86_400_000;
   if (!Number.isFinite(dtDays) || dtDays <= 10) {
-    throw new Error('Arrival epoch must be at least 10 days after departure epoch.');
+    throw new AstrodynamicsError(
+      'INVALID_INPUT',
+      'Arrival epoch must be at least 10 days after departure epoch.',
+    );
   }
   const dtSeconds = dtDays * SECONDS_PER_DAY;
 
@@ -549,30 +686,44 @@ export function computeLambertMissionTransfer(
   const r2Km: Vector3 = { x: r2Au.x * AU_KM, y: r2Au.y * AU_KM, z: r2Au.z * AU_KM };
 
   const lambert = solveLambertUniversalKm(r1Km, r2Km, dtSeconds, GM_KM3_S2.sun, true);
+  if (
+    !lambert.converged ||
+    !Number.isFinite(lambert.residualAu) ||
+    !Number.isFinite(lambert.v1KmS.x) ||
+    !Number.isFinite(lambert.v2KmS.x)
+  ) {
+    throw new AstrodynamicsError(
+      'UNCONVERGED_TRAJECTORY',
+      `Lambert solver failed to converge within tolerance (residual ${lambert.residualAu.toExponential(2)} AU); adjust departure date or transfer duration.`,
+    );
+  }
+
   const vInfDepKmS = norm(sub(lambert.v1KmS, v1BodyKmS));
   const vInfArrKmS = norm(sub(lambert.v2KmS, v2BodyKmS));
   const c3DepartureKm2S2 = vInfDepKmS * vInfDepKmS;
 
-  // Patched-conic circular parking-orbit burns (defaults: 200 km Earth park, 400 km target park)
-  const rDepBody =
-    dep.physical.equatorialRadiusKm.status === 'available'
-      ? dep.physical.equatorialRadiusKm.value
-      : 6378;
-  const muDep =
-    dep.physical.gmKm3S2.status === 'available' ? dep.physical.gmKm3S2.value : GM_KM3_S2.earth;
-  const rParkDep = rDepBody + (propulsion.parkingOrbitAltitudeKm ?? 200);
+  const rDepBody = requireBodyAvailableMetric(
+    dep.physical.equatorialRadiusKm,
+    dep.name,
+    'equatorialRadiusKm',
+  );
+  const muDep = requireBodyAvailableMetric(dep.physical.gmKm3S2, dep.name, 'gmKm3S2');
+  const rParkDep = rDepBody + parkAltDep;
   const deltaVParkingDepKmS =
     Math.sqrt(vInfDepKmS * vInfDepKmS + (2 * muDep) / rParkDep) - Math.sqrt(muDep / rParkDep);
 
-  const rArrBody =
-    arr.physical.equatorialRadiusKm.status === 'available'
-      ? arr.physical.equatorialRadiusKm.value
-      : 3396;
-  const muArr =
-    arr.physical.gmKm3S2.status === 'available' ? arr.physical.gmKm3S2.value : GM_KM3_S2.mars;
-  const rParkArr = rArrBody + (propulsion.arrivalOrbitAltitudeKm ?? 400);
-  const deltaVCaptureArrKmS =
-    Math.sqrt(vInfArrKmS * vInfArrKmS + (2 * muArr) / rParkArr) - Math.sqrt(muArr / rParkArr);
+  let deltaVCaptureArrKmS = 0;
+  if (missionClass !== 'flyby') {
+    const rArrBody = requireBodyAvailableMetric(
+      arr.physical.equatorialRadiusKm,
+      arr.name,
+      'equatorialRadiusKm',
+    );
+    const muArr = requireBodyAvailableMetric(arr.physical.gmKm3S2, arr.name, 'gmKm3S2');
+    const rParkArr = rArrBody + parkAltArr;
+    deltaVCaptureArrKmS =
+      Math.sqrt(vInfArrKmS * vInfArrKmS + (2 * muArr) / rParkArr) - Math.sqrt(muArr / rParkArr);
+  }
 
   const totalPatchedConicDeltaVKmS = deltaVParkingDepKmS + deltaVCaptureArrKmS;
   const { propellantMassKg, wetMassKg } = computeTsiolkovskyMass(
@@ -625,7 +776,9 @@ export function computeLambertMissionTransfer(
     trajectoryEclipticAu,
     assumptions: [
       'Patched-conic two-body heliocentric transfer between planetary centre positions from Astronomy Engine.',
-      `Circular parking orbits assumed (${propulsion.parkingOrbitAltitudeKm ?? 200} km departure, ${propulsion.arrivalOrbitAltitudeKm ?? 400} km arrival).`,
+      missionClass === 'flyby'
+        ? `Hyperbolic flyby (zero arrival capture burn; departure ${parkAltDep} km circular orbit).`
+        : `Circular parking orbits assumed (${parkAltDep} km departure, ${parkAltArr} km arrival).`,
       'Impulsive chemical/nuclear manoeuvres (zero finite-burn gravity loss).',
     ],
     omittedPhysics: [
@@ -635,4 +788,31 @@ export function computeLambertMissionTransfer(
     disclaimer:
       'Preliminary research & trade-study trajectory only — NOT certified operational spacecraft flight navigation.',
   };
+}
+
+/**
+ * Selects a contextual YYYY-MM-DD departure date rather than a fixed stale calendar constant:
+ * picks next Hohmann aligned window within 3 years if defined, otherwise referenceEpoch + 30 days.
+ */
+export function getContextualDefaultDepartureDate(
+  departureBodyId: string,
+  destinationBodyId: string,
+  referenceEpoch = new Date(),
+): string {
+  try {
+    const h = computeHohmannTransfer(departureBodyId, destinationBodyId, referenceEpoch, {
+      ispSeconds: 380,
+      dryMassKg: 25000,
+    });
+    if (h.nextAlignedDepartureUtc) {
+      const diffDays =
+        (Date.parse(h.nextAlignedDepartureUtc) - referenceEpoch.getTime()) / 86_400_000;
+      if (diffDays >= 0 && diffDays <= 1095) {
+        return h.nextAlignedDepartureUtc.slice(0, 10);
+      }
+    }
+  } catch {
+    // Fall back to referenceEpoch + 30 days if pair has no Hohmann alignment
+  }
+  return new Date(referenceEpoch.getTime() + 30 * 86_400_000).toISOString().slice(0, 10);
 }

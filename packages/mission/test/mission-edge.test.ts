@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AstrodynamicsError,
   computeHohmannTransfer,
   computeLambertMissionTransfer,
+  computeMarsIceOverburdenSensitivity,
   computeTsiolkovskyMass,
   evaluateHumanSurvivalScenario,
   getMissionEvidenceGraph,
+  getMissionEvidenceGraphStatus,
   propagateKeplerUniversalKm,
   solveLambertUniversalKm,
   traceEvidenceGraphImpact,
@@ -65,9 +68,22 @@ describe('Mission edge branches & error guards', () => {
       ),
     ).toThrow();
 
-    expect(() => computeTsiolkovskyMass(-1, 300, 1000)).toThrow();
-    expect(() => computeTsiolkovskyMass(1, 0, 1000)).toThrow();
-    expect(() => computeTsiolkovskyMass(1, 300, 0)).toThrow();
+    expect(() => computeTsiolkovskyMass(-1, 300, 1000)).toThrow(AstrodynamicsError);
+    expect(() => computeTsiolkovskyMass(1, 0, 1000)).toThrow(AstrodynamicsError);
+    expect(() => computeTsiolkovskyMass(1, 300, 0)).toThrow(AstrodynamicsError);
+    expect(() => computeTsiolkovskyMass(500, 200, 1000)).toThrow(AstrodynamicsError);
+    expect(() =>
+      evaluateHumanSurvivalScenario({
+        destinationBodyId: 'mars',
+        crewSize: 50,
+        missionDurationDays: 100,
+        waterRecyclingEfficiency: 0.9,
+        oxygenRecyclingEfficiency: 0.85,
+        habitatShieldingGcm2: 10,
+      }),
+    ).toThrow(/crewSize/);
+    expect(() => computeMarsIceOverburdenSensitivity(-1)).toThrow();
+    expect(() => computeMarsIceOverburdenSensitivity(Number.NaN)).toThrow();
 
     expect(validateMissionCapability('venus', 'crewed_surface').valid).toBe(false);
     expect(validateMissionCapability('venus', 'robotic_lander').valid).toBe(true);
@@ -90,7 +106,20 @@ describe('Mission edge branches & error guards', () => {
     );
     expect(Number.isFinite(retro.v1KmS.x)).toBe(true);
 
-    const unknownTrace = traceEvidenceGraphImpact(getMissionEvidenceGraph('pluto'), 'nonexistent');
+    expect(getMissionEvidenceGraph('pluto')).toBeNull();
+    expect(getMissionEvidenceGraphStatus('pluto').status).toBe('unavailable');
+    const unknownTrace = traceEvidenceGraphImpact(getMissionEvidenceGraph('mars')!, 'nonexistent');
     expect(unknownTrace.sensitivitySummary).toContain('Node not found');
+
+    // Reject invalid non-finite or unconverged trajectories cleanly
+    expect(() =>
+      computeHohmannTransfer('earth', 'mars', new Date('invalid'), {
+        ispSeconds: 380,
+        dryMassKg: 1000,
+      }),
+    ).toThrow(AstrodynamicsError);
+    expect(() => propagateKeplerUniversalKm(r0, v0, Number.NaN, GM_KM3_S2.sun)).toThrow(
+      AstrodynamicsError,
+    );
   });
 });

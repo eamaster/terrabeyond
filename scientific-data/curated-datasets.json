@@ -1003,5 +1003,121 @@
       "datasetVersion": "live",
       "license": "Public Domain"
     }
+  },
+  {
+    "id": "urn:nasa:pds:mars2020-moxie-o2",
+    "title": "Mars 2020 Perseverance MOXIE In-Situ Atmospheric CO2 Electrolysis Record",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["mars"],
+    "missionIds": ["mars-2020"],
+    "instrumentIds": ["moxie"],
+    "observableQuantities": ["atmospheric_co2_electrolysis", "in_situ_o2_production"],
+    "modality": "in_situ_isru_demonstration",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 1,
+      "unit": "m",
+      "condition": "Point lander/rover operations in Jezero Crater",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA PDS Atmospheres Node / Hecht et al. (2022)",
+        "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/MARS/moxie.html",
+        "attribution": "NASA / JPL-Caltech / MIT",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "2021-04-20T00:00:00Z",
+    "temporalStopUtc": "2023-08-07T00:00:00Z",
+    "spatialCoverageDescription": "Single landing-site traverse in Jezero Crater, Mars (~18.4 N, 77.5 E).",
+    "footprints": [
+      {
+        "id": "mars-jezero-moxie",
+        "targetBodyId": "mars",
+        "regionName": "Jezero Crater Perseverance Rover Traverse",
+        "latMinDeg": 18.2,
+        "latMaxDeg": 18.6,
+        "lonMinDeg": 77.3,
+        "lonMaxDeg": 77.7,
+        "spatialResolutionM": 1,
+        "geometryVerification": "nominal_site_region"
+      }
+    ],
+    "datasetVersion": "MARS2020-MOXIE-V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Completed technology demonstration (16 runs, >122 g O2 produced across Martian seasons).",
+      "validityDomain": "Sub-scale technology demonstration; does not verify continuous multi-kilogram crew-scale dust filtration.",
+      "knownBiasesOrCaveats": [
+        "Seasonal CO2 pressure variation (~6-9 mbar) alters compressor power demand."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA PDS Atmospheres Node (MOXIE)",
+      "sourceUrl": "https://pds-atmospheres.nmsu.edu/data_and_services/atmospheres_data/MARS/moxie.html",
+      "attribution": "NASA / JPL-Caltech / MIT",
+      "datasetIdentifier": "MARS2020-MOXIE-RDR-V1.0",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
+  },
+  {
+    "id": "urn:nasa:pds:apollo-lunar-sample-catalog",
+    "title": "Apollo & Chang'e Returned Lunar Regolith Silicate/Ilmenite Oxygen Composition Catalog",
+    "providerId": "nasa-pds",
+    "targetBodyIds": ["moon"],
+    "missionIds": ["apollo"],
+    "instrumentIds": ["laboratory-assay"],
+    "observableQuantities": ["regolith_elemental_oxygen", "ilmenite_abundance"],
+    "modality": "returned_sample_geochemistry",
+    "processingLevel": "calibrated",
+    "spatialResolutionM": {
+      "status": "available",
+      "value": 1,
+      "unit": "m",
+      "condition": "Returned surface regolith scoop and core samples (Apollo 11-17)",
+      "classification": "observed",
+      "provenance": {
+        "sourceName": "NASA JSC Lunar Sample Compendium / Lunar Sourcebook",
+        "sourceUrl": "https://curator.jsc.nasa.gov/lunar/",
+        "attribution": "NASA JSC / LPI",
+        "license": "Public Domain"
+      }
+    },
+    "temporalStartUtc": "1969-07-20T00:00:00Z",
+    "temporalStopUtc": "1972-12-14T00:00:00Z",
+    "spatialCoverageDescription": "Apollo 11-17 equatorial/mid-latitude sample sites.",
+    "footprints": [
+      {
+        "id": "moon-apollo-sites",
+        "targetBodyId": "moon",
+        "regionName": "Apollo Equatorial & Highland Sample Sites",
+        "latMinDeg": -9,
+        "latMaxDeg": 27,
+        "lonMinDeg": -45,
+        "lonMaxDeg": 31,
+        "spatialResolutionM": 1,
+        "geometryVerification": "nominal_site_region"
+      }
+    ],
+    "datasetVersion": "APOLLO-CURATION-V1",
+    "classification": "observed",
+    "quality": {
+      "processingLevel": "calibrated",
+      "completenessNotes": "Ground-truth laboratory oxygen stoichiometry (~40-45 wt% O bound in silicates/oxides).",
+      "validityDomain": "Equatorial/mid-latitude samples; south polar highland Fe/Ti variation inferred spectroscopically.",
+      "knownBiasesOrCaveats": [
+        "Sample sites lack direct high-latitude (>60 deg) polar highland ground truth."
+      ]
+    },
+    "provenance": {
+      "sourceName": "NASA JSC Astromaterials Research & Exploration Science",
+      "sourceUrl": "https://curator.jsc.nasa.gov/lunar/",
+      "attribution": "NASA JSC / LPI",
+      "datasetIdentifier": "NASA-JSC-LUNAR-SAMPLES",
+      "datasetVersion": "1.0",
+      "license": "Public Domain"
+    }
   }
 ]

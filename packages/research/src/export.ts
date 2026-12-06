@@ -73,11 +73,13 @@ export function buildResearchManifest(input: ResearchExportInput): ResearchResul
 }
 
 function escapeCsvCell(raw: unknown): string {
-  const s = typeof raw === 'string' ? raw : JSON.stringify(raw);
-  if (/[",\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
+  const rawStr = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  // Prevent CSV/spreadsheet formula injection (=, +, -, @, tab, CR) on untrusted strings
+  const neutralized = /^[=+\-@\t\r]/.test(rawStr.trimStart()) ? `'${rawStr}` : rawStr;
+  if (/[",\n\r]/.test(neutralized) || neutralized !== rawStr) {
+    return `"${neutralized.replace(/"/g, '""')}"`;
   }
-  return s;
+  return neutralized;
 }
 
 export function exportResearchPackage(

@@ -1,17 +1,9 @@
-# TerraBeyond Roadmap
+# TerraBeyond Authoritative Product & Scientific Roadmap
 
-## v1.0.0 (Current Release)
-
-- Unified 11-body registry (`Sun`, 8 planets, `Moon`, `Pluto`) with capability guards and full provenance.
-- Lazy-loaded 3D Three.js/R3F Solar System Observatory + automatic 2D Ecliptic Planisphere fallback.
-- `Astronomy Engine` ephemerides benchmarked against 40 JPL Horizons DE441 vectors.
-- Observation-to-Discovery & Next Best Observation Engine with weight sensitivity + OpenLayers Knowledge-Gap Map + Web Worker Change Detection.
-- Interplanetary Travel Lab (Hohmann + synodic windows + 3D Universal-Variable Lambert solver + BVAD consumables + Resource Intelligence + Mission Evidence Graph).
-- Comparative Planetary Lab, live/offline PDS & CMR dataset search, IndexedDB notes, reproducible exports, and offline PWA.
-
-## Post-v1.0 Planned Milestones (Only Added After Independent Verification)
-
-- **Natural Satellite Systems:** Galilean moons (Europa, Ganymede, Io, Callisto) and Saturnian moons (Titan, Enceladus) using verified JPL/NAIF satellite ephemerides.
-- **Small-Body & NEA Opportunity Module:** Controlled build-time/cached SBDB catalog integration for Mars-crosser and accessible Near-Earth Asteroids.
-- **ESA PSA & JAXA DARTS Adapters:** Contract-tested TAP/PDAP clients once schema fixtures and rate-limit tests pass.
-- **Porkchop Contour Grid Worker:** Web Worker Lambert C3 contour grid generator benchmarked against NASA Trajectory Browser cases.
+- **`v2.1` (Released):** Planetary scientific observatory, 3D/2D solar system ephemerides benchmarked against 40 JPL Horizons DE441 vectors, progressive WebP & live WMTS/WMS imagery (`NASA GIBS`, `Treks`, `USGS`), active observation feeds (`EPIC`, `Helioviewer`, `PDS ODE/OPUS`, `STScI MAST`, `Mars Rovers`), Observation-to-Discovery / Next Best Observation Engine, and dual-origin offline PWA + Cloudflare Free-plan Worker.
+- **`v2.2` (In Progress — Milestone 1):** Scientific correctness and architectural hardening (remove Mars/Earth constant fallbacks, remove unsupported Mars evidence-graph fallback, strict unconverged Lambert rejection, phase-separated radiation & BVAD models, explicit verified-footprint vs approximate-region discrimination, CSV formula injection protection, and error transparency).
+- **`v3.0` (In Progress — Milestone 2):** Conceptual spacecraft engineering platform with versioned technology & component catalogues (`NASA`/`ESA` provenance), modular 3D/2D spacecraft assembly, canonical mass ledger, power/energy budgets, explicit mission phases, and trajectory playback synchronization.
+- **`v3.1` (In Progress — Milestone 3):** Integrated time-dependent spacecraft subsystem simulation inside a cancellable browser Web Worker with revision locking, thermal/comms/navigation subsystem models, and IndexedDB `v2 -> v3` migration.
+- **`v3.2` (In Progress — Milestone 4):** Observation-driven spacecraft design engine connecting verified environmental uncertainties to subsystem constraints, deterministic parameter sensitivity sweeps, failure/contingency lab, Pareto design-alternative comparison, and reproducible simulation manifests.
+- **`v3.3` (Future):** Independently validated continuous low-thrust electric propulsion propagation and higher-fidelity thermal/attitude dynamics benchmarked against GMAT/Basilisk reference solutions.
+- **`v4.0` (Future):** Academic research release prepared for archived DOI publication and external planetary-science / aerospace peer review (not yet claimed or completed).

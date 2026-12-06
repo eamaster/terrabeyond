@@ -7,7 +7,11 @@
  * - JPL DE440 / DE441 Planetary and Lunar Ephemerides (Park et al., 2021, AJ 161:105)
  */
 
-export const ENGINE_VERSION = '2.1.0';
+export const ENGINE_VERSION = '2.2.0';
+export const CATALOG_VERSION = '1.0.0';
+
+/** CODATA 2022 Stefan-Boltzmann constant (W m^-2 K^-4). */
+export const STEFAN_BOLTZMANN_W_M2_K4 = 5.670374419e-8;
 
 /** Exact IAU 2012 astronomical unit in metres. */
 export const AU_M = 149_597_870_700;

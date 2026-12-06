@@ -77,7 +77,7 @@ export async function queryEpicEarthObservations(
       spectralBandOrFilter: 'RGB Natural Colour Composite (443/551/680 nm)',
       wavelengthNmOrRange: '443–680 nm',
       observationTimestampUtc: obsIso,
-      publicationTimestampUtc: obsIso,
+      publicationTimestampUtc: null,
       retrievalTimestampUtc,
       freshnessExpiresAtUtc: new Date(Date.now() + 3_600_000).toISOString(),
       processingLevel: 'calibrated',
@@ -98,6 +98,7 @@ export async function queryEpicEarthObservations(
               latMaxDeg: Math.min(90, subLat + 65),
               lonMinDeg: Math.max(-180, subLon - 65),
               lonMaxDeg: Math.min(180, subLon + 65),
+              geometryVerification: 'approximate_viewing_region' as const,
             }
           : null,
       previewImageUrl: previewUrl,
@@ -115,7 +116,6 @@ export async function queryEpicEarthObservations(
         attribution: 'NASA / NOAA DSCOVR EPIC Team',
         datasetIdentifier: item.identifier,
         datasetVersion: item.version,
-        publicationDate: obsIso,
         retrievalTimeUtc: retrievalTimestampUtc,
         license: 'Public Domain',
       },
@@ -261,7 +261,7 @@ export async function queryHelioviewerSolarObservations(
         spectralBandOrFilter: meta.name,
         wavelengthNmOrRange: ch.wavelength,
         observationTimestampUtc: obsIso,
-        publicationTimestampUtc: obsIso,
+        publicationTimestampUtc: null,
         retrievalTimestampUtc,
         freshnessExpiresAtUtc: new Date(Date.now() + 900_000).toISOString(),
         processingLevel: 'derived',
@@ -286,7 +286,6 @@ export async function queryHelioviewerSolarObservations(
           sourceUrl: closestUrl,
           attribution: 'NASA SDO / ESA & NASA SOHO / Helioviewer Project',
           datasetIdentifier: String(meta.id),
-          publicationDate: obsIso,
           retrievalTimeUtc: retrievalTimestampUtc,
           license: 'Public Domain',
         },
@@ -447,6 +446,7 @@ export async function queryOdePlanetaryProducts(
           lonMinDeg: Math.max(-180, Math.min(360, minLon!)),
           lonMaxDeg: Math.max(-180, Math.min(360, maxLon!)),
           spatialResolutionM: mapScale && mapScale > 0 ? mapScale : undefined,
+          geometryVerification: 'verified_calibrated_footprint' as const,
         }
       : null;
 
@@ -831,6 +831,7 @@ export async function queryMarsRoverObservations(
         latMaxDeg: rover === 'perseverance' ? 18.6 : -4.4,
         lonMinDeg: rover === 'perseverance' ? 77.3 : 137.2,
         lonMaxDeg: rover === 'perseverance' ? 77.7 : 137.6,
+        geometryVerification: 'nominal_site_region' as const,
       },
       previewImageUrl: preview && preview.startsWith('https://') ? preview : null,
       thumbnailImageUrl: thumb && thumb.startsWith('https://') ? thumb : null,

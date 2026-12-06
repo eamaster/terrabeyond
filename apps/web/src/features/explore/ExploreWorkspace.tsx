@@ -10,7 +10,8 @@ import {
   computeLambertMissionTransfer,
   computeMarsIceOverburdenSensitivity,
   evaluateHumanSurvivalScenario,
-  getMissionEvidenceGraph,
+  getContextualDefaultDepartureDate,
+  getMissionEvidenceGraphStatus,
   getResourcesForBody,
   traceEvidenceGraphImpact,
   validateMissionCapability,
@@ -36,7 +37,9 @@ export function ExploreWorkspace() {
 
   const [departureId, setDepartureId] = useState('earth');
   const [destinationId, setDestinationId] = useState(initialDest);
-  const [departureDate, setDepartureDate] = useState('2026-11-01');
+  const [departureDate, setDepartureDate] = useState(() =>
+    getContextualDefaultDepartureDate('earth', initialDest),
+  );
   const [tofDays, setTofDays] = useState(210);
   const [missionType, setMissionType] = useState<
     'flyby' | 'orbiter' | 'crewed_surface' | 'robotic_lander'
@@ -45,6 +48,10 @@ export function ExploreWorkspace() {
   const [ispSeconds, setIspSeconds] = useState(380);
   const [dryMassKg, setDryMassKg] = useState(28000);
   const [waterRecycle, setWaterRecycle] = useState(0.94);
+  const [oxygenRecycle, setOxygenRecycle] = useState(0.85);
+  const [shieldingGcm2, setShieldingGcm2] = useState(20);
+  const [surfaceStayDays, setSurfaceStayDays] = useState(400);
+  const [orbitalStayDays, setOrbitalStayDays] = useState(30);
   const [overburdenM, setOverburdenM] = useState(5);
   const [selectedNodeId, setSelectedNodeId] = useState('unc-overburden-depth');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -61,49 +68,98 @@ export function ExploreWorkspace() {
     [depEpoch, tofDays],
   );
 
-  const hohmann = useMemo(() => {
+  const hohmannEval = useMemo(() => {
     try {
-      return computeHohmannTransfer(departureId, destinationId, depEpoch, {
-        ispSeconds,
-        dryMassKg,
-      });
-    } catch {
-      return null;
+      return {
+        result: computeHohmannTransfer(departureId, destinationId, depEpoch, {
+          ispSeconds,
+          dryMassKg,
+          missionClass: missionType,
+        }),
+        error: null as string | null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to compute Hohmann transfer.',
+      };
     }
-  }, [departureId, destinationId, depEpoch, ispSeconds, dryMassKg]);
+  }, [departureId, destinationId, depEpoch, ispSeconds, dryMassKg, missionType]);
 
-  const lambert = useMemo(() => {
-    if (isCislunar) return null;
+  const hohmann = hohmannEval.result;
+
+  const lambertEval = useMemo(() => {
+    if (isCislunar) return { result: null, error: null as string | null };
     try {
-      return computeLambertMissionTransfer(departureId, destinationId, depEpoch, arrEpoch, {
-        ispSeconds,
-        dryMassKg,
-      });
-    } catch {
-      return null;
+      return {
+        result: computeLambertMissionTransfer(departureId, destinationId, depEpoch, arrEpoch, {
+          ispSeconds,
+          dryMassKg,
+          missionClass: missionType,
+        }),
+        error: null as string | null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Unable to solve Lambert trajectory.',
+      };
     }
-  }, [departureId, destinationId, depEpoch, arrEpoch, ispSeconds, dryMassKg, isCislunar]);
+  }, [
+    departureId,
+    destinationId,
+    depEpoch,
+    arrEpoch,
+    ispSeconds,
+    dryMassKg,
+    isCislunar,
+    missionType,
+  ]);
 
-  const survival = useMemo(
-    () =>
-      evaluateHumanSurvivalScenario({
-        destinationBodyId: destinationId,
-        crewSize,
-        missionDurationDays: tofDays + (missionType === 'crewed_surface' ? 400 : 30),
-        waterRecyclingEfficiency: waterRecycle,
-        oxygenRecyclingEfficiency: 0.85,
-        habitatShieldingGcm2: 20,
-      }),
-    [destinationId, crewSize, tofDays, missionType, waterRecycle],
-  );
+  const lambert = lambertEval.result;
+  const trajectoryError = isCislunar ? hohmannEval.error : (lambertEval.error ?? hohmannEval.error);
+
+  const phaseDurations = useMemo(() => {
+    const outbound = isCislunar ? Math.max(3, Math.round(hohmann?.transferTimeDays ?? 5)) : tofDays;
+    return {
+      outboundTransitDays: outbound,
+      orbitalStayDays: missionType === 'flyby' ? 0 : orbitalStayDays,
+      surfaceStayDays:
+        missionType === 'crewed_surface' || missionType === 'robotic_lander' ? surfaceStayDays : 0,
+      returnTransitDays: missionType === 'crewed_surface' ? outbound : 0,
+    };
+  }, [isCislunar, hohmann, tofDays, missionType, orbitalStayDays, surfaceStayDays]);
+
+  const survival = useMemo(() => {
+    try {
+      return {
+        result: evaluateHumanSurvivalScenario({
+          destinationBodyId: destinationId,
+          crewSize,
+          phaseDurations,
+          waterRecyclingEfficiency: waterRecycle,
+          oxygenRecyclingEfficiency: oxygenRecycle,
+          habitatShieldingGcm2: shieldingGcm2,
+        }),
+        error: null as string | null,
+      };
+    } catch (err) {
+      return {
+        result: null,
+        error: err instanceof Error ? err.message : 'Invalid life-support parameter.',
+      };
+    }
+  }, [destinationId, crewSize, phaseDurations, waterRecycle, oxygenRecycle, shieldingGcm2]);
 
   const resources = useMemo(() => getResourcesForBody(destinationId), [destinationId]);
-  const graph = useMemo(() => getMissionEvidenceGraph(destinationId), [destinationId]);
-  const activeNode =
-    graph.nodes.find((n) => n.id === selectedNodeId) ?? graph.nodes[1] ?? graph.nodes[0]!;
+  const graphStatus = useMemo(() => getMissionEvidenceGraphStatus(destinationId), [destinationId]);
+  const graph = graphStatus.status === 'available' ? graphStatus.graph : null;
+  const activeNode = graph
+    ? (graph.nodes.find((n) => n.id === selectedNodeId) ?? graph.nodes[1] ?? graph.nodes[0]!)
+    : null;
   const graphTrace = useMemo(
-    () => traceEvidenceGraphImpact(graph, activeNode.id),
-    [graph, activeNode.id],
+    () => (graph && activeNode ? traceEvidenceGraphImpact(graph, activeNode.id) : null),
+    [graph, activeNode],
   );
   const overburdenSens = useMemo(
     () => computeMarsIceOverburdenSensitivity(overburdenM),
@@ -311,6 +367,74 @@ export function ExploreWorkspace() {
                   className="mt-1 w-full rounded border border-slate-300 bg-transparent px-2 py-1 font-mono dark:border-slate-700"
                 />
               </label>
+              <label>
+                <span className="block text-slate-600 dark:text-slate-400">O₂ Loop Closure</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={0.95}
+                  step={0.01}
+                  value={oxygenRecycle}
+                  onChange={(e) =>
+                    setOxygenRecycle(Math.min(0.95, Math.max(0, Number(e.target.value))))
+                  }
+                  className="mt-1 w-full rounded border border-slate-300 bg-transparent px-2 py-1 font-mono dark:border-slate-700"
+                />
+              </label>
+              <label>
+                <span className="block text-slate-600 dark:text-slate-400">
+                  Al Shielding (g/cm²)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={shieldingGcm2}
+                  onChange={(e) =>
+                    setShieldingGcm2(Math.min(100, Math.max(0, Number(e.target.value))))
+                  }
+                  className="mt-1 w-full rounded border border-slate-300 bg-transparent px-2 py-1 font-mono dark:border-slate-700"
+                />
+              </label>
+              <label>
+                <span className="block text-slate-600 dark:text-slate-400">
+                  Orbital Stay (days)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1500}
+                  step={5}
+                  value={orbitalStayDays}
+                  onChange={(e) => setOrbitalStayDays(Math.max(0, Number(e.target.value)))}
+                  className="mt-1 w-full rounded border border-slate-300 bg-transparent px-2 py-1 font-mono dark:border-slate-700"
+                />
+              </label>
+              <label>
+                <span className="block text-slate-600 dark:text-slate-400">
+                  Surface Stay (days)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1500}
+                  step={10}
+                  value={surfaceStayDays}
+                  onChange={(e) => setSurfaceStayDays(Math.max(0, Number(e.target.value)))}
+                  className="mt-1 w-full rounded border border-slate-300 bg-transparent px-2 py-1 font-mono dark:border-slate-700"
+                />
+              </label>
+            </div>
+          ) : null}
+
+          {trajectoryError ? (
+            <div
+              role="alert"
+              className="rounded border border-rose-500/50 bg-rose-500/10 p-2.5 text-xs text-rose-700 dark:text-rose-200"
+              data-testid="trajectory-error-banner"
+            >
+              {trajectoryError}
             </div>
           ) : null}
 
@@ -442,53 +566,69 @@ export function ExploreWorkspace() {
           className="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900/60"
           data-testid="mission-evidence-graph"
         >
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            Mission Evidence Graph: {graph.title}
-          </h2>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Select any node to trace upstream scientific observations and downstream engineering
-            constraints.
-          </p>
+          {graph && activeNode && graphTrace ? (
+            <>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Mission Evidence Graph: {graph.title}
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                Select any node to trace upstream scientific observations and downstream engineering
+                constraints.
+              </p>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {graph.nodes.map((node) => {
-              const isFocus = node.id === activeNode.id;
-              const isInPath = graphTrace.criticalPathIds.includes(node.id);
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => setSelectedNodeId(node.id)}
-                  className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
-                    isFocus
-                      ? 'border-sky-500 bg-sky-500/20 font-semibold'
-                      : isInPath
-                        ? 'border-sky-500/40 bg-sky-500/5'
-                        : 'border-slate-200 opacity-65 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                    {node.kind.replace(/_/g, ' ')}
-                  </div>
-                  <div>{node.label}</div>
-                </button>
-              );
-            })}
-          </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {graph.nodes.map((node) => {
+                  const isFocus = node.id === activeNode.id;
+                  const isInPath = graphTrace.criticalPathIds.includes(node.id);
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => setSelectedNodeId(node.id)}
+                      className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        isFocus
+                          ? 'border-sky-500 bg-sky-500/20 font-semibold'
+                          : isInPath
+                            ? 'border-sky-500/40 bg-sky-500/5'
+                            : 'border-slate-200 opacity-65 dark:border-slate-800'
+                      }`}
+                    >
+                      <div className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                        {node.kind.replace(/_/g, ' ')}
+                      </div>
+                      <div>{node.label}</div>
+                    </button>
+                  );
+                })}
+              </div>
 
-          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/60">
-            <div className="font-semibold">{activeNode.label}</div>
-            <p className="mt-1 text-slate-600 dark:text-slate-300">{activeNode.detail}</p>
-            <p className="mt-1 font-mono text-[11px] text-sky-600 dark:text-sky-400">
-              {graphTrace.sensitivitySummary}
-            </p>
-          </div>
+              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950/60">
+                <div className="font-semibold">{activeNode.label}</div>
+                <p className="mt-1 text-slate-600 dark:text-slate-300">{activeNode.detail}</p>
+                <p className="mt-1 font-mono text-[11px] text-sky-600 dark:text-sky-400">
+                  {graphTrace.sensitivitySummary}
+                </p>
+              </div>
+            </>
+          ) : (
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Mission Evidence Graph ({destBody.name})
+              </h2>
+              <p
+                className="mt-2 rounded border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200"
+                data-testid="evidence-graph-unavailable"
+              >
+                {graphStatus.status === 'unavailable' ? graphStatus.reason : 'Unavailable.'}
+              </p>
+            </div>
+          )}
 
           {destinationId === 'mars' ? (
             <div className="mt-3 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">
               <label className="block">
                 <div className="flex justify-between">
-                  <span>Sensitivity: Buried Ice Overburden Depth</span>
+                  <span>Educational Model: Buried Ice Overburden Depth</span>
                   <span className="font-mono font-semibold">
                     {overburdenSens.overburdenDepthM.toFixed(1)} m
                   </span>
@@ -507,6 +647,9 @@ export function ExploreWorkspace() {
                 Extraction Power: {overburdenSens.estimatedExtractionPowerKwe.toFixed(1)} kWe • Est.
                 Mars Solar Array Area: {overburdenSens.requiredSolarArrayAreaM2.toFixed(0)} m²
               </div>
+              <p className="mt-0.5 text-[10px] text-slate-600 dark:text-slate-400">
+                {overburdenSens.disclosure}
+              </p>
             </div>
           ) : null}
         </section>
@@ -516,20 +659,32 @@ export function ExploreWorkspace() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               Human Exploration & Consumables (NASA BVAD)
             </h2>
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-300">
-              {survival.safetyDisclaimer}
-            </p>
-            <div className="mt-2 space-y-1.5 text-xs">
-              {survival.requirements.map((req) => (
-                <div
-                  key={req.parameter}
-                  className="flex flex-col justify-between gap-1 rounded border border-slate-200 px-2.5 py-1.5 sm:flex-row dark:border-slate-800"
-                >
-                  <span className="font-medium">{req.parameter}</span>
-                  <span className="font-mono">{req.valueDisplay}</span>
+            {survival.result ? (
+              <>
+                <div className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                  Phases: Outbound {phaseDurations.outboundTransitDays}d • Orbital{' '}
+                  {phaseDurations.orbitalStayDays}d • Surface {phaseDurations.surfaceStayDays}d •
+                  Return {phaseDurations.returnTransitDays}d (Total{' '}
+                  {survival.result.totalMissionDays}d)
                 </div>
-              ))}
-            </div>
+                <p className="mt-1 text-xs text-amber-600 dark:text-amber-300">
+                  {survival.result.safetyDisclaimer}
+                </p>
+                <div className="mt-2 space-y-1.5 text-xs">
+                  {survival.result.requirements.map((req) => (
+                    <div
+                      key={req.parameter}
+                      className="flex flex-col justify-between gap-1 rounded border border-slate-200 px-2.5 py-1.5 sm:flex-row dark:border-slate-800"
+                    >
+                      <span className="font-medium">{req.parameter}</span>
+                      <span className="font-mono">{req.valueDisplay}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">{survival.error}</p>
+            )}
           </div>
 
           <div

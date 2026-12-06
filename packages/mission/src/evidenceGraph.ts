@@ -218,11 +218,29 @@ export const MISSION_EVIDENCE_GRAPHS: readonly EvidenceGraph[] = [
   },
 ];
 
-export function getMissionEvidenceGraph(bodyId: string): EvidenceGraph {
-  return (
-    MISSION_EVIDENCE_GRAPHS.find((g) => g.bodyId === bodyId.toLowerCase()) ??
-    MISSION_EVIDENCE_GRAPHS[0]!
-  );
+export type EvidenceGraphStatus =
+  | { status: 'available'; graph: EvidenceGraph }
+  | { status: 'unavailable'; bodyId: string; reason: string };
+
+/**
+ * Returns body-specific Mission Evidence Graph, or null if no curated graph exists
+ * (never substitutes Mars's graph onto another planet).
+ */
+export function getMissionEvidenceGraph(bodyId: string): EvidenceGraph | null {
+  return MISSION_EVIDENCE_GRAPHS.find((g) => g.bodyId === bodyId.toLowerCase()) ?? null;
+}
+
+export function getMissionEvidenceGraphStatus(bodyId: string): EvidenceGraphStatus {
+  const norm = bodyId.toLowerCase();
+  const found = getMissionEvidenceGraph(norm);
+  if (found) {
+    return { status: 'available', graph: found };
+  }
+  return {
+    status: 'unavailable',
+    bodyId: norm,
+    reason: `No curated Mission Evidence Graph yet exists for "${norm}" (currently available for: ${MISSION_EVIDENCE_GRAPHS.map((g) => g.bodyId).join(', ')}).`,
+  };
 }
 
 /**
@@ -266,27 +284,39 @@ export function traceEvidenceGraphImpact(
     downstreamNodeIds: Array.from(downstream),
     criticalPathIds,
     sensitivitySummary: focusNode
-      ? `"${focusNode.label}" (sensitivity ${(focusNode.sensitivityWeight * 100).toFixed(0)}%) links ${upstream.size} upstream driver(s) to ${downstream.size} downstream mission constraint(s).`
+      ? `"${focusNode.label}" traces ${upstream.size} upstream driver(s) to ${downstream.size} downstream mission constraint(s) (${criticalPathIds.length} nodes in path).`
       : 'Node not found in evidence graph.',
   };
 }
 
 /**
- * Quantitative overburden-depth sensitivity calculation for Mars ISRU power budget.
+ * Educational overburden-depth scaling model for Mars ISRU extraction power.
+ * Rejects invalid non-finite or out-of-range inputs explicitly instead of clamping silently.
  */
 export function computeMarsIceOverburdenSensitivity(overburdenDepthM: number): {
   overburdenDepthM: number;
   estimatedExtractionPowerKwe: number;
   requiredSolarArrayAreaM2: number;
+  modelClassification: 'educational_conceptual_model';
+  isIndependentlyValidated: false;
+  disclosure: string;
 } {
-  const d = Math.max(0.2, Math.min(25, overburdenDepthM));
-  // Transparent engineering scaling: base 6 kWe process + 2.2 kWe/m thermal/drilling overhead
-  const estimatedExtractionPowerKwe = 6 + d * 2.2;
-  // At Mars ~586 W/m^2 TOA * 0.45 dust/diurnal factor * 0.25 cell efficiency = ~66 W/m^2 avg
+  if (!Number.isFinite(overburdenDepthM) || overburdenDepthM < 0.2 || overburdenDepthM > 25) {
+    throw new Error(
+      `Invalid overburdenDepthM (${overburdenDepthM}): expected finite value within [0.2, 25] m.`,
+    );
+  }
+  // Educational conceptual scaling: 6 kWe process base + 2.2 kWe/m thermal/drilling overhead
+  const estimatedExtractionPowerKwe = 6 + overburdenDepthM * 2.2;
+  // Mars ~586 W/m^2 TOA * 0.45 dust/diurnal factor * 0.25 cell efficiency = ~66 W/m^2 avg
   const requiredSolarArrayAreaM2 = (estimatedExtractionPowerKwe * 1000) / 66;
   return {
-    overburdenDepthM: d,
+    overburdenDepthM,
     estimatedExtractionPowerKwe,
     requiredSolarArrayAreaM2,
+    modelClassification: 'educational_conceptual_model',
+    isIndependentlyValidated: false,
+    disclosure:
+      'Educational scaling model only (not independently validated regolith thermal-conductivity mechanics).',
   };
 }

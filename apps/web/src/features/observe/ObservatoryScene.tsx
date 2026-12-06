@@ -44,6 +44,9 @@ export interface ObservatorySceneProps {
 const textureCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(16);
 const highResCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(4);
 const inFlightLoads = new Map<string, Array<(tex: THREE.Texture) => void>>();
+const DEFAULT_CONTEXTUAL_IMAGERY_DATE = new Date(Date.now() - 2 * 86_400_000)
+  .toISOString()
+  .slice(0, 10);
 
 function loadManagedTexture(
   url: string,
@@ -134,7 +137,10 @@ function PlanetMesh({
     if (bodyId !== 'earth' || !earth3dLayerId) return null;
     const layer = getPlanetaryLayer(earth3dLayerId);
     if (!layer?.globe3dGlobalWmsUrlTemplate) return null;
-    return layer.globe3dGlobalWmsUrlTemplate.replace('{Time}', imageryDateStr || '2026-12-03');
+    return layer.globe3dGlobalWmsUrlTemplate.replace(
+      '{Time}',
+      imageryDateStr || DEFAULT_CONTEXTUAL_IMAGERY_DATE,
+    );
   }, [bodyId, earth3dLayerId, imageryDateStr]);
 
   const useHighRes = (isSelected && focusMode) || Boolean(earthDynamicWmsUrl);
@@ -596,7 +602,7 @@ export default function ObservatoryScene({
   showLabels,
   venusRadarMode = false,
   earth3dLayerId = null,
-  imageryDateStr = '2026-12-03',
+  imageryDateStr = DEFAULT_CONTEXTUAL_IMAGERY_DATE,
   observationFootprints = [],
   trajectoryAu,
   onWebglError,

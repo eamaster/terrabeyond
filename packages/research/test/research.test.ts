@@ -36,6 +36,12 @@ describe('@terrabeyond/research comparison, reproducible exports, and AI safety'
     );
     expect(exportResearchPackage(base, 'csv').content).toContain('deterministicInputHash');
     expect(exportResearchPackage(base, 'markdown').content).toContain('# TerraBeyond');
+
+    const csvInject = exportResearchPackage(
+      { ...base, researchQuestion: '=cmd|"/C calc"!A0' },
+      'csv',
+    ).content;
+    expect(csvInject).toContain('"\'=cmd|');
   });
 
   it('sanitizes prompt injection and strips hallucinated AI citations', () => {
