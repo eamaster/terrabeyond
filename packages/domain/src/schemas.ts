@@ -505,7 +505,7 @@ export const TechnologyGapSchema = z.object({
 });
 export type TechnologyGap = z.infer<typeof TechnologyGapSchema>;
 
-export const MissionScenarioSchema = z.object({
+export const LegacyMissionScenarioSchema = z.object({
   id: z.string().min(1),
   departureBodyId: z.string().min(1),
   destinationBodyId: z.string().min(1),
@@ -525,7 +525,7 @@ export const MissionScenarioSchema = z.object({
   omittedPhysics: z.array(z.string().min(1)).min(1),
   disclaimer: z.string().min(1),
 });
-export type MissionScenario = z.infer<typeof MissionScenarioSchema>;
+export type LegacyMissionScenario = z.infer<typeof LegacyMissionScenarioSchema>;
 
 export const ResearchResultSchema = z.object({
   schemaVersion: z.literal('1.0.0'),

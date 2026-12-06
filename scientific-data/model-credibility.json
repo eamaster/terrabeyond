@@ -1,0 +1,102 @@
+[
+  {
+    "modelId": "terrabeyond-ephemeris-astro",
+    "modelVersion": "2.2.0",
+    "intendedUse": "Real-time heliocentric, geocentric, and topocentric planetary state calculations across 1700–2200 UTC.",
+    "mathematicalFormulation": "Astronomy Engine VSOP87/ELP2000-82B + JPL DE405 outer planet fit rotated to ECLIPJ2000.",
+    "parameterSources": ["NASA/JPL DE440/DE441", "CODATA 2022", "IAU 2012 B2"],
+    "verificationStatus": "verified_analytical_and_unit",
+    "independentValidationStatus": "benchmarked_against_external_reference",
+    "benchmarkSummary": "Benchmarked against 40 NASA/JPL Horizons DE441 vectors: max angle err 0.2945 arcmin, max relative distance err 6.003e-5.",
+    "numericalUncertainty": "< 0.3 arcmin planetary direction across 2000-2033 test epochs.",
+    "scientificUncertainty": "Analytical planetary perturbation truncation; omits Shapiro delay and DSN spacecraft orbit-determination solutions.",
+    "validityDomain": "Sun, Earth, Moon, 8 planets, Pluto between 1700-01-01 and 2200-01-01 UTC.",
+    "unsupportedApplications": [
+      "Operational spacecraft navigation",
+      "Deep Space Network pointing",
+      "Entry/descent targeting"
+    ],
+    "knownLimitations": [
+      "Earth-Moon barycentre offsets and relativistic light-time bending omitted."
+    ],
+    "formalComplianceClaim": "unaccredited_open_source_research_software"
+  },
+  {
+    "modelId": "terrabeyond-patched-conic-astrodynamics",
+    "modelVersion": "3.0.0",
+    "intendedUse": "Preliminary two-body Hohmann, synodic alignment, and universal-variable 3D Keplerian Lambert transfer trade studies.",
+    "mathematicalFormulation": "Universal-variable Stumpff C(z)/S(z) Lambert solver verified by forward Kepler propagation + patched circular V_inf burns + Tsiolkovsky rocket equation.",
+    "parameterSources": [
+      "IAU 2015 GM_KM3_S2",
+      "Standard gravity 9.80665 m/s^2",
+      "Bate, Mueller & White / Vallado formulations"
+    ],
+    "verificationStatus": "verified_analytical_and_unit",
+    "independentValidationStatus": "partially_benchmarked",
+    "benchmarkSummary": "Verified against independent analytical Earth-Mars/Venus/Jupiter/Moon Hohmann solutions and forward Kepler endpoint propagation (< 1e-4 AU residual).",
+    "numericalUncertainty": "Endpoint propagation position residual < 1e-4 AU (converged cases rejected otherwise).",
+    "scientificUncertainty": "Assumes zero finite-burn gravity losses, impulsive manoeuvres, circular parking orbits, and zero third-body/SRP perturbations.",
+    "validityDomain": "Distinct solar-system pairs for chemical or impulsive ballistic concepts (plus circular LEO-lunar patched Hohmann); flyby vs capture distinguished.",
+    "unsupportedApplications": [
+      "Continuous low-thrust electric propulsion flight times",
+      "Entry/descent/landing",
+      "Multi-body gravity assists"
+    ],
+    "knownLimitations": [
+      "Near-180 deg coplanar opposition transfers represent a classic two-body Lambert singularity."
+    ],
+    "formalComplianceClaim": "unaccredited_open_source_research_software"
+  },
+  {
+    "modelId": "terrabeyond-systems-mass-power-thermal",
+    "modelVersion": "3.0.0",
+    "intendedUse": "Preliminary spacecraft conceptual sizing: canonical mass ledger, inverse-square solar generation, energy storage balance, Stefan-Boltzmann radiator balance, and vacuum FSPL link delay.",
+    "mathematicalFormulation": "Conservation mass sum, P_solar = G_sc / r_AU^2 * A * eta * cos(theta) * loss_factors, E_batt cycle balance, Q_rad = eps * sigma * A * T^4, FSPL = (4*pi*d/lambda)^2.",
+    "parameterSources": [
+      "IAU TSI 1361 W/m^2",
+      "CODATA 2022 Stefan-Boltzmann sigma = 5.670374419e-8 W/m^2/K^4",
+      "NASA/TP-2015-218570 BVAD"
+    ],
+    "verificationStatus": "verified_analytical_and_unit",
+    "independentValidationStatus": "partially_benchmarked",
+    "benchmarkSummary": "Analytically cross-checked on conservation invariants, inverse-square solar scaling (Mars/Jupiter), and radiative rejection bounds.",
+    "numericalUncertainty": "Euler phase-timestep discretization error on battery/consumables over <= 360 simulation steps.",
+    "scientificUncertainty": "Component specs are conceptual engineering assumptions; simplified solar absorbed heat & steady-state radiator temperature omit orbital beta-angle transients.",
+    "validityDomain": "Preliminary trade studies in 0.35 AU to 40 AU solar environment with conceptual subsystems.",
+    "unsupportedApplications": [
+      "Flight structural FEA",
+      "Detail thermal node verification",
+      "Atmospheric aerothermal heating",
+      "Hardware flight readiness signoff"
+    ],
+    "knownLimitations": [
+      "Cannot evaluate finite-element launch loads, plume impingement, or DSN scheduling availability."
+    ],
+    "formalComplianceClaim": "unaccredited_open_source_research_software"
+  },
+  {
+    "modelId": "terrabeyond-human-bvad-radiation",
+    "modelVersion": "2.2.0",
+    "intendedUse": "Phase-separated crew consumables sizing and chronic GCR order-of-magnitude dose estimates.",
+    "mathematicalFormulation": "NASA BVAD per-crew-member metabolic mass rates across transit/orbital/surface phases + MSL RAD / LRO CRaTER chronic GCR rates.",
+    "parameterSources": [
+      "NASA/TP-2015-218570 (BVAD)",
+      "Zeitlin et al. 2013 Science (MSL RAD)",
+      "Hassler et al. 2014 Science",
+      "Zhang et al. 2020 Sci. Adv."
+    ],
+    "verificationStatus": "verified_regression",
+    "independentValidationStatus": "unvalidated_conceptual_model",
+    "benchmarkSummary": "Exact metabolic arithmetic checks; radiation estimates explicitly return null for Jovian/Saturnian belts and unmeasured planetary surfaces.",
+    "numericalUncertainty": "Deterministic phase arithmetic (roundoff < 1e-6).",
+    "scientificUncertainty": "Omits Solar Particle Event acute storms, secondary neutron fragmentation uncertainty, partial-gravity physiology, and ECLSS hardware MTBF.",
+    "validityDomain": "Crew sizes 1-24, valid physical loop closures (water <= 98%, O2 <= 95%).",
+    "unsupportedApplications": [
+      "Astronaut health certification",
+      "Mission safety approval",
+      "Survival probability forecasting"
+    ],
+    "knownLimitations": ["Never declares any habitat safe or outputs survival percentages."],
+    "formalComplianceClaim": "unaccredited_open_source_research_software"
+  }
+]

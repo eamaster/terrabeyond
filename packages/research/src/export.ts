@@ -72,7 +72,7 @@ export function buildResearchManifest(input: ResearchExportInput): ResearchResul
   });
 }
 
-function escapeCsvCell(raw: unknown): string {
+export function escapeCsvCell(raw: unknown): string {
   const rawStr = typeof raw === 'string' ? raw : JSON.stringify(raw);
   // Prevent CSV/spreadsheet formula injection (=, +, -, @, tab, CR) on untrusted strings
   const neutralized = /^[=+\-@\t\r]/.test(rawStr.trimStart()) ? `'${rawStr}` : rawStr;
