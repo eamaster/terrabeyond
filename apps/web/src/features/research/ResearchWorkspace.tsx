@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ALL_CELESTIAL_BODIES, type ScientificDataset } from '@terrabeyond/domain';
+import {
+  ALL_CELESTIAL_BODIES,
+  getLayersForBody,
+  type ScientificDataset,
+} from '@terrabeyond/domain';
 import {
   COMPARISON_METRICS,
   compareCelestialBodies,
@@ -7,21 +11,26 @@ import {
   type ExportFormat,
 } from '@terrabeyond/research';
 import { CURATED_DATASETS, PROVIDER_CAPABILITIES } from '@terrabeyond/providers';
-import { ClassificationBadge, formatQuantifiedValueText } from '@terrabeyond/ui';
+import { ClassificationBadge, FreshnessBadge, formatQuantifiedValueText } from '@terrabeyond/ui';
 import { useObservatory } from '../../state/observatoryContext.js';
 import { simulationClock } from '../../state/simulationClock.js';
+import { resolvePublicAssetUrl } from '../../services/assetUrl.js';
 import { fetchScientificDatasets } from '../../services/apiClient.js';
 import {
   clearOfflineCaches,
   deleteResearchNote,
+  deleteSavedObservation,
   estimateStorageUsage,
   listResearchNotes,
+  listSavedObservations,
   saveResearchNote,
   type ResearchNoteRecord,
+  type SavedObservationRecord,
 } from '../../services/storage.js';
 
 export function ResearchWorkspace() {
-  const { selectedBodyId, comparisonBodyIds, setComparisonBodyIds } = useObservatory();
+  const { selectedBodyId, comparisonBodyIds, setComparisonBodyIds, liveObservations } =
+    useObservatory();
 
   const [query, setQuery] = useState('');
   const [filterBody, setFilterBody] = useState<string>(
@@ -30,12 +39,12 @@ export function ResearchWorkspace() {
   const [searchState, setSearchState] = useState<{
     status: string;
     notice: string | null;
-    totalLiveHits: number;
+    totalLiveHits: number | null;
     datasets: ScientificDataset[];
   }>({
     status: 'bundled_only',
     notice: null,
-    totalLiveHits: 0,
+    totalLiveHits: null,
     datasets: [...CURATED_DATASETS],
   });
 
@@ -44,6 +53,7 @@ export function ResearchWorkspace() {
   );
 
   const [notes, setNotes] = useState<ResearchNoteRecord[]>([]);
+  const [savedObs, setSavedObs] = useState<SavedObservationRecord[]>([]);
   const [noteTitle, setNoteTitle] = useState('');
   const [noteBody, setNoteBody] = useState('');
   const [storageInfo, setStorageInfo] = useState<{
@@ -83,6 +93,7 @@ export function ResearchWorkspace() {
 
   useEffect(() => {
     void listResearchNotes().then(setNotes);
+    void listSavedObservations().then(setSavedObs);
     void estimateStorageUsage().then(setStorageInfo);
   }, []);
 
@@ -122,23 +133,39 @@ export function ResearchWorkspace() {
     setNotes(await listResearchNotes());
   };
 
+  const handleDeleteSavedObs = async (id: string) => {
+    await deleteSavedObservation(id);
+    setSavedObs(await listSavedObservations());
+  };
+
   const handleExport = (format: ExportFormat) => {
+    const activeLayerIds = Array.from(
+      new Set(comparisonBodyIds.flatMap((id) => getLayersForBody(id).map((l) => l.id))),
+    );
     const pkg = exportResearchPackage(
       {
         generatedAtUtc: new Date().toISOString(),
         calculationEpochUtc: simulationClock.getEpochDate().toISOString(),
         selectedBodyIds: comparisonBodyIds,
         researchQuestion: customQuestion,
-        referenceFrames: ['J2000 Ecliptic (ECLIPJ2000)', 'ICRF / EQJ'],
+        referenceFrames: [
+          'J2000 Ecliptic (ECLIPJ2000)',
+          'ICRF / EQJ',
+          'IAU Planetary Body-Fixed (WGS84 / IAU_MARS_2000 / MOON_ME)',
+        ],
         datasets: searchState.datasets.slice(0, 6).map((d) => ({
           id: d.id,
           version: d.datasetVersion,
           sourceUrl: d.provenance.sourceUrl,
         })),
         parameters: {
+          engineVersion: '2.1.0',
           comparisonBodyIds,
           filterBody: filterBody || 'all',
           searchQuery: query,
+          activeLayerIds,
+          activeObservationIds: liveObservations.slice(0, 8).map((o) => o.id),
+          savedObservationIds: savedObs.map((s) => s.id),
         },
         assumptions: [
           'Gas/ice giant properties reported at 1-bar atmospheric pressure level; solid-surface pressure marked Not Applicable.',
@@ -149,6 +176,7 @@ export function ResearchWorkspace() {
         results: {
           comparedMetricsCount: COMPARISON_METRICS.length,
           datasetMatchesReturned: searchState.datasets.length,
+          savedOfflineObservationsCount: savedObs.length,
         },
       },
       format,
@@ -170,7 +198,8 @@ export function ResearchWorkspace() {
     try {
       const targets = comparisonBodyIds
         .map((id) => ALL_CELESTIAL_BODIES.find((b) => b.id === id)?.rendering.highResTexturePath)
-        .filter((p): p is string => Boolean(p));
+        .filter((p): p is string => Boolean(p))
+        .map((p) => resolvePublicAssetUrl(p));
       await Promise.all(targets.map((url) => fetch(url)));
       setPrefetchMessage(
         `Cached ${targets.length} high-resolution textures for offline inspection.`,
@@ -340,9 +369,9 @@ export function ResearchWorkspace() {
             </h2>
             <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
               Mode: {searchState.status}{' '}
-              {searchState.totalLiveHits
-                ? `(${searchState.totalLiveHits.toLocaleString()} PDS hits)`
-                : ''}
+              {searchState.totalLiveHits !== null
+                ? `(${searchState.totalLiveHits.toLocaleString()} archive hits)`
+                : '(archive count unindexed)'}
             </span>
           </div>
 
@@ -498,10 +527,49 @@ export function ResearchWorkspace() {
 
             <div className="mt-3 border-t border-slate-200 pt-2 dark:border-slate-800">
               <div className="mb-1 font-semibold text-slate-600 dark:text-slate-400">
+                Saved Offline Observations ({savedObs.length})
+              </div>
+              {savedObs.length === 0 ? (
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Save any image from Observe → Latest Observations for offline inspection.
+                </p>
+              ) : (
+                <ul className="space-y-1.5 text-[11px]">
+                  {savedObs.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-start justify-between gap-2 rounded border border-slate-200 p-2 dark:border-slate-800"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold">{item.product.title}</div>
+                        <div className="font-mono text-[10px] text-slate-600 dark:text-slate-400">
+                          {item.product.targetBodyId.toUpperCase()} •{' '}
+                          {item.product.observationTimestampUtc?.slice(0, 10) ?? 'Unknown epoch'}
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          <ClassificationBadge classification={item.product.classification} />
+                          <FreshnessBadge status="cached" />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteSavedObs(item.id)}
+                        className="shrink-0 text-[11px] text-red-500 underline"
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="mt-3 border-t border-slate-200 pt-2 dark:border-slate-800">
+              <div className="mb-1 font-semibold text-slate-600 dark:text-slate-400">
                 Provider Verification Status
               </div>
               <ul className="space-y-1 text-[11px]">
-                {PROVIDER_CAPABILITIES.slice(0, 6).map((p) => (
+                {PROVIDER_CAPABILITIES.slice(0, 8).map((p) => (
                   <li key={p.id} className="flex justify-between gap-2">
                     <span>{p.name}</span>
                     <span className="font-mono text-[10px]">{p.verificationStatus}</span>

@@ -1,5 +1,10 @@
 import React, { Suspense, useMemo, useState } from 'react';
-import { ALL_CELESTIAL_BODIES, formatLightTime, requireCelestialBody } from '@terrabeyond/domain';
+import {
+  ALL_CELESTIAL_BODIES,
+  formatLightTime,
+  getLayersForBody,
+  requireCelestialBody,
+} from '@terrabeyond/domain';
 import {
   computeHohmannTransfer,
   computeLambertMissionTransfer,
@@ -10,13 +15,21 @@ import {
   traceEvidenceGraphImpact,
   validateMissionCapability,
 } from '@terrabeyond/mission';
+import { ClassificationBadge, FreshnessBadge } from '@terrabeyond/ui';
 import { useObservatory } from '../../state/observatoryContext.js';
 import { Observatory2DFallback } from '../observe/Observatory2DFallback.js';
 
 const LazyObservatoryScene = React.lazy(() => import('../observe/ObservatoryScene.js'));
 
 export function ExploreWorkspace() {
-  const { selectedBodyId, rendererMode, webglSupported, reportWebglFailed } = useObservatory();
+  const {
+    selectedBodyId,
+    selectBody,
+    rendererMode,
+    webglSupported,
+    reportWebglFailed,
+    liveObservations,
+  } = useObservatory();
 
   const initialDest =
     selectedBodyId !== 'sun' && selectedBodyId !== 'earth' ? selectedBodyId : 'mars';
@@ -146,7 +159,10 @@ export function ExploreWorkspace() {
               <select
                 id="explore-dest"
                 value={destinationId}
-                onChange={(e) => setDestinationId(e.target.value)}
+                onChange={(e) => {
+                  setDestinationId(e.target.value);
+                  selectBody(e.target.value, false);
+                }}
                 className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950"
                 data-testid="explore-destination-select"
               >
@@ -513,6 +529,48 @@ export function ExploreWorkspace() {
                   <span className="font-mono">{req.valueDisplay}</span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div
+            className="border-t border-slate-200 pt-3 dark:border-slate-800"
+            data-testid="explore-observational-context"
+          >
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Observational Context for Mission & Hazard Constraints ({destBody.name})
+            </h3>
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+              Verified mapping layers ({getLayersForBody(destinationId).length}) and latest
+              archived/live observations inform environmental assumptions (topography, thermal
+              inertia, radar backscatter); TerraBeyond does not perform operational landing-site
+              certification.
+            </p>
+            <div className="mt-2 space-y-1.5 text-[11px]">
+              {liveObservations
+                .filter((o) => o.targetBodyId === destinationId)
+                .slice(0, 2)
+                .map((obs) => (
+                  <div
+                    key={obs.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 px-2 py-1.5 dark:border-slate-800"
+                  >
+                    <span className="truncate font-medium">
+                      {obs.missionName}: {obs.title}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <ClassificationBadge classification={obs.classification} />
+                      <FreshnessBadge status={obs.deliveryStatus} />
+                    </div>
+                  </div>
+                ))}
+              {liveObservations.filter((o) => o.targetBodyId === destinationId).length === 0 ? (
+                <div className="rounded border border-slate-200 px-2 py-1.5 text-slate-600 dark:border-slate-800 dark:text-slate-400">
+                  Active scientific layers:{' '}
+                  {getLayersForBody(destinationId)
+                    .map((l) => l.title)
+                    .join(' • ')}
+                </div>
+              ) : null}
             </div>
           </div>
 

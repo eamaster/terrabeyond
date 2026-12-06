@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import rawOverlays from '../../../../../scientific-data/planetary-overlays.json' with { type: 'json' };
-import { requireCelestialBody, type ScientificDataset } from '@terrabeyond/domain';
-import { CURATED_DATASETS } from '@terrabeyond/providers';
+import { requireCelestialBody } from '@terrabeyond/domain';
 import {
   DEFAULT_NBO_WEIGHTS,
   SEED_RESEARCH_QUESTIONS,
@@ -11,108 +10,39 @@ import {
   type CriteriaWeights,
 } from '@terrabeyond/evidence';
 import {
+  SYNTHETIC_CHANGE_DEMO_CASES,
   computeKnowledgeGapGrid,
   computeBoundedGridChange,
   type ChangeDetectionSummary,
   type KnowledgeGapCell,
-  type ObservationRasterMetadata,
 } from '@terrabeyond/observation';
-import { ClassificationBadge } from '@terrabeyond/ui';
+import { ClassificationBadge, FreshnessBadge } from '@terrabeyond/ui';
 import { useObservatory } from '../../state/observatoryContext.js';
 import { simulationClock } from '../../state/simulationClock.js';
-import { fetchScientificDatasets } from '../../services/apiClient.js';
 
 const LazyOverlayMap = React.lazy(() => import('./PlanetaryOverlayMap.js'));
 
-const EXAMPLE_CHANGE_CASES: Record<
-  string,
-  { label: string; epochA: ObservationRasterMetadata; epochB: ObservationRasterMetadata }
-> = {
-  mars_calibrated: {
-    label: 'Mars Polar CO2 Frost Albedo (Calibrated Co-Registered)',
-    epochA: {
-      datasetId: 'urn:nasa:pds:odyssey-themis-2020',
-      targetBodyId: 'mars',
-      observationEpochUtc: '2020-04-10T00:00:00Z',
-      crs: 'MARS_2000_EQUIRECTANGULAR',
-      pixelResolutionM: 100,
-      unit: 'bolometric_albedo',
-      processingLevel: 'calibrated',
-      instrumentId: 'odyssey-themis',
-      incidenceAngleDeg: 52,
-      isRadiometricallyCalibrated: true,
-      isCoregistered: true,
-      width: 4,
-      height: 2,
-      values: [0.34, 0.36, 0.31, 0.29, 0.38, 0.35, 0.3, 0.28],
-      validMask: [true, true, true, true, true, true, true, false],
-    },
-    epochB: {
-      datasetId: 'urn:nasa:pds:odyssey-themis-2022',
-      targetBodyId: 'mars',
-      observationEpochUtc: '2022-03-22T00:00:00Z',
-      crs: 'MARS_2000_EQUIRECTANGULAR',
-      pixelResolutionM: 100,
-      unit: 'bolometric_albedo',
-      processingLevel: 'calibrated',
-      instrumentId: 'odyssey-themis',
-      incidenceAngleDeg: 55,
-      isRadiometricallyCalibrated: true,
-      isCoregistered: true,
-      width: 4,
-      height: 2,
-      values: [0.22, 0.25, 0.21, 0.24, 0.26, 0.24, 0.22, 0.99],
-      validMask: [true, true, true, true, true, true, true, false],
-    },
-  },
-  venus_incompatible: {
-    label: 'Venus Magellan vs Optical Snapshot (Incompatible / Qualitative Only)',
-    epochA: {
-      datasetId: 'urn:nasa:pds:magellan-cycle1',
-      targetBodyId: 'venus',
-      observationEpochUtc: '1991-02-01T00:00:00Z',
-      crs: 'VENUS_2000',
-      pixelResolutionM: 120,
-      unit: 'sigma0_db',
-      processingLevel: 'calibrated',
-      instrumentId: 'magellan-sar',
-      incidenceAngleDeg: 45,
-      isRadiometricallyCalibrated: true,
-      isCoregistered: true,
-      width: 2,
-      height: 2,
-      values: [-8.2, -7.5, -9.1, -6.4],
-    },
-    epochB: {
-      datasetId: 'akatsuki-uv-raw',
-      targetBodyId: 'venus',
-      observationEpochUtc: '2018-06-01T00:00:00Z',
-      crs: 'CLOUD_TOP_PROJECTED',
-      pixelResolutionM: 12000,
-      unit: 'DN',
-      processingLevel: 'raw',
-      instrumentId: 'akatsuki-uvi',
-      incidenceAngleDeg: 18,
-      isRadiometricallyCalibrated: false,
-      isCoregistered: false,
-      width: 2,
-      height: 2,
-      values: [140, 210, 90, 175],
-    },
-  },
-};
-
 export function DiscoverWorkspace() {
-  const { selectedBodyId, selectBody, activeQuestionId, setActiveQuestionId } = useObservatory();
+  const {
+    selectedBodyId,
+    selectBody,
+    activeQuestionId,
+    setActiveQuestionId,
+    unifiedDatasets,
+    liveObservations,
+    imageryDateStr,
+    isOnline,
+    setSection,
+    setObserveViewMode,
+  } = useObservatory();
 
   const [weights, setWeights] = useState<CriteriaWeights>(DEFAULT_NBO_WEIGHTS);
-  const [liveDatasets, setLiveDatasets] = useState<ScientificDataset[]>([]);
   const [showGapGrid, setShowGapGrid] = useState(true);
   const [showOverlayRegions, setShowOverlayRegions] = useState(true);
   const [selectedCell, setSelectedCell] = useState<KnowledgeGapCell | null>(null);
-  const [changeCaseKey, setChangeCaseKey] = useState<'mars_calibrated' | 'venus_incompatible'>(
-    'mars_calibrated',
-  );
+  const [changeCaseKey, setChangeCaseKey] = useState<
+    'mars_calibrated_demo' | 'venus_incompatible_demo'
+  >('mars_calibrated_demo');
   const [workerChangeResult, setWorkerChangeResult] = useState<{
     key: string;
     summary: ChangeDetectionSummary;
@@ -129,27 +59,18 @@ export function DiscoverWorkspace() {
 
   const targetBody = requireCelestialBody(activeQuestion.targetBodyId);
 
-  // Sync live PDS metadata when active question target changes (non-blocking)
+  // Synchronize selectedBodyId with active investigation target so ObservatoryProvider
+  // loads unified PDS/CMR datasets and live calibrated/browse observations once.
   useEffect(() => {
-    const controller = new AbortController();
-    void fetchScientificDatasets(
-      { bodyId: activeQuestion.targetBodyId, limit: 6 },
-      controller.signal,
-    )
-      .then((res) => setLiveDatasets(res.datasets))
-      .catch(() => setLiveDatasets([]));
-    return () => controller.abort();
-  }, [activeQuestion.targetBodyId]);
-
-  const combinedDatasets = useMemo(() => {
-    const seen = new Set(CURATED_DATASETS.map((d) => d.id));
-    return [...CURATED_DATASETS, ...liveDatasets.filter((d) => !seen.has(d.id))];
-  }, [liveDatasets]);
+    if (activeQuestion.targetBodyId !== selectedBodyId) {
+      selectBody(activeQuestion.targetBodyId, false);
+    }
+  }, [activeQuestion.targetBodyId, selectedBodyId, selectBody]);
 
   const epochDate = simulationClock.getEpochDate();
   const assessment = useMemo(
-    () => evaluateQuestionEvidence(activeQuestion, combinedDatasets, epochDate),
-    [activeQuestion, combinedDatasets, epochDate],
+    () => evaluateQuestionEvidence(activeQuestion, unifiedDatasets, epochDate),
+    [activeQuestion, unifiedDatasets, epochDate],
   );
 
   const recommendations = useMemo(
@@ -166,11 +87,11 @@ export function DiscoverWorkspace() {
     () =>
       computeKnowledgeGapGrid(
         activeQuestion.targetBodyId,
-        combinedDatasets,
+        unifiedDatasets,
         [activeQuestion],
         activeQuestion.archiveSearchCompleteness,
       ),
-    [activeQuestion, combinedDatasets],
+    [activeQuestion, unifiedDatasets],
   );
 
   const bodyOverlay = useMemo(
@@ -178,15 +99,26 @@ export function DiscoverWorkspace() {
     [activeQuestion.targetBodyId],
   );
 
-  const fallbackChangeSummary = useMemo(() => {
-    const sample = EXAMPLE_CHANGE_CASES[changeCaseKey]!;
-    return computeBoundedGridChange(sample.epochA, sample.epochB, 0.05);
-  }, [changeCaseKey]);
+  const targetObservations = useMemo(
+    () => liveObservations.filter((o) => o.targetBodyId === targetBody.id),
+    [liveObservations, targetBody.id],
+  );
+
+  const targetFootprints = useMemo(
+    () => targetObservations.filter((o) => o.footprint !== null).map((o) => o.footprint!),
+    [targetObservations],
+  );
+
+  const activeDemoCase = SYNTHETIC_CHANGE_DEMO_CASES[changeCaseKey];
+
+  const fallbackChangeSummary = useMemo(
+    () => computeBoundedGridChange(activeDemoCase.epochA, activeDemoCase.epochB, 0.05),
+    [activeDemoCase],
+  );
 
   // Execute Change Detection inside dedicated Web Worker (§18)
   useEffect(() => {
     if (typeof Worker === 'undefined') return undefined;
-    const sample = EXAMPLE_CHANGE_CASES[changeCaseKey]!;
     const w = new Worker(new URL('./changeDetection.worker.ts', import.meta.url), {
       type: 'module',
     });
@@ -197,9 +129,13 @@ export function DiscoverWorkspace() {
     w.onerror = () => {
       w.terminate();
     };
-    w.postMessage({ epochA: sample.epochA, epochB: sample.epochB, threshold: 0.05 });
+    w.postMessage({
+      epochA: activeDemoCase.epochA,
+      epochB: activeDemoCase.epochB,
+      threshold: 0.05,
+    });
     return () => w.terminate();
-  }, [changeCaseKey]);
+  }, [changeCaseKey, activeDemoCase]);
 
   const changeSummary =
     workerChangeResult?.key === changeCaseKey ? workerChangeResult.summary : fallbackChangeSummary;
@@ -436,6 +372,9 @@ export function DiscoverWorkspace() {
               overlayRegions={bodyOverlay?.regions ?? []}
               showOverlayRegions={showOverlayRegions}
               onSelectCell={setSelectedCell}
+              observationFootprints={targetFootprints}
+              dateStr={imageryDateStr}
+              isOnline={isOnline}
             />
           </Suspense>
 
@@ -503,27 +442,88 @@ export function DiscoverWorkspace() {
         </div>
       </section>
 
-      {/* Bounded Planetary Change Detection (Web Worker) */}
+      {/* Live Observations & Visual Comparison Context (§4.8, §15) */}
       <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-              Planetary Change Detection (Browser Worker)
+              Retrieved Scientific Observations ({targetBody.name})
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Enforces 10 compatibility checks (CRS, calibration, units, incidence, registration)
-              before quantitative differencing.
+              Calibrated georeferenced footprints feed the Evidence Sufficiency Matrix
+              automatically; quick-look browse imagery supports qualitative visual comparison only.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setObserveViewMode('observations');
+              setSection('observe');
+            }}
+            className="rounded border border-sky-500/50 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+          >
+            Open Side-by-Side / Swipe Viewer →
+          </button>
+        </div>
+
+        {targetObservations.length > 0 ? (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {targetObservations.slice(0, 3).map((obs) => (
+              <div
+                key={obs.id}
+                className="rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-800"
+              >
+                <div className="flex flex-wrap items-center gap-1">
+                  <ClassificationBadge classification={obs.classification} />
+                  <FreshnessBadge status={obs.deliveryStatus} />
+                </div>
+                <div className="mt-1 font-semibold leading-snug">{obs.title}</div>
+                <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  {obs.missionName} • {obs.instrumentName}
+                </div>
+                <div className="mt-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-400">
+                  Acquired: {obs.observationTimestampUtc?.slice(0, 10) ?? 'Unknown epoch'} •{' '}
+                  {obs.isCalibratedQuantitative ? 'Calibrated' : 'Qualitative Browse'}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+            No live observation products currently queued for {targetBody.name}; curated archive
+            collections remain active in the Evidence Sufficiency Matrix above.
+          </p>
+        )}
+      </section>
+
+      {/* Bounded Planetary Change Detection (Web Worker — Synthetic Demo Fixture) */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Planetary Change Detection (Browser Worker)
+              </h2>
+              <span
+                data-testid="synthetic-demo-badge"
+                className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+              >
+                Synthetic Educational Demonstration Fixture
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              {activeDemoCase.provenanceNote}
             </p>
           </div>
           <select
             aria-label="Select change detection validation case"
             value={changeCaseKey}
             onChange={(e) =>
-              setChangeCaseKey(e.target.value as 'mars_calibrated' | 'venus_incompatible')
+              setChangeCaseKey(e.target.value as 'mars_calibrated_demo' | 'venus_incompatible_demo')
             }
             className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
           >
-            {Object.entries(EXAMPLE_CHANGE_CASES).map(([k, v]) => (
+            {Object.entries(SYNTHETIC_CHANGE_DEMO_CASES).map(([k, v]) => (
               <option key={k} value={k}>
                 {v.label}
               </option>

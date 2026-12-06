@@ -36,7 +36,11 @@ async function main() {
   const entryAssets = [];
 
   for (const ref of initialAllSet) {
-    const clean = ref.replace(/^\//, '');
+    const rawBase = process.env.VITE_BASE_PATH || '/';
+    const basePrefix = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+    const clean = ref.startsWith(basePrefix)
+      ? ref.slice(basePrefix.length)
+      : ref.replace(/^\//, '');
     const filePath = path.join(DIST_DIR, clean);
     const buf = await fs.readFile(filePath);
     const gz = zlib.gzipSync(buf).length;

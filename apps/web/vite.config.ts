@@ -7,8 +7,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
+const rawBase = process.env.VITE_BASE_PATH || '/';
+const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 export default defineConfig(({ isPreview }) => ({
+  base: basePath,
   plugins: [
     react(),
     tailwindcss(),
@@ -28,22 +31,22 @@ export default defineConfig(({ isPreview }) => ({
         theme_color: '#060a14',
         background_color: '#060a14',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
+        start_url: basePath,
+        scope: basePath,
         icons: [
           {
-            src: '/icons/icon-192.png',
+            src: `${basePath}icons/icon-192.png`,
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: '/icons/icon-512.png',
+            src: `${basePath}icons/icon-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',
           },
           {
-            src: '/icons/icon.svg',
+            src: `${basePath}icons/icon.svg`,
             sizes: 'any',
             type: 'image/svg+xml',
           },
@@ -66,13 +69,16 @@ export default defineConfig(({ isPreview }) => ({
             },
           },
           {
-            urlPattern: /\/api\/v1\/(providers|datasets\/search|space-weather\/summary)/,
-            handler: 'StaleWhileRevalidate',
+            // NetworkFirst ensures fresh API responses are tried first and stale offline fallback is labeled
+            urlPattern:
+              /\/api\/v1\/(providers|layers|datasets\/search|observations\/|space-weather\/summary)/,
+            handler: 'NetworkFirst',
             options: {
-              cacheName: 'terrabeyond-api-meta-v1',
+              cacheName: 'terrabeyond-api-meta-v2',
+              networkTimeoutSeconds: 5,
               expiration: {
-                maxEntries: 40,
-                maxAgeSeconds: 24 * 60 * 60,
+                maxEntries: 60,
+                maxAgeSeconds: 6 * 60 * 60,
               },
             },
           },

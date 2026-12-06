@@ -91,4 +91,21 @@ test.describe('3D Solar System Observatory & 2D Fallback', () => {
     await page.getByTestId('select-body-saturn').click();
     await expect(page.getByTestId('inspector-body-name')).toHaveText('Saturn');
   });
+
+  test('switches Observe modes between Globe, Scientific Map, and Latest Observations', async ({
+    page,
+  }) => {
+    await page.goto('/?renderer=2d');
+    await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
+
+    await page.getByTestId('observe-mode-map').click();
+    await expect(page.getByTestId('discover-openlayers-map')).toBeVisible();
+    await expect(page.getByTestId('map-base-layer-select')).toBeVisible();
+
+    await page.getByTestId('observe-mode-observations').click();
+    await expect(page.getByTestId('observation-viewer')).toBeVisible();
+
+    await page.getByTestId('observe-mode-globe').click();
+    await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
+  });
 });

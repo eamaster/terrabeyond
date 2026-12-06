@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { formatLightTime, requireCelestialBody } from '@terrabeyond/domain';
+import { formatLightTime, getLayersForBody, requireCelestialBody } from '@terrabeyond/domain';
 import { computeBodyEphemeris, computeUpcomingAstronomicalEvents } from '@terrabeyond/astronomy';
-import { CURATED_DATASETS } from '@terrabeyond/providers';
 import {
   SEED_RESEARCH_QUESTIONS,
   evaluateQuestionEvidence,
   recommendNextBestObservations,
 } from '@terrabeyond/evidence';
-import { ClassificationBadge, QuantifiedValueDisplay } from '@terrabeyond/ui';
+import { ClassificationBadge, FreshnessBadge, QuantifiedValueDisplay } from '@terrabeyond/ui';
 import { useObservatory } from '../../state/observatoryContext.js';
 import { simulationClock } from '../../state/simulationClock.js';
 
@@ -22,8 +21,19 @@ export function InspectorPanel({
   onOpenDiscoverForBody: () => void;
   onOpenExploreForBody: () => void;
 }) {
-  const { selectedBodyId, focusMode, setFocusMode, observer, setObserver, setActiveQuestionId } =
-    useObservatory();
+  const {
+    selectedBodyId,
+    focusMode,
+    setFocusMode,
+    observer,
+    setObserver,
+    setActiveQuestionId,
+    setObserveViewMode,
+    liveObservations,
+    observationsLoading,
+    refreshObservations,
+    unifiedDatasets,
+  } = useObservatory();
 
   const [epochMs, setEpochMs] = useState(() => simulationClock.getEpochMs());
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -58,17 +68,23 @@ export function InspectorPanel({
   );
 
   const bodyDatasets = useMemo(
-    () => CURATED_DATASETS.filter((d) => d.targetBodyIds.includes(body.id)),
-    [body.id],
+    () => unifiedDatasets.filter((d) => d.targetBodyIds.includes(body.id)),
+    [unifiedDatasets, body.id],
+  );
+
+  const bodyLayers = useMemo(() => getLayersForBody(body.id), [body.id]);
+  const latestObs = useMemo(
+    () => liveObservations.find((o) => o.targetBodyId === body.id) ?? null,
+    [liveObservations, body.id],
   );
 
   const topNbo = useMemo(() => {
     const q = SEED_RESEARCH_QUESTIONS.find((item) => item.targetBodyId === body.id);
     if (!q) return null;
-    const assessment = evaluateQuestionEvidence(q, CURATED_DATASETS, epochDate);
+    const assessment = evaluateQuestionEvidence(q, unifiedDatasets, epochDate);
     const ranked = recommendNextBestObservations(assessment, epochDate);
     return { question: q, top: ranked[0] ?? null };
-  }, [body.id, epochDate]);
+  }, [body.id, unifiedDatasets, epochDate]);
 
   const handleRequestBrowserLocation = () => {
     if (!navigator.geolocation) return;
@@ -265,6 +281,56 @@ export function InspectorPanel({
             No solid surface: surface landing analysis is disabled for {body.name}.
           </p>
         ) : null}
+      </section>
+
+      {/* Scientific Map & Latest Observation Summary (§19) */}
+      <section className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            Imagery & Observations ({bodyLayers.length} map layer
+            {bodyLayers.length === 1 ? '' : 's'})
+          </h3>
+          {latestObs ? (
+            <FreshnessBadge status={latestObs.deliveryStatus} />
+          ) : (
+            <FreshnessBadge status="reference_texture" />
+          )}
+        </div>
+        {latestObs ? (
+          <div className="mb-2 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+            <div className="font-medium text-slate-900 dark:text-slate-100">{latestObs.title}</div>
+            <div className="font-mono text-[10px]">
+              Obs UTC: {latestObs.observationTimestampUtc?.slice(0, 16) ?? 'Unknown'} •{' '}
+              {latestObs.instrumentName}
+            </div>
+          </div>
+        ) : (
+          <p className="mb-2 text-[11px] text-slate-600 dark:text-slate-400">
+            Globe currently renders bundled reference mosaic. Load live archive imagery or switch to
+            Scientific Map.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setObserveViewMode('map')}
+            data-testid="inspector-open-map"
+            className="rounded border border-slate-300 px-2 py-1 text-[11px] font-medium hover:border-sky-500 dark:border-slate-700"
+          >
+            Scientific Map →
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setObserveViewMode('observations');
+              if (!latestObs) refreshObservations();
+            }}
+            data-testid="inspector-open-observations"
+            className="rounded border border-sky-500/50 bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+          >
+            {observationsLoading ? 'Fetching…' : 'Latest Observations →'}
+          </button>
+        </div>
       </section>
 
       {/* Recommended Next Investigation */}

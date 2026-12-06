@@ -50,6 +50,7 @@ test.describe('Core Workflows, Responsive Viewports, Accessibility & Visual Evid
     await page.getByTestId('nav-discover').click();
     await expect(page.getByTestId('nbo-recommendation-card')).toBeVisible();
     await expect(page.getByTestId('discover-openlayers-map')).toBeVisible();
+    await expect(page.getByTestId('synthetic-demo-badge')).toBeVisible();
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'scientific-discovery-workflow.png') });
 
@@ -57,6 +58,7 @@ test.describe('Core Workflows, Responsive Viewports, Accessibility & Visual Evid
     await page.getByTestId('nav-explore').click();
     await expect(page.getByTestId('mission-lambert-summary')).toBeVisible();
     await expect(page.getByTestId('mission-evidence-graph')).toBeVisible();
+    await expect(page.getByTestId('explore-observational-context')).toBeVisible();
     await page.waitForTimeout(800);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'interplanetary-trajectory.png') });
 
@@ -109,5 +111,22 @@ test.describe('Core Workflows, Responsive Viewports, Accessibility & Visual Evid
         .analyze();
       expect(results.violations, `Axe violations on ${tab}`).toEqual([]);
     }
+
+    // Verify Observe Scientific Map & Observations modes also pass WCAG 2.2 AA
+    await page.getByTestId('nav-observe').click();
+    await page.getByTestId('observe-mode-map').click();
+    await expect(page.getByTestId('discover-openlayers-map')).toBeVisible();
+    const mapA11y = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .exclude('.ol-viewport')
+      .analyze();
+    expect(mapA11y.violations, 'Axe violations on observe-mode-map').toEqual([]);
+
+    await page.getByTestId('observe-mode-observations').click();
+    await expect(page.getByTestId('observation-viewer')).toBeVisible();
+    const obsA11y = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(obsA11y.violations, 'Axe violations on observe-mode-observations').toEqual([]);
   });
 });

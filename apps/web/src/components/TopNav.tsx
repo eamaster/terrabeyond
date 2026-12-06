@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Moon, Search, Sun, Wifi, WifiOff } from 'lucide-react';
 import { searchCelestialBodies } from '@terrabeyond/domain';
+import { resolvePublicAssetUrl } from '../services/assetUrl.js';
 import { useObservatory, type WorkspaceSection } from '../state/observatoryContext.js';
 
 const NAV_ITEMS: Array<{ id: WorkspaceSection; label: string }> = [
@@ -29,7 +30,11 @@ export function TopNav() {
             }}
             className="flex shrink-0 items-center gap-1.5 font-bold tracking-tight sm:gap-2"
           >
-            <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md sm:h-7 sm:w-7" />
+            <img
+              src={resolvePublicAssetUrl('/icons/icon.svg')}
+              alt=""
+              className="h-6 w-6 rounded-md sm:h-7 sm:w-7"
+            />
             <span className="text-xs sm:text-base">TerraBeyond</span>
           </a>
 

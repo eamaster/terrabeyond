@@ -3,15 +3,28 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import horizonsFixture from './fixtures/jpl-horizons-de441.json' with { type: 'json' };
 import missionFixture from './fixtures/mission-reference-cases.json' with { type: 'json' };
-import { PRIMARY_SOLAR_SYSTEM_IDS, requireCelestialBody } from '../packages/domain/src/index.ts';
+import {
+  PRIMARY_SOLAR_SYSTEM_IDS,
+  evaluateFreshnessStatus,
+  getTileMatrixDefinition,
+  requireCelestialBody,
+} from '../packages/domain/src/index.ts';
 import {
   computeBodyOrientation,
   computeHeliocentricStateEqj,
 } from '../packages/astronomy/src/index.ts';
 import {
+  computeBodyCoordinateTuple,
+  computeFootprintAreaKm2,
+  computePlanetaryGreatCircleKm,
   computeRenderSceneState,
   computeVisualRadius,
   getScaleModeMetadata,
+  latLonToTileCoord,
+  normalizeBodyLongitudeDeg,
+  normalizeFootprintAntimeridian,
+  planetocentricToPlanetographicLatDeg,
+  planetographicToPlanetocentricLatDeg,
   projectEclipticAuToScene,
 } from '../packages/visualisation/src/index.ts';
 import {
@@ -249,6 +262,93 @@ async function main() {
     if (!ok) failures++;
   }
 
+  // 5. Planetary Geodesy, Tile Matrix & Freshness Invariant Benchmarks (§26)
+  const marsGraphicLat = planetocentricToPlanetographicLatDeg(45, 3396.19, 3376.2);
+  const marsCentricRoundTrip = planetographicToPlanetocentricLatDeg(
+    marsGraphicLat,
+    3396.19,
+    3376.2,
+  );
+  const marsOblateOk =
+    Math.abs(marsGraphicLat - 45) > 0.3 && Math.abs(marsCentricRoundTrip - 45) < 1e-9;
+
+  const lonNormOk =
+    Math.abs(normalizeBodyLongitudeDeg(195, 'east_180') - -165) < 1e-9 &&
+    Math.abs(normalizeBodyLongitudeDeg(195, 'west_360') - 165) < 1e-9;
+  const marsTupleOk =
+    computeBodyCoordinateTuple('mars', 18.38, 77.58).crsCode === 'urn:ogc:def:crs:EPSG::104905';
+
+  const antimeridianSplit = normalizeFootprintAntimeridian({
+    latMinDeg: -10,
+    latMaxDeg: 10,
+    lonMinDeg: 170,
+    lonMaxDeg: 195,
+  });
+  const antimeridianOk =
+    antimeridianSplit.length === 2 &&
+    antimeridianSplit[0]!.lonMinDeg === 170 &&
+    antimeridianSplit[0]!.lonMaxDeg === 180 &&
+    antimeridianSplit[1]!.lonMinDeg === -180 &&
+    antimeridianSplit[1]!.lonMaxDeg === -165;
+
+  const distMars = computePlanetaryGreatCircleKm('mars', 0, 0, 0, 10);
+  const distEarth = computePlanetaryGreatCircleKm('earth', 0, 0, 0, 10);
+  const radiusScalingOk = Math.abs(distMars / distEarth - 3396.19 / 6378.137) < 1e-6;
+  const areaMarsKm2 = computeFootprintAreaKm2('mars', {
+    latMinDeg: 0,
+    latMaxDeg: 10,
+    lonMinDeg: 0,
+    lonMaxDeg: 10,
+  });
+  const areaOk = areaMarsKm2 > 300_000 && areaMarsKm2 < 400_000;
+
+  const gibsMatrix = getTileMatrixDefinition('gibs-epsg4326-250m')!;
+  const trekMatrix = getTileMatrixDefinition('trek-eq-default028mm-z7')!;
+  const gibsKscTile = latLonToTileCoord(gibsMatrix, 3, 28.5729, -80.649);
+  const trekJezeroTile = latLonToTileCoord(trekMatrix, 5, 18.38, 77.58);
+  const trekTychoTile = latLonToTileCoord(trekMatrix, 5, -43.31, -11.36);
+  const tileMatrixOk =
+    gibsKscTile.zoom === 3 &&
+    gibsKscTile.col === 2 &&
+    gibsKscTile.row === 1 &&
+    trekJezeroTile.col === 45 &&
+    trekJezeroTile.row === 12 &&
+    trekTychoTile.col === 29 &&
+    trekTychoTile.row === 23;
+
+  const histFreshnessOk =
+    evaluateFreshnessStatus(
+      {
+        deliveryStatus: 'historical_observation',
+        observationTimestampUtc: '1991-02-01T00:00:00Z',
+        freshnessExpiresAtUtc: '2099-01-01T00:00:00Z',
+      },
+      Date.UTC(2026, 11, 6),
+      false,
+    ) === 'historical_observation' &&
+    evaluateFreshnessStatus(
+      {
+        deliveryStatus: 'near_real_time',
+        observationTimestampUtc: '2026-12-06T00:00:00Z',
+        freshnessExpiresAtUtc: '2026-12-06T01:00:00Z',
+      },
+      Date.UTC(2026, 12, 6, 2, 0, 0),
+      true,
+    ) === 'stale';
+
+  const geodesyChecks = [
+    ['mars_oblate_planetocentric_planetographic_roundtrip', marsOblateOk],
+    ['longitude_domain_normalization_east180_west360', lonNormOk && marsTupleOk],
+    ['antimeridian_footprint_splitting', antimeridianOk],
+    ['body_radius_great_circle_and_zone_area', radiusScalingOk && areaOk],
+    ['wmts_control_points_gibs_512px_trek_256px', tileMatrixOk],
+    ['historical_and_stale_freshness_invariants', histFreshnessOk],
+  ] as const;
+
+  for (const [, ok] of geodesyChecks) {
+    if (!ok) failures++;
+  }
+
   const md = [
     '# TerraBeyond Scientific Benchmark Report',
     '',
@@ -294,6 +394,10 @@ async function main() {
     '## 4. Evidence & Next Best Observation Benchmarks',
     '',
     ...evidenceChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
+    '',
+    '## 5. Planetary Geodesy, Tile Matrix & Freshness Invariants',
+    '',
+    ...geodesyChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
     '',
   ].join('\n');
 

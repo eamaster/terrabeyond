@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import {
   ALL_CELESTIAL_BODIES,
   PRIMARY_SOLAR_SYSTEM_IDS,
+  getPlanetaryLayer,
   requireCelestialBody,
+  type ObservationFootprint,
   type Vector3,
 } from '@terrabeyond/domain';
 import {
@@ -18,6 +20,7 @@ import {
   projectEclipticAuToScene,
   type ScaleMode,
 } from '@terrabeyond/visualisation';
+import { resolvePublicAssetUrl } from '../../services/assetUrl.js';
 import { simulationClock } from '../../state/simulationClock.js';
 
 export interface ObservatorySceneProps {
@@ -29,36 +32,53 @@ export interface ObservatorySceneProps {
   showOrbits: boolean;
   showLabels: boolean;
   venusRadarMode?: boolean;
+  earth3dLayerId?: string | null;
+  imageryDateStr?: string;
+  observationFootprints?: ObservationFootprint[];
   trajectoryAu?: Vector3[];
   onWebglError: () => void;
 }
 
 const textureCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(16);
 const highResCache = new LruTextureBudget<{ dispose: () => void; tex: THREE.Texture }>(4);
+const inFlightLoads = new Map<string, Array<(tex: THREE.Texture) => void>>();
 
 function loadManagedTexture(
   url: string,
   highRes: boolean,
   onReady: (tex: THREE.Texture) => void,
 ): void {
+  const resolvedUrl = resolvePublicAssetUrl(url);
   const budget = highRes ? highResCache : textureCache;
-  const hit = budget.get(url);
+  const hit = budget.get(resolvedUrl);
   if (hit) {
     onReady(hit.tex);
     return;
   }
+
+  const waiters = inFlightLoads.get(resolvedUrl);
+  if (waiters) {
+    waiters.push(onReady);
+    return;
+  }
+
+  inFlightLoads.set(resolvedUrl, [onReady]);
   const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin('anonymous');
   loader.load(
-    url,
+    resolvedUrl,
     (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 4;
       tex.needsUpdate = true;
-      budget.set(url, { tex, dispose: () => tex.dispose() });
-      onReady(tex);
+      budget.set(resolvedUrl, { tex, dispose: () => tex.dispose() });
+      const callbacks = inFlightLoads.get(resolvedUrl) ?? [];
+      inFlightLoads.delete(resolvedUrl);
+      for (const cb of callbacks) cb(tex);
     },
     undefined,
     () => {
+      inFlightLoads.delete(resolvedUrl);
       // Keep fallback color material if texture request fails offline
     },
   );
@@ -71,6 +91,9 @@ function PlanetMesh({
   scaleMode,
   showLabels,
   venusRadarMode,
+  earth3dLayerId,
+  imageryDateStr,
+  observationFootprints,
   onSelect,
   onUpdateBodyPosition,
 }: {
@@ -80,6 +103,9 @@ function PlanetMesh({
   scaleMode: ScaleMode;
   showLabels: boolean;
   venusRadarMode: boolean;
+  earth3dLayerId?: string | null;
+  imageryDateStr?: string;
+  observationFootprints?: ObservationFootprint[];
   onSelect: (id: string) => void;
   onUpdateBodyPosition: (id: string, x: number, y: number, z: number) => void;
 }) {
@@ -88,21 +114,33 @@ function PlanetMesh({
   const spinMeshRef = useRef<THREE.Mesh>(null);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
 
-  const useHighRes = isSelected && focusMode;
-  const targetTexPath =
-    bodyId === 'venus' && venusRadarMode && body.rendering.alternateSurfaceTexturePath
+  const earthDynamicWmsUrl = useMemo(() => {
+    if (bodyId !== 'earth' || !earth3dLayerId) return null;
+    const layer = getPlanetaryLayer(earth3dLayerId);
+    if (!layer?.globe3dGlobalWmsUrlTemplate) return null;
+    return layer.globe3dGlobalWmsUrlTemplate.replace('{Time}', imageryDateStr || '2026-12-03');
+  }, [bodyId, earth3dLayerId, imageryDateStr]);
+
+  const useHighRes = (isSelected && focusMode) || Boolean(earthDynamicWmsUrl);
+  const targetTexPath = earthDynamicWmsUrl
+    ? earthDynamicWmsUrl
+    : bodyId === 'venus' && venusRadarMode && body.rendering.alternateSurfaceTexturePath
       ? body.rendering.alternateSurfaceTexturePath
-      : useHighRes
+      : isSelected && focusMode
         ? body.rendering.highResTexturePath
         : body.rendering.overviewTexturePath;
 
   useEffect(() => {
     let active = true;
+    const resolved = resolvePublicAssetUrl(targetTexPath);
+    const budget = useHighRes ? highResCache : textureCache;
+    budget.retain(resolved);
     loadManagedTexture(targetTexPath, useHighRes, (tex) => {
       if (active) setTexture(tex);
     });
     return () => {
       active = false;
+      budget.release(resolved);
     };
   }, [targetTexPath, useHighRes]);
 
@@ -227,6 +265,24 @@ function PlanetMesh({
             />
           </mesh>
         ) : null}
+
+        {/* Surface-anchored observation footprint pins for compatible bodies (§11) */}
+        {isSelected && observationFootprints && observationFootprints.length > 0
+          ? observationFootprints.slice(0, 6).map((fp) => {
+              const lat = (((fp.latMinDeg + fp.latMaxDeg) / 2) * Math.PI) / 180;
+              const lon = (((fp.lonMinDeg + fp.lonMaxDeg) / 2) * Math.PI) / 180;
+              const markerR = radius * 1.03;
+              const mx = markerR * Math.cos(lat) * Math.cos(lon);
+              const my = markerR * Math.sin(lat);
+              const mz = -markerR * Math.cos(lat) * Math.sin(lon);
+              return (
+                <mesh key={fp.id} position={[mx, my, mz]}>
+                  <sphereGeometry args={[Math.max(0.03, radius * 0.06), 12, 12]} />
+                  <meshBasicMaterial color="#fbbf24" />
+                </mesh>
+              );
+            })
+          : null}
       </group>
 
       {isSelected ? (
@@ -431,6 +487,9 @@ export default function ObservatoryScene({
   showOrbits,
   showLabels,
   venusRadarMode = false,
+  earth3dLayerId = null,
+  imageryDateStr = '2026-12-03',
+  observationFootprints = [],
   trajectoryAu,
   onWebglError,
 }: ObservatorySceneProps) {
@@ -510,6 +569,13 @@ export default function ObservatoryScene({
                 scaleMode={scaleMode}
                 showLabels={showLabels}
                 venusRadarMode={venusRadarMode}
+                earth3dLayerId={earth3dLayerId}
+                imageryDateStr={imageryDateStr}
+                observationFootprints={
+                  selectedBodyId === id
+                    ? observationFootprints.filter((fp) => fp.targetBodyId === id)
+                    : undefined
+                }
                 onSelect={onSelectBody}
                 onUpdateBodyPosition={(id, x, y, z) => {
                   bodyPositionMap.current[id] = new THREE.Vector3(x, y, z);

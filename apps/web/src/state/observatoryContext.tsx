@@ -1,9 +1,30 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getCelestialBody } from '@terrabeyond/domain';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  getCelestialBody,
+  type ObservationProduct,
+  type ScientificDataset,
+} from '@terrabeyond/domain';
+import { CURATED_DATASETS } from '@terrabeyond/providers';
+import { observationProductsToEvidenceDatasets } from '@terrabeyond/evidence';
 import type { ScaleMode } from '@terrabeyond/visualisation';
+import {
+  fetchLatestObservations,
+  fetchScientificDatasets,
+  type ObservationDatesResponse,
+  fetchObservationDates,
+} from '../services/apiClient.js';
 import { simulationClock } from './simulationClock.js';
 
 export type WorkspaceSection = 'observe' | 'discover' | 'explore' | 'research';
+export type ObserveViewMode = 'globe' | 'map' | 'observations';
 export type ThemeMode = 'dark' | 'light';
 export type RendererPreference = '3d' | '2d';
 
@@ -17,6 +38,8 @@ export interface ObserverCoordinates {
 export interface ObservatoryContextValue {
   section: WorkspaceSection;
   setSection: (s: WorkspaceSection) => void;
+  observeViewMode: ObserveViewMode;
+  setObserveViewMode: (m: ObserveViewMode) => void;
   selectedBodyId: string;
   selectBody: (id: string, focusCamera?: boolean) => void;
   focusTrigger: number;
@@ -41,6 +64,18 @@ export interface ObservatoryContextValue {
   observer: ObserverCoordinates;
   setObserver: (o: ObserverCoordinates) => void;
   isOnline: boolean;
+  earth3dLayerId: string | null;
+  setEarth3dLayerId: (id: string | null) => void;
+  imageryDateStr: string;
+  setImageryDateStr: (d: string) => void;
+  liveObservations: ObservationProduct[];
+  observationsLoading: boolean;
+  observationsNotice: string | null;
+  observationDatesMeta: ObservationDatesResponse | null;
+  refreshObservations: (opts?: { date?: string; sourceId?: number }) => void;
+  liveDatasets: ScientificDataset[];
+  setLiveDatasets: (ds: ScientificDataset[]) => void;
+  unifiedDatasets: ScientificDataset[];
 }
 
 const ObservatoryContext = createContext<ObservatoryContextValue | null>(null);
@@ -60,6 +95,7 @@ function detectWebglSupport(): boolean {
 
 function readInitialUrlState(): {
   section: WorkspaceSection;
+  observeView: ObserveViewMode;
   bodyId: string;
   renderer: RendererPreference;
   questionId: string;
@@ -67,6 +103,7 @@ function readInitialUrlState(): {
   if (typeof window === 'undefined') {
     return {
       section: 'observe',
+      observeView: 'globe',
       bodyId: 'mars',
       renderer: '3d',
       questionId: 'q-mars-buried-ice-isru',
@@ -82,6 +119,10 @@ function readInitialUrlState(): {
       ? rawSection
       : 'observe';
 
+  const rawView = params.get('view');
+  const observeView: ObserveViewMode =
+    rawView === 'map' || rawView === 'observations' ? rawView : 'globe';
+
   const rawBody = params.get('body') ?? 'mars';
   const bodyId = getCelestialBody(rawBody) ? rawBody.toLowerCase() : 'mars';
 
@@ -95,13 +136,14 @@ function readInitialUrlState(): {
 
   const renderer: RendererPreference = params.get('renderer') === '2d' ? '2d' : '3d';
   const questionId = params.get('question') ?? 'q-mars-buried-ice-isru';
-  return { section, bodyId, renderer, questionId };
+  return { section, observeView, bodyId, renderer, questionId };
 }
 
 export function ObservatoryProvider({ children }: { children: React.ReactNode }) {
   const initial = readInitialUrlState();
   const [webglSupported, setWebglSupported] = useState<boolean>(() => detectWebglSupport());
   const [section, setSectionState] = useState<WorkspaceSection>(initial.section);
+  const [observeViewMode, setObserveViewMode] = useState<ObserveViewMode>(initial.observeView);
   const [selectedBodyId, setSelectedBodyId] = useState<string>(initial.bodyId);
   const [focusTrigger, setFocusTrigger] = useState<number>(0);
   const [focusMode, setFocusMode] = useState<boolean>(false);
@@ -131,8 +173,18 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true,
   );
+  const [earth3dLayerId, setEarth3dLayerId] = useState<string | null>(null);
+  const [imageryDateStr, setImageryDateStr] = useState<string>('2026-12-03');
+  const [liveObservations, setLiveObservations] = useState<ObservationProduct[]>([]);
+  const [observationsLoading, setObservationsLoading] = useState<boolean>(false);
+  const [observationsNotice, setObservationsNotice] = useState<string | null>(null);
+  const [observationDatesMeta, setObservationDatesMeta] = useState<ObservationDatesResponse | null>(
+    null,
+  );
+  const [liveDatasets, setLiveDatasets] = useState<ScientificDataset[]>([]);
 
-  // Sync theme root class
+  const activeObsCtrlRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -143,7 +195,6 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
     window.localStorage.setItem('terrabeyond-theme', theme);
   }, [theme]);
 
-  // Sync URL query params for deep links & browser history
   const syncUrl = useCallback(
     (nextSection: WorkspaceSection, nextBody: string, nextQuestion: string) => {
       if (typeof window === 'undefined') return;
@@ -180,11 +231,103 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
     [section, activeQuestionId, syncUrl],
   );
 
-  // Browser back/forward navigation support
+  const refreshObservations = useCallback(
+    (opts?: { date?: string; sourceId?: number }) => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      activeObsCtrlRef.current?.abort();
+      const controller = new AbortController();
+      activeObsCtrlRef.current = controller;
+      setObservationsLoading(true);
+      const reqBody = selectedBodyId;
+
+      void fetchLatestObservations(
+        { bodyId: reqBody, date: opts?.date, sourceId: opts?.sourceId, limit: 6 },
+        controller.signal,
+      )
+        .then((res) => {
+          if (controller.signal.aborted) return;
+          setLiveObservations(res.observations);
+          setObservationsNotice(
+            res.notice ??
+              (res.providerErrors.length > 0
+                ? `Partial availability (${res.providerErrors.map((e) => e.providerId).join(', ')})`
+                : null),
+          );
+          setObservationsLoading(false);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setObservationsLoading(false);
+          }
+        });
+
+      void fetchObservationDates(reqBody, controller.signal).then((meta) => {
+        if (!controller.signal.aborted && meta) {
+          setObservationDatesMeta(meta);
+        }
+      });
+    },
+    [selectedBodyId],
+  );
+
+  // Lazy load observations when user opens Observations / Scientific Map / Discover / Explore
+  // Never triggers during Globe orbital animation or rapid selector clicking (§23)
+  useEffect(() => {
+    const needsLiveObs =
+      (section === 'observe' &&
+        (observeViewMode === 'observations' || observeViewMode === 'map')) ||
+      section === 'discover' ||
+      section === 'explore';
+
+    if (!needsLiveObs) return;
+
+    const timer = setTimeout(() => {
+      refreshObservations();
+    }, 280);
+
+    return () => {
+      clearTimeout(timer);
+      activeObsCtrlRef.current?.abort();
+    };
+  }, [section, observeViewMode, selectedBodyId, refreshObservations]);
+
+  // Sync collection metadata only when Discover / Research / Explore need it
+  useEffect(() => {
+    if (section !== 'discover' && section !== 'explore') return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      void fetchScientificDatasets({ bodyId: selectedBodyId, limit: 6 }, controller.signal)
+        .then((res) => {
+          if (!controller.signal.aborted) setLiveDatasets(res.datasets);
+        })
+        .catch(() => {
+          // Non-fatal
+        });
+    }, 260);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [section, selectedBodyId]);
+
+  const unifiedDatasets = useMemo(() => {
+    const obsEvidence = observationProductsToEvidenceDatasets(liveObservations);
+    const seen = new Set(CURATED_DATASETS.map((d) => d.id));
+    const merged: ScientificDataset[] = [...CURATED_DATASETS];
+    for (const ds of [...liveDatasets, ...obsEvidence]) {
+      if (!seen.has(ds.id)) {
+        seen.add(ds.id);
+        merged.push(ds);
+      }
+    }
+    return merged;
+  }, [liveDatasets, liveObservations]);
+
   useEffect(() => {
     const onPop = () => {
       const next = readInitialUrlState();
       setSectionState(next.section);
+      setObserveViewMode(next.observeView);
       setSelectedBodyId(next.bodyId);
       setActiveQuestionId(next.questionId);
     };
@@ -192,7 +335,6 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Online / offline status tracking
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
@@ -218,6 +360,8 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
       value={{
         section,
         setSection,
+        observeViewMode,
+        setObserveViewMode,
         selectedBodyId,
         selectBody,
         focusTrigger,
@@ -242,6 +386,18 @@ export function ObservatoryProvider({ children }: { children: React.ReactNode })
         observer,
         setObserver,
         isOnline,
+        earth3dLayerId,
+        setEarth3dLayerId,
+        imageryDateStr,
+        setImageryDateStr,
+        liveObservations,
+        observationsLoading,
+        observationsNotice,
+        observationDatesMeta,
+        refreshObservations,
+        liveDatasets,
+        setLiveDatasets,
+        unifiedDatasets,
       }}
     >
       {children}
