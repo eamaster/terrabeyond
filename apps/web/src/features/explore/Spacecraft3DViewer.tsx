@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -220,6 +220,25 @@ export default function Spacecraft3DViewer({
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false,
   );
+  const mountedRef = useRef(true);
+  const canvasListenersRef = useRef<{
+    canvas: HTMLCanvasElement;
+    onLost: (e: Event) => void;
+    onRestored: () => void;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const entry = canvasListenersRef.current;
+      if (entry) {
+        entry.canvas.removeEventListener('webglcontextlost', entry.onLost);
+        entry.canvas.removeEventListener('webglcontextrestored', entry.onRestored);
+        canvasListenersRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -277,15 +296,25 @@ export default function Spacecraft3DViewer({
           camera={{ position: [11.5, 6.8, 12.5], fov: 44 }}
           dpr={[1, 2]}
           onCreated={({ gl }) => {
+            const prev = canvasListenersRef.current;
+            if (prev) {
+              prev.canvas.removeEventListener('webglcontextlost', prev.onLost);
+              prev.canvas.removeEventListener('webglcontextrestored', prev.onRestored);
+            }
             const canvas = gl.domElement;
-            canvas.addEventListener('webglcontextlost', (e) => {
+            const onLost = (e: Event) => {
+              if (!mountedRef.current) return;
               e.preventDefault();
               setContextLost(true);
               onWebglContextLost?.();
-            });
-            canvas.addEventListener('webglcontextrestored', () => {
+            };
+            const onRestored = () => {
+              if (!mountedRef.current) return;
               setContextLost(false);
-            });
+            };
+            canvas.addEventListener('webglcontextlost', onLost);
+            canvas.addEventListener('webglcontextrestored', onRestored);
+            canvasListenersRef.current = { canvas, onLost, onRestored };
           }}
         >
           <SpacecraftRig

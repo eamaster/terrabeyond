@@ -211,6 +211,7 @@ export function ExploreWorkspace() {
         activeRunIdRef.current = '';
         terminateWorker();
         setIsRunning(false);
+        setIsAnalyzing(false);
         setWorkerError(
           `Simulation timed out after ${SPACECRAFT_SOLVER_CONFIG.workerTimeoutMs / 1000}s; worker terminated safely.`,
         );
@@ -230,6 +231,7 @@ export function ExploreWorkspace() {
 
         if (msg.state.lifecycle !== 'completed') {
           activeRunIdRef.current = '';
+          setIsAnalyzing(false);
           setWorkerError(
             msg.state.errors.join(' | ') ||
               `Simulation ended with status "${msg.state.lifecycle}" (previous completed snapshot preserved if valid).`,
@@ -244,8 +246,18 @@ export function ExploreWorkspace() {
           setPersistenceWarning(getLastPersistenceWarning()),
         );
 
-        // Immediately compute coupled sensitivity sweeps & contingencies off main thread
+        // Immediately compute coupled sensitivity sweeps & contingencies off main thread under timeout guard
         setIsAnalyzing(true);
+        timeoutRef.current = window.setTimeout(() => {
+          if (activeRunIdRef.current === msg.runId) {
+            activeRunIdRef.current = '';
+            terminateWorker();
+            setIsAnalyzing(false);
+            setWorkerError(
+              `Analysis phase timed out after ${SPACECRAFT_SOLVER_CONFIG.workerTimeoutMs / 1000}s; simulation snapshot preserved.`,
+            );
+          }
+        }, SPACECRAFT_SOLVER_CONFIG.workerTimeoutMs);
         const analyzeReq: SimulationWorkerRequest = {
           type: 'analyze',
           runId: msg.runId,
@@ -254,6 +266,7 @@ export function ExploreWorkspace() {
         };
         worker.postMessage(analyzeReq);
       } else if (msg.type === 'analysis_result') {
+        clearTimeoutTimer();
         setIsAnalyzing(false);
         activeRunIdRef.current = '';
         setCompletedEnvelope((prev) => {
@@ -270,6 +283,7 @@ export function ExploreWorkspace() {
         clearTimeoutTimer();
         activeRunIdRef.current = '';
         setIsRunning(false);
+        setIsAnalyzing(false);
         setWorkerStatus('Simulation interrupted cleanly; incomplete run discarded.');
       } else if (msg.type === 'error') {
         clearTimeoutTimer();

@@ -63,6 +63,18 @@ jobs:
       - name: Playwright E2E, 3D, Responsive, Accessibility & Offline PWA tests
         run: pnpm test:e2e
 
+      - name: Subpath (/terrabeyond/) build & performance budget check
+        env:
+          VITE_BASE_PATH: /terrabeyond/
+          VITE_API_BASE_URL: https://terrabeyond.smah0085.workers.dev
+        run: |
+          pnpm build
+          pnpm test:performance
+          grep -q '/terrabeyond/assets/' apps/web/dist/index.html
+
+      - name: Rebuild root bundle for Cloudflare dry run
+        run: pnpm build
+
       - name: Wrangler deployment dry run
         run: pnpm deploy:dry-run
 

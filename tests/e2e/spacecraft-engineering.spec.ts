@@ -49,17 +49,37 @@ test.describe('TerraBeyond V3 Spacecraft Engineering & 5-Stage Explore E2E', () 
     expect(apiRequestsDuringSim).toEqual([]);
     trackApiCalls = false;
 
-    // Stage 4: Analysis & Pareto design comparison
+    // Stage 4: Analysis & save 2 distinct designs for Pareto verification
     await page.getByTestId('explore-tab-analysis').click();
     await expect(page.getByTestId('explore-stage-analysis')).toBeVisible();
     await page.getByTestId('save-design-alternative-btn').click();
-    await expect(page.getByText(/Pareto Optimal/i)).toBeVisible();
+    // Re-run a lighter-weight/shorter return scenario so >=2 Pareto-comparable designs exist
+    await page.getByTestId('explore-tab-mission').click();
+    await page
+      .getByLabel('Transfer', { exact: false })
+      .first()
+      .evaluate((el: HTMLInputElement) => {
+        if (el.type === 'range') {
+          el.value = '200';
+        }
+      })
+      .catch(() => {});
+    await page.getByTestId('explore-tab-spacecraft').click();
+    await page.getByRole('button', { name: /Decrease quantity for GaAs Roll-Out Solar/i }).click();
+    await page.getByTestId('explore-tab-simulation').click();
+    await page.getByTestId('run-simulation-btn').click();
+    await expect(page.getByTestId('simulation-lifecycle-badge')).toContainText('completed', {
+      timeout: 15_000,
+    });
+    await page.getByTestId('explore-tab-analysis').click();
+    await page.getByTestId('save-design-alternative-btn').click();
+    await expect(page.getByText(/Pareto Non-Dominated/i).first()).toBeVisible();
 
-    // Stage 5: Research Report manifest download + validation
+    // Stage 5: Research Report SHA-256 manifest download + validation
     await page.getByTestId('explore-tab-report').click();
     await expect(page.getByTestId('explore-stage-report')).toBeVisible();
     const hashText = await page.getByTestId('manifest-content-hash').innerText();
-    expect(hashText.length).toBeGreaterThanOrEqual(8);
+    expect(hashText).toMatch(/^[0-9a-f]{64}$/);
 
     const downloadPromise = page.waitForEvent('download');
     await page.getByTestId('download-manifest-json-btn').click();

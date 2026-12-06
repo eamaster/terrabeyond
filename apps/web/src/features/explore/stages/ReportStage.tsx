@@ -210,6 +210,13 @@ export function ReportStage({ envelope, isOutdated, onImportScenario }: ReportSt
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
+              if (file.size > 512 * 1024) {
+                setImportStatus({
+                  ok: false,
+                  message: `Rejected manifest file (${file.size} bytes) exceeding 512 KB upload limit.`,
+                });
+                return;
+              }
               const reader = new FileReader();
               reader.onload = () => {
                 if (typeof reader.result === 'string') setImportJson(reader.result);

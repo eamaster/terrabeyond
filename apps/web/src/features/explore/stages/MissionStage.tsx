@@ -115,6 +115,8 @@ export function MissionStage({
         result: computeLambertMissionTransfer(departureId, destinationId, depEpoch, arrEpoch, {
           ispSeconds: scenario.spacecraft.propulsion.ispSeconds,
           dryMassKg,
+          parkingOrbitAltitudeKm: scenario.parkingOrbitAltitudeKm,
+          arrivalOrbitAltitudeKm: scenario.arrivalOrbitAltitudeKm,
           missionClass: scenario.missionClass,
         }),
         error: null as string | null,
@@ -131,6 +133,8 @@ export function MissionStage({
     depEpoch,
     arrEpoch,
     scenario.spacecraft.propulsion.ispSeconds,
+    scenario.parkingOrbitAltitudeKm,
+    scenario.arrivalOrbitAltitudeKm,
     dryMassKg,
     isCislunar,
     scenario.missionClass,
@@ -601,9 +605,11 @@ export function MissionStage({
               fallback={
                 <Observatory2DFallback
                   selectedBodyId={destinationId}
-                  onSelectBody={(id) =>
-                    onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true)
-                  }
+                  onSelectBody={(id) => {
+                    if (id !== 'sun' && id !== departureId) {
+                      onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true);
+                    }
+                  }}
                   scaleMode="overview"
                   showOrbits={true}
                   showLabels={true}
@@ -613,9 +619,11 @@ export function MissionStage({
             >
               <LazyObservatoryScene
                 selectedBodyId={destinationId}
-                onSelectBody={(id) =>
-                  onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true)
-                }
+                onSelectBody={(id) => {
+                  if (id !== 'sun' && id !== departureId) {
+                    onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true);
+                  }
+                }}
                 focusTrigger={1}
                 focusMode={false}
                 scaleMode="overview"
@@ -628,9 +636,11 @@ export function MissionStage({
           ) : (
             <Observatory2DFallback
               selectedBodyId={destinationId}
-              onSelectBody={(id) =>
-                onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true)
-              }
+              onSelectBody={(id) => {
+                if (id !== 'sun' && id !== departureId) {
+                  onChangeScenario((p) => ({ ...p, destinationBodyId: id }), true);
+                }
+              }}
               scaleMode="overview"
               showOrbits={true}
               showLabels={true}
