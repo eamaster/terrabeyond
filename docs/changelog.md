@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.0] — 2026-12-06
+
+### Added & Changed
+
+- **Dynamic Planetary Imagery & Observation Products:** Added contract-verified adapters across NASA GIBS (`EPSG:4326` 512px WMTS + 3D WMS), NASA DSCOVR EPIC, Helioviewer API v2 (SDO AIA/HMI & SOHO), NASA Solar System Treks WMTS (`default028mm` 256px for Mars, Moon, Mercury), USGS Astrogeology Venus Magellan WMS, PDS Geosciences ODE (`RDRV11`, `GDR_L3`, `RTMNAC`, `C1MIDR` footprints), PDS OPUS (Jupiter–Pluto), STScI MAST (HST/JWST), and NASA Mars Rovers (Perseverance & Curiosity).
+- **Epistemic, Temporal & Coordinate Integrity:** Added `DeliveryFreshnessStatus`, `PlanetaryReferenceFrame`, `TileMatrixDefinition`, `PlanetaryLayer`, `ObservationProduct`, `<FreshnessBadge />`, oblate planetocentric/planetographic geodesy, longitude convention normalizers, antimeridian splitting, body-radius spherical geometry, and removed all fabricated dataset defaults.
+- **Reusable OpenLayers & Observation Viewer:** Unified `WMTS`/`WMS`/`ImageStatic` OpenLayers layer factory, added `Globe (3D/2D)` / `Scientific Map` / `Latest Observations` viewing modes with Side-by-Side & Swipe visual comparison, ref-counted LRU textures, 3D observation footprints, and separated synthetic Web Worker change demos.
+- **Security & Dual-Origin Hosting:** Remediated high/critical dependency advisories (`zod >= 4.6.7`, `pnpm.overrides`), hardened SSRF manual redirect & streaming byte caps, and added `VITE_BASE_PATH` / `VITE_API_BASE_URL` support with automated GitHub Pages deployment for `https://hesam.me/terrabeyond/` and `https://eamaster.github.io/terrabeyond/`.
+
 ## [1.0.0] — 2026-12-06
 
 ### Added

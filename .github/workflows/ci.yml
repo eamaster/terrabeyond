@@ -55,7 +55,7 @@ jobs:
         run: pnpm test:security
 
       - name: Dependency audit (high/critical)
-        run: pnpm audit --audit-level=high || true
+        run: pnpm audit --audit-level=high
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -65,3 +65,54 @@ jobs:
 
       - name: Wrangler deployment dry run
         run: pnpm deploy:dry-run
+
+  deploy-pages:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies from lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Build subpath bundle for GitHub Pages & custom domain
+        env:
+          VITE_BASE_PATH: /terrabeyond/
+          VITE_API_BASE_URL: https://terrabeyond.smah0085.workers.dev
+        run: |
+          pnpm build
+          pnpm test:performance
+          touch apps/web/dist/.nojekyll
+          cp apps/web/dist/index.html apps/web/dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

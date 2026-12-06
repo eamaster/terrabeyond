@@ -21,12 +21,46 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Probe NASA PDS, NOAA SWPC, and NASA Earthdata CMR contracts
+      - name: Probe live scientific archives, imagery & tile contracts
         run: |
           npx tsx -e "
-            import { queryPdsCollections, queryNoaaSpaceWeatherKp, queryNasaCmrEarthCollections } from './packages/providers/src/index.ts';
-            const pds = await queryPdsCollections('mars', 2);
-            const kp = await queryNoaaSpaceWeatherKp();
-            const cmr = await queryNasaCmrEarthCollections('terra', 2);
-            console.log({ pdsHits: pds.totalHits, kp: kp.kpIndex, cmrCount: cmr.length });
+            import {
+              queryPdsCollections,
+              queryNoaaSpaceWeatherKp,
+              queryNasaCmrEarthCollections,
+              queryEpicAvailableDates,
+              queryHelioviewerSolarObservations,
+              queryOdePlanetaryProducts,
+              queryOpusOuterPlanetObservations,
+              queryMastSolarSystemObservations,
+              queryMarsRoverObservations,
+            } from './packages/providers/src/index.ts';
+            const [pds, kp, cmr, epicDates, helio, odeMars, opusSaturn, mastJupiter, perseverance] = await Promise.all([
+              queryPdsCollections('mars', 2),
+              queryNoaaSpaceWeatherKp(),
+              queryNasaCmrEarthCollections('terra', 2),
+              queryEpicAvailableDates(),
+              queryHelioviewerSolarObservations({ sourceId: 13 }),
+              queryOdePlanetaryProducts('mars', 2),
+              queryOpusOuterPlanetObservations('saturn', 2),
+              queryMastSolarSystemObservations('jupiter', 2),
+              queryMarsRoverObservations('perseverance', 2),
+            ]);
+            const tileChecks = await Promise.all([
+              fetch('https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2026-12-03/250m/0/0/0.jpg', { method: 'HEAD' }).then((r) => r.status),
+              fetch('https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/0/0/0.jpg', { method: 'HEAD' }).then((r) => r.status),
+              fetch('https://planetarymaps.usgs.gov/cgi-bin/mapserv?map=/maps/venus/venus_simp_cyl.map&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=MAGELLAN&STYLES=&SRS=EPSG:4326&BBOX=-180,-90,180,90&WIDTH=256&HEIGHT=128&FORMAT=image/jpeg', { method: 'HEAD' }).then((r) => r.status),
+            ]);
+            console.log({
+              pdsHits: pds.totalHits,
+              kp: kp.kpIndex,
+              cmrCount: cmr.length,
+              epicDates: epicDates.length,
+              helioId: helio?.id ?? null,
+              odeMars: odeMars.length,
+              opusSaturn: opusSaturn.length,
+              mastJupiter: mastJupiter.length,
+              perseverance: perseverance.length,
+              tileChecks,
+            });
           "

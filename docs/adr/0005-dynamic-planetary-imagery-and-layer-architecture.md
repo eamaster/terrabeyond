@@ -1,0 +1,10 @@
+# ADR 0005 — Dynamic Planetary Imagery, Geodesy & Capability-Driven Layer Architecture
+
+- **Status:** Accepted (`v2.1.0`)
+- **Context:** TerraBeyond `v1.0.0` relied on static WebP planetary textures and a single OpenLayers `ImageStatic` (`EPSG:4326`) fallback map. Real scientific imagery across solar system bodies uses fundamentally different tile matrices (`512×512` `z0=0.5625°/px` for NASA GIBS vs `256×256` `z0=0.703125°/px` for NASA Solar System Treks `default028mm`), WMS services (`USGS` Venus Magellan), planetary reference frames & longitude domains (`IAU_MARS_2000`, `east_180`, `east_360`, `west_360`), and non-global disk/frame products (`DSCOVR EPIC`, `Helioviewer`, `Mars Rovers`, `OPUS`, `MAST`).
+- **Decision:**
+  1. Model planetary layers and verified tile matrices explicitly in [`scientific-data/planetary-layers.json`](../../scientific-data/planetary-layers.json) validated by `PlanetaryLayerSchema` and `TileMatrixDefinitionSchema`.
+  2. Separate **Scientific Classification** (`observed`, `derived`, `modelled`, etc.) from **Delivery Freshness** (`near_real_time`, `recently_published`, `historical_observation`, `cached`, `stale`, `reference_texture`, `unavailable`, `not_applicable`) and separate **Simulation Epoch** from **Observation Acquisition/Publication/Retrieval Timestamps**.
+  3. Build one reusable OpenLayers layer factory (`PlanetaryOverlayMap.tsx`) switching across `WMTS`, `WMS`, and `ImageStatic` reference fallback with explicit antimeridian footprint splitting and planetocentric/planetographic cursor coordinates (`planetaryCoordinates.ts`).
+  4. Never warp single-disk or regional observation frames onto 3D spheres; render them faithfully in `ObservationViewer.tsx` with Side-by-Side/Swipe comparison while limiting 3D sphere overlays to verified global equirectangular maps (Earth GIBS WMS & global WebP mosaics).
+- **Consequences:** All 11 primary solar system targets present truthful, contract-verified imagery and observation workflows without inflating the initial JS shell or Cloudflare Worker request count.
