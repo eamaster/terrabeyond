@@ -19,18 +19,18 @@ export function TopNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-30 flex h-13 w-full max-w-full items-center justify-between gap-1.5 border-b border-slate-200 bg-white/95 px-2 backdrop-blur-md sm:gap-2 sm:px-3 dark:border-slate-800 dark:bg-slate-950/95">
+        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-4">
           <a
             href="#observe"
             onClick={(e) => {
               e.preventDefault();
               setSection('observe');
             }}
-            className="flex items-center gap-2 font-bold tracking-tight"
+            className="flex shrink-0 items-center gap-1.5 font-bold tracking-tight sm:gap-2"
           >
-            <img src="/icons/icon.svg" alt="" className="h-7 w-7 rounded-md" />
-            <span className="text-sm sm:text-base">TerraBeyond</span>
+            <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md sm:h-7 sm:w-7" />
+            <span className="text-xs sm:text-base">TerraBeyond</span>
           </a>
 
           {/* Desktop 4 principal navigation sections (§31) */}
@@ -57,11 +57,14 @@ export function TopNav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:flex-none sm:gap-2">
           {/* Quick Celestial Search */}
-          <div className="relative">
-            <div className="flex items-center rounded-md border border-slate-300 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-900">
-              <Search className="mr-1.5 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+          <div className="relative min-w-0 flex-1 sm:flex-none">
+            <div className="flex items-center rounded-md border border-slate-300 bg-slate-50 px-1.5 py-1 sm:px-2 dark:border-slate-700 dark:bg-slate-900">
+              <Search
+                className="mr-1 h-3.5 w-3.5 shrink-0 text-slate-400 sm:mr-1.5"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={searchTerm}
@@ -73,7 +76,7 @@ export function TopNav() {
                 }}
                 placeholder="Jump to body…"
                 aria-label="Search celestial bodies"
-                className="w-24 bg-transparent text-xs focus:outline-none sm:w-36"
+                className="w-full min-w-0 max-w-28 bg-transparent text-xs focus:outline-none sm:w-36 sm:max-w-none"
                 data-testid="global-body-search"
               />
             </div>

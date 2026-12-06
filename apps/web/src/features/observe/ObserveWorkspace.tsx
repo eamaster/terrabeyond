@@ -39,7 +39,7 @@ export function ObserveWorkspace() {
   return (
     <div
       ref={stageRef}
-      className="flex flex-col lg:h-[calc(100vh-3.25rem)] lg:flex-none lg:overflow-hidden"
+      className="flex w-full min-w-0 flex-col lg:h-[calc(100vh-3.25rem)] lg:flex-none lg:overflow-hidden"
     >
       {/* Compact Planetary Selector Bar */}
       <div
@@ -83,8 +83,8 @@ export function ObserveWorkspace() {
       </div>
 
       {/* Main Split: 3D/2D Canvas + Inspector */}
-      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
-        <div className="relative h-[48vh] min-h-[340px] w-full lg:h-full lg:min-h-0 lg:flex-1">
+      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:flex-row">
+        <div className="relative h-[48vh] min-h-[340px] w-full min-w-0 lg:h-full lg:min-h-0 lg:flex-1">
           {rendererMode === '3d' && webglSupported ? (
             <Suspense
               fallback={

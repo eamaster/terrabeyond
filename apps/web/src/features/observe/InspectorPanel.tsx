@@ -90,11 +90,11 @@ export function InspectorPanel({
   return (
     <aside
       aria-label="Scientific Inspector"
-      className="flex h-full flex-col gap-3 overflow-y-auto border-t border-slate-200 bg-white p-4 text-sm lg:border-t-0 lg:border-l dark:border-slate-800 dark:bg-slate-950"
+      className="flex h-full min-w-0 flex-col gap-3 overflow-y-auto border-t border-slate-200 bg-white p-4 text-sm lg:border-t-0 lg:border-l dark:border-slate-800 dark:bg-slate-950"
       data-testid="scientific-inspector"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
             <span

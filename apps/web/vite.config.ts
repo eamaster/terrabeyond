@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   plugins: [
     react(),
     tailwindcss(),
@@ -80,16 +80,20 @@ export default defineConfig({
       },
     }),
   ],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8787',
-        changeOrigin: true,
-      },
-    },
-  },
+  ...(!isPreview
+    ? {
+        server: {
+          host: '127.0.0.1',
+          port: 5173,
+          proxy: {
+            '/api': {
+              target: 'http://127.0.0.1:8787',
+              changeOrigin: true,
+            },
+          },
+        },
+      }
+    : {}),
   resolve: {
     alias: {
       '@terrabeyond/domain': path.join(rootDir, 'packages/domain/src/index.ts'),
@@ -131,4 +135,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

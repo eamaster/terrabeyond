@@ -23,7 +23,7 @@ function ShellContent() {
   const { section, isOnline } = useObservatory();
 
   return (
-    <div className="flex min-h-screen flex-col pb-12 md:pb-0">
+    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden pb-12 md:pb-0">
       <TopNav />
       {!isOnline ? (
         <div
@@ -36,7 +36,7 @@ function ShellContent() {
         </div>
       ) : null}
 
-      <main className="flex flex-1 flex-col" id="main-content">
+      <main className="flex min-w-0 flex-1 flex-col" id="main-content">
         {section === 'observe' ? <ObserveWorkspace /> : null}
         {section === 'discover' ? (
           <Suspense
