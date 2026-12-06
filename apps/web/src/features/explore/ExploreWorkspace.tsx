@@ -1,19 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
-import type {
-  DesignAlternative,
-  MissionScenario,
-  SimulationState,
-  SpacecraftSubsystem,
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type DesignAlternative,
+  type MissionScenario,
+  type SimulationRunEnvelope,
+  type SpacecraftSubsystem,
+  SPACECRAFT_SOLVER_CONFIG,
+  sha256Canonical,
 } from '@terrabeyond/domain';
 import {
   buildSpacecraftFromModules,
   createDefaultMissionScenario,
   createPresetSpacecraftConfiguration,
+  evaluateMissionImpactAssessment,
   runDeterministicMissionSimulation,
 } from '@terrabeyond/mission';
+import { buildSimulationRunEnvelope } from '@terrabeyond/research';
 import {
   deleteDesignAlternative,
   deleteMissionDraft,
+  getLastPersistenceWarning,
   listDesignAlternatives,
   listMissionDrafts,
   type MissionDraftRecord,
@@ -44,7 +49,8 @@ const STAGES: Array<{ id: ExploreStageId; label: string; step: number }> = [
 
 /**
  * Unified 5-stage Observation-Driven Spacecraft Engineering & Mission Research Workspace.
- * Coordinates a single canonical `MissionScenario`, IndexedDB v3 persistence, and Web Worker execution.
+ * Binds simulation, analysis, and reporting strictly to immutable `SimulationRunEnvelope` snapshots,
+ * enforces cooperative worker cancellation / hard termination, and runs analysis off the main thread.
  */
 export function ExploreWorkspace() {
   const {
@@ -63,15 +69,39 @@ export function ExploreWorkspace() {
   const [scenario, setScenario] = useState<MissionScenario>(() =>
     createDefaultMissionScenario(initialDest, 'crewed_surface'),
   );
-  const [simulation, setSimulation] = useState<SimulationState | null>(null);
+  const [completedEnvelope, setCompletedEnvelope] = useState<SimulationRunEnvelope | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [progressPct, setProgressPct] = useState(0);
+  const [workerError, setWorkerError] = useState<string | null>(null);
+  const [workerStatus, setWorkerStatus] = useState<string | null>(null);
+  const [persistenceWarning, setPersistenceWarning] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<MissionDraftRecord[]>([]);
   const [alternatives, setAlternatives] = useState<DesignAlternative[]>([]);
 
   const workerRef = useRef<Worker | null>(null);
   const activeRunIdRef = useRef<string>('');
+  const pendingSnapshotRef = useRef<MissionScenario | null>(null);
+  const timeoutRef = useRef<number | null>(null);
   const runCounterRef = useRef(0);
+
+  const currentScenarioDigest = useMemo(() => sha256Canonical(scenario), [scenario]);
+  const isOutdated =
+    completedEnvelope !== null && completedEnvelope.scenarioDigest !== currentScenarioDigest;
+
+  function clearTimeoutTimer() {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }
+
+  function terminateWorker() {
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+    }
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -79,13 +109,12 @@ export function ExploreWorkspace() {
       if (!mounted) return;
       setDrafts(dList);
       setAlternatives(aList);
+      setPersistenceWarning(getLastPersistenceWarning());
     });
     return () => {
       mounted = false;
-      if (workerRef.current) {
-        workerRef.current.terminate();
-        workerRef.current = null;
-      }
+      clearTimeoutTimer();
+      terminateWorker();
     };
   }, []);
 
@@ -111,29 +140,83 @@ export function ExploreWorkspace() {
     }));
   }
 
+  function createOrReuseWorker(): Worker {
+    if (workerRef.current) return workerRef.current;
+    const worker = new Worker(new URL('./missionSimulation.worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    worker.onerror = (err) => {
+      clearTimeoutTimer();
+      activeRunIdRef.current = '';
+      setIsRunning(false);
+      setIsAnalyzing(false);
+      setWorkerError(`Web Worker runtime error: ${err.message || 'Execution terminated'}`);
+      terminateWorker();
+    };
+    worker.onmessageerror = () => {
+      clearTimeoutTimer();
+      activeRunIdRef.current = '';
+      setIsRunning(false);
+      setIsAnalyzing(false);
+      setWorkerError('Web Worker serialization error (onmessageerror).');
+    };
+    workerRef.current = worker;
+    return worker;
+  }
+
   function handleRunSimulation() {
+    const submittedSnapshot = structuredClone(scenario);
     runCounterRef.current += 1;
-    const runId = `run-${scenario.scenarioRevision}-${runCounterRef.current}`;
+    const runId = `run-${submittedSnapshot.scenarioRevision}-${currentScenarioDigest.slice(0, 8)}-${runCounterRef.current}`;
     activeRunIdRef.current = runId;
+    pendingSnapshotRef.current = submittedSnapshot;
     setIsRunning(true);
     setProgressPct(0);
+    setWorkerError(null);
+    setWorkerStatus(null);
+    clearTimeoutTimer();
 
     if (typeof Worker === 'undefined') {
-      const result = runDeterministicMissionSimulation(scenario, { maxSteps: 180 });
-      setSimulation(result);
+      const result = runDeterministicMissionSimulation(submittedSnapshot, {
+        runId,
+        maxSteps: SPACECRAFT_SOLVER_CONFIG.defaultSimulationMaxSteps,
+      });
+      if (result.lifecycle === 'completed') {
+        const assessment = evaluateMissionImpactAssessment(submittedSnapshot, result);
+        const datasetIds = assessment.engineeringLinks.flatMap((l) => l.supportingDatasetIds);
+        const env = buildSimulationRunEnvelope(submittedSnapshot, result, datasetIds, assessment);
+        setCompletedEnvelope(env);
+        void saveSimulationRun(result);
+      } else {
+        setWorkerError(result.errors.join(' | ') || `Simulation stopped (${result.lifecycle}).`);
+      }
       setIsRunning(false);
       setProgressPct(100);
-      void saveSimulationRun(result);
       return;
     }
 
-    if (!workerRef.current) {
-      workerRef.current = new Worker(new URL('./missionSimulation.worker.ts', import.meta.url), {
-        type: 'module',
-      });
+    let worker: Worker;
+    try {
+      worker = createOrReuseWorker();
+    } catch (err) {
+      setIsRunning(false);
+      setWorkerError(
+        `Failed to initialize simulation Web Worker: ${err instanceof Error ? err.message : 'Worker unsupported'}`,
+      );
+      return;
     }
 
-    const worker = workerRef.current;
+    timeoutRef.current = window.setTimeout(() => {
+      if (activeRunIdRef.current === runId) {
+        activeRunIdRef.current = '';
+        terminateWorker();
+        setIsRunning(false);
+        setWorkerError(
+          `Simulation timed out after ${SPACECRAFT_SOLVER_CONFIG.workerTimeoutMs / 1000}s; worker terminated safely.`,
+        );
+      }
+    }, SPACECRAFT_SOLVER_CONFIG.workerTimeoutMs);
+
     worker.onmessage = (evt: MessageEvent<SimulationWorkerResponse>) => {
       const msg = evt.data;
       if (msg.runId !== activeRunIdRef.current) return;
@@ -141,40 +224,97 @@ export function ExploreWorkspace() {
       if (msg.type === 'progress') {
         setProgressPct(msg.progressPct);
       } else if (msg.type === 'result') {
-        setSimulation(msg.state);
+        clearTimeoutTimer();
         setIsRunning(false);
         setProgressPct(100);
-        void saveSimulationRun(msg.state);
-      } else if (msg.type === 'cancelled' || msg.type === 'error') {
+
+        if (msg.state.lifecycle !== 'completed') {
+          activeRunIdRef.current = '';
+          setWorkerError(
+            msg.state.errors.join(' | ') ||
+              `Simulation ended with status "${msg.state.lifecycle}" (previous completed snapshot preserved if valid).`,
+          );
+          return;
+        }
+
+        const snapshot = pendingSnapshotRef.current ?? submittedSnapshot;
+        const preliminaryEnvelope = buildSimulationRunEnvelope(snapshot, msg.state, [], null);
+        setCompletedEnvelope(preliminaryEnvelope);
+        void saveSimulationRun(msg.state).then(() =>
+          setPersistenceWarning(getLastPersistenceWarning()),
+        );
+
+        // Immediately compute coupled sensitivity sweeps & contingencies off main thread
+        setIsAnalyzing(true);
+        const analyzeReq: SimulationWorkerRequest = {
+          type: 'analyze',
+          runId: msg.runId,
+          scenario: snapshot,
+          simulation: msg.state,
+        };
+        worker.postMessage(analyzeReq);
+      } else if (msg.type === 'analysis_result') {
+        setIsAnalyzing(false);
+        activeRunIdRef.current = '';
+        setCompletedEnvelope((prev) => {
+          if (!prev || prev.runId !== msg.runId) return prev;
+          const datasetIds = msg.assessment.engineeringLinks.flatMap((l) => l.supportingDatasetIds);
+          return buildSimulationRunEnvelope(
+            prev.immutableScenarioSnapshot,
+            prev.simulation,
+            datasetIds,
+            msg.assessment,
+          );
+        });
+      } else if (msg.type === 'cancelled') {
+        clearTimeoutTimer();
+        activeRunIdRef.current = '';
         setIsRunning(false);
+        setWorkerStatus('Simulation interrupted cleanly; incomplete run discarded.');
+      } else if (msg.type === 'error') {
+        clearTimeoutTimer();
+        activeRunIdRef.current = '';
+        setIsRunning(false);
+        setIsAnalyzing(false);
+        setWorkerError(msg.message);
       }
     };
 
     const req: SimulationWorkerRequest = {
       type: 'run',
       runId,
-      scenario,
-      maxSteps: 180,
+      scenario: submittedSnapshot,
+      maxSteps: SPACECRAFT_SOLVER_CONFIG.defaultSimulationMaxSteps,
     };
     worker.postMessage(req);
   }
 
   function handleCancelSimulation() {
-    const cancelledRunId = activeRunIdRef.current;
+    const cancelledId = activeRunIdRef.current;
     activeRunIdRef.current = '';
-    if (workerRef.current && cancelledRunId) {
-      const req: SimulationWorkerRequest = {
-        type: 'cancel',
-        runId: cancelledRunId,
-      };
-      workerRef.current.postMessage(req);
+    clearTimeoutTimer();
+    if (workerRef.current && cancelledId) {
+      try {
+        workerRef.current.postMessage({
+          type: 'cancel',
+          runId: cancelledId,
+        } satisfies SimulationWorkerRequest);
+      } catch {
+        // Proceed to immediate hard termination below
+      }
+      terminateWorker();
     }
     setIsRunning(false);
+    setIsAnalyzing(false);
+    setWorkerStatus(
+      'Simulation cancelled and worker halted cleanly. Incomplete telemetry discarded.',
+    );
   }
 
   async function handleSaveDraft() {
     await saveMissionDraft(scenario);
     setDrafts(await listMissionDrafts());
+    setPersistenceWarning(getLastPersistenceWarning());
   }
 
   async function handleDeleteDraft(id: string) {
@@ -182,17 +322,29 @@ export function ExploreWorkspace() {
     setDrafts(await listMissionDrafts());
   }
 
-  async function handleSaveAlternative(label: string, sim: SimulationState) {
+  async function handleSaveAlternative(label: string, env: SimulationRunEnvelope) {
+    const sim = env.simulation;
     const unsatisfiedCount = sim.constraints.filter((c) => c.state === 'unsatisfied').length;
-    const unsupportedCount = sim.constraints.filter(
+    const unsupportedList = sim.constraints.filter((c) => c.state === 'unsupported');
+    const unknownCount = sim.constraints.filter(
       (c) => c.state === 'unsupported' || c.state === 'unknown',
     ).length;
 
+    const evaluationStatus: DesignAlternative['evaluationStatus'] =
+      unsupportedList.length > 0
+        ? 'unsupported'
+        : unsatisfiedCount > 0
+          ? 'unsatisfied'
+          : unknownCount > 0
+            ? 'partially_evaluated_unknowns'
+            : 'feasible_within_model';
+
     const alt: DesignAlternative = {
-      id: `alt-${scenario.scenarioRevision}-${alternatives.length + 1}`,
+      id: `alt-${env.runId}-${alternatives.length + 1}`,
+      runId: env.runId,
       label,
       savedAtUtc: sim.completedAtUtc ?? new Date().toISOString(),
-      scenario,
+      scenario: env.immutableScenarioSnapshot,
       wetMassKg: sim.massBudget.wetMassTotalKg,
       propellantMassKg: sim.massBudget.propellantMassKg,
       consumablesKg: sim.consumablesBudget.totalConsumablesKg,
@@ -200,11 +352,13 @@ export function ExploreWorkspace() {
       minPowerMarginW: sim.minPowerBudget.instantaneousNetPowerW,
       highestMaturityWarningLevel: 'under_development',
       unsatisfiedConstraintCount: unsatisfiedCount,
-      unsupportedOrUnknownCount: unsupportedCount,
+      unsupportedOrUnknownCount: unknownCount,
+      evaluationStatus,
       isParetoOptimalMassVsDuration: false,
     };
     await saveDesignAlternative(alt);
     setAlternatives(await listDesignAlternatives());
+    setPersistenceWarning(getLastPersistenceWarning());
   }
 
   async function handleDeleteAlternative(id: string) {
@@ -249,6 +403,15 @@ export function ExploreWorkspace() {
         </nav>
       </div>
 
+      {persistenceWarning ? (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200"
+        >
+          {persistenceWarning}
+        </div>
+      ) : null}
+
       {activeStage === 'mission' ? (
         <MissionStage
           scenario={scenario}
@@ -271,6 +434,7 @@ export function ExploreWorkspace() {
           scenario={scenario}
           rendererMode={rendererMode}
           webglSupported={webglSupported}
+          onWebglFailed={reportWebglFailed}
           onUpdateModules={handleUpdateModules}
           onLoadPreset={() => updateScenario((p) => p, true)}
           onNextStage={() => setActiveStage('simulation')}
@@ -279,10 +443,13 @@ export function ExploreWorkspace() {
 
       {activeStage === 'simulation' ? (
         <SimulationStage
-          scenario={scenario}
-          simulation={simulation}
+          currentScenarioRevision={scenario.scenarioRevision}
+          envelope={completedEnvelope}
+          isOutdated={isOutdated}
           isRunning={isRunning}
           progressPct={progressPct}
+          workerError={workerError}
+          workerStatus={workerStatus}
           onRunSimulation={handleRunSimulation}
           onCancelSimulation={handleCancelSimulation}
           onNextStage={() => setActiveStage('analysis')}
@@ -291,10 +458,11 @@ export function ExploreWorkspace() {
 
       {activeStage === 'analysis' ? (
         <AnalysisStage
-          scenario={scenario}
-          simulation={simulation}
+          envelope={completedEnvelope}
+          isOutdated={isOutdated}
+          isAnalyzing={isAnalyzing}
           alternatives={alternatives}
-          onSaveAlternative={(label, sim) => void handleSaveAlternative(label, sim)}
+          onSaveAlternative={(label, env) => void handleSaveAlternative(label, env)}
           onDeleteAlternative={(id) => void handleDeleteAlternative(id)}
           onNextStage={() => setActiveStage('report')}
         />
@@ -302,11 +470,18 @@ export function ExploreWorkspace() {
 
       {activeStage === 'report' ? (
         <ReportStage
-          scenario={scenario}
-          simulation={simulation}
+          envelope={completedEnvelope}
+          isOutdated={isOutdated}
           onImportScenario={(impScenario, impSim) => {
+            const assessment = evaluateMissionImpactAssessment(impScenario, impSim);
+            const env = buildSimulationRunEnvelope(
+              impScenario,
+              impSim,
+              impSim.constraints.flatMap((c) => c.supportingDatasetIds),
+              assessment,
+            );
             setScenario(impScenario);
-            setSimulation(impSim);
+            setCompletedEnvelope(env);
             setActiveStage('simulation');
           }}
         />

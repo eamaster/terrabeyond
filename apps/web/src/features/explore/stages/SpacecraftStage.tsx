@@ -6,6 +6,7 @@ import {
 } from '@terrabeyond/domain';
 import {
   SPACECRAFT_COMPONENTS,
+  computeCanonicalMassBudget,
   computeInternalHeatLoadW,
   computeNominalPowerDemandW,
   getComponentById,
@@ -14,6 +15,7 @@ import {
 } from '@terrabeyond/mission';
 import { ClassificationBadge } from '@terrabeyond/ui';
 import { Spacecraft2DFallback } from '../Spacecraft2DFallback.js';
+import { FEASIBILITY_STATE_BADGE } from './statusStyles.js';
 
 const LazySpacecraft3DViewer = React.lazy(() => import('../Spacecraft3DViewer.js'));
 
@@ -21,24 +23,18 @@ export interface SpacecraftStageProps {
   scenario: MissionScenario;
   rendererMode: '3d' | '2d';
   webglSupported: boolean;
+  onWebglFailed: () => void;
   onUpdateModules: (modules: SpacecraftSubsystem[]) => void;
   onLoadPreset: () => void;
   onNextStage: () => void;
 }
-
-const STATE_BADGE: Record<string, string> = {
-  satisfied_within_model: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  unsatisfied: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
-  unsupported: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  unknown: 'bg-slate-500/15 text-slate-600 dark:text-slate-300',
-  not_applicable: 'bg-slate-500/10 text-slate-500 dark:text-slate-400',
-};
 
 /** Stage 2: Interactive modular spacecraft architect, dependency checker, and 3D/2D assembly view. */
 export function SpacecraftStage({
   scenario,
   rendererMode,
   webglSupported,
+  onWebglFailed,
   onUpdateModules,
   onLoadPreset,
   onNextStage,
@@ -55,14 +51,10 @@ export function SpacecraftStage({
   const dependencies = useMemo(() => validateSpacecraftDependencies(scenario), [scenario]);
   const nominalDemandW = useMemo(() => computeNominalPowerDemandW(scenario), [scenario]);
   const nominalHeatW = useMemo(() => computeInternalHeatLoadW(scenario), [scenario]);
-
-  const dryMassKg = useMemo(() => {
-    return scenario.spacecraft.modules.reduce((acc, m) => {
-      if (!m.enabled || m.quantity <= 0) return acc;
-      const def = getComponentById(m.componentId);
-      return acc + (def ? def.dryMassKg * m.quantity : 0);
-    }, 0);
-  }, [scenario.spacecraft.modules]);
+  const dryMassKg = useMemo(
+    () => computeCanonicalMassBudget(scenario, null, 0).dryMassTotalKg,
+    [scenario],
+  );
 
   const moduleMap = useMemo(
     () => new Map(scenario.spacecraft.modules.map((m) => [m.componentId, m])),
@@ -299,6 +291,10 @@ export function SpacecraftStage({
                 onSelectComponent={setSelectedComponentId}
                 exploded={exploded}
                 onToggleExploded={() => setExploded((v) => !v)}
+                onWebglContextLost={() => {
+                  onWebglFailed();
+                  setViewerMode('2d');
+                }}
               />
             </Suspense>
           ) : (
@@ -367,7 +363,7 @@ export function SpacecraftStage({
                   </div>
                   <span
                     className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                      STATE_BADGE[dep.state] ?? ''
+                      FEASIBILITY_STATE_BADGE[dep.state]
                     }`}
                   >
                     {dep.state}

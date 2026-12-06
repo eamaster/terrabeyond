@@ -1,5 +1,12 @@
-import type { MissionScenario, SimulationState } from '@terrabeyond/domain';
-import { runDeterministicMissionSimulation } from '@terrabeyond/mission';
+import type {
+  MissionImpactAssessment,
+  MissionScenario,
+  SimulationState,
+} from '@terrabeyond/domain';
+import {
+  evaluateMissionImpactAssessment,
+  runDeterministicMissionSimulationAsync,
+} from '@terrabeyond/mission';
 
 export type SimulationWorkerRequest =
   | {
@@ -7,6 +14,12 @@ export type SimulationWorkerRequest =
       runId: string;
       scenario: MissionScenario;
       maxSteps?: number;
+    }
+  | {
+      type: 'analyze';
+      runId: string;
+      scenario: MissionScenario;
+      simulation: SimulationState;
     }
   | {
       type: 'cancel';
@@ -24,6 +37,11 @@ export type SimulationWorkerResponse =
       type: 'result';
       runId: string;
       state: SimulationState;
+    }
+  | {
+      type: 'analysis_result';
+      runId: string;
+      assessment: MissionImpactAssessment;
     }
   | {
       type: 'cancelled';
@@ -48,7 +66,7 @@ function abortAllRunsExcept(keepId?: string) {
   }
 }
 
-self.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
+self.onmessage = async (event: MessageEvent<SimulationWorkerRequest>) => {
   const msg = event.data;
 
   if (msg.type === 'cancel') {
@@ -60,13 +78,35 @@ self.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
     return;
   }
 
+  if (msg.type === 'analyze') {
+    try {
+      const assessment = evaluateMissionImpactAssessment(msg.scenario, msg.simulation);
+      const out: SimulationWorkerResponse = {
+        type: 'analysis_result',
+        runId: msg.runId,
+        assessment,
+      };
+      self.postMessage(out);
+    } catch (err) {
+      const errMsg: SimulationWorkerResponse = {
+        type: 'error',
+        runId: msg.runId,
+        scenarioRevision: msg.scenario.scenarioRevision,
+        message: err instanceof Error ? err.message : 'Off-thread engineering analysis failed',
+      };
+      self.postMessage(errMsg);
+    }
+    return;
+  }
+
   abortAllRunsExcept();
   const controller = new AbortController();
   activeControllers.set(msg.runId, controller);
 
   try {
-    const state = runDeterministicMissionSimulation(msg.scenario, {
-      maxSteps: msg.maxSteps ?? 180,
+    const state = await runDeterministicMissionSimulationAsync(msg.scenario, {
+      runId: msg.runId,
+      maxSteps: msg.maxSteps,
       signal: controller.signal,
       onProgress: (progressPct) => {
         if (controller.signal.aborted) return;

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type {
   MissionScenario,
   ReproducibleSimulationManifest,
+  SimulationRunEnvelope,
   SimulationState,
 } from '@terrabeyond/domain';
 import { MODEL_CREDIBILITY_RECORDS } from '@terrabeyond/mission';
@@ -14,8 +15,8 @@ import {
 } from '@terrabeyond/research';
 
 export interface ReportStageProps {
-  scenario: MissionScenario;
-  simulation: SimulationState | null;
+  envelope: SimulationRunEnvelope | null;
+  isOutdated: boolean;
   onImportScenario: (scenario: MissionScenario, simulation: SimulationState) => void;
 }
 
@@ -30,10 +31,10 @@ function triggerDownload(filename: string, content: string, mimeType: string) {
 }
 
 /**
- * Stage 5: NASA-STD-7009B aligned model credibility records, reproducible manifest export
- * (JSON/CSV/Markdown), and security-validated untrusted JSON manifest importer.
+ * Stage 5: NASA-STD-7009B aligned model credibility records, SHA-256 manifest export sourced
+ * strictly from the immutable `SimulationRunEnvelope`, and hardened untrusted JSON importer.
  */
-export function ReportStage({ scenario, simulation, onImportScenario }: ReportStageProps) {
+export function ReportStage({ envelope, isOutdated, onImportScenario }: ReportStageProps) {
   const [importJson, setImportJson] = useState('');
   const [importStatus, setImportStatus] = useState<{
     ok: boolean;
@@ -41,10 +42,17 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
   } | null>(null);
 
   const manifest: ReproducibleSimulationManifest | null = useMemo(() => {
-    if (!simulation || simulation.samples.length === 0) return null;
-    const datasetIds = simulation.constraints.flatMap((c) => c.supportingDatasetIds);
-    return buildSimulationManifest(scenario, simulation, datasetIds);
-  }, [scenario, simulation]);
+    if (!envelope || envelope.simulation.lifecycle !== 'completed') return null;
+    try {
+      return buildSimulationManifest(
+        envelope.immutableScenarioSnapshot,
+        envelope.simulation,
+        envelope.datasetIds,
+      );
+    } catch {
+      return null;
+    }
+  }, [envelope]);
 
   function handleValidateAndLoad() {
     const res = validateImportedSimulationManifest(importJson);
@@ -58,49 +66,69 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
     if (!res.hashVerified) {
       setImportStatus({
         ok: false,
-        message: `Rejected manifest: deterministicContentHash verification failed (payload altered or forged).`,
+        message:
+          'Rejected manifest: SHA-256 content digest mismatch detected (payload modified or corrupted).',
       });
       return;
     }
     onImportScenario(res.manifest.scenarioSnapshot, res.manifest.simulationResultSnapshot);
     setImportStatus({
       ok: true,
-      message: `Manifest verified cleanly (content hash ${res.manifest.deterministicContentHash}). Loaded into Explore workflow.`,
+      message: `Manifest verified cleanly (SHA-256 ${res.manifest.deterministicContentHash.slice(0, 16)}...). Loaded immutable snapshot into Explore.`,
     });
   }
 
   return (
     <div className="space-y-6" data-testid="explore-stage-report">
-      {/* Reproducible Export Panel */}
+      {isOutdated && manifest ? (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200"
+        >
+          Exports below preserve the exact immutable input snapshot from completed run{' '}
+          <code>{manifest.simulationResultSnapshot.runId}</code> (rev{' '}
+          {manifest.scenarioSnapshot.scenarioRevision}), excluding later unsimulated scenario edits.
+        </div>
+      ) : null}
+
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900/60">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          Reproducible Simulation Manifest & Telemetry Exports
+          Reproducible Simulation Manifest & Telemetry Exports (SHA-256)
         </h2>
 
-        {manifest && simulation ? (
+        {manifest && envelope ? (
           <>
             <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 p-3 font-mono text-[11px] sm:grid-cols-4 dark:border-slate-800">
               <div>
-                <dt className="text-slate-600 dark:text-slate-300">Engine / Catalog</dt>
+                <dt className="text-slate-600 dark:text-slate-300">Run ID / Rev</dt>
                 <dd className="font-bold">
-                  v{manifest.engineVersion} / v{manifest.catalogVersion}
+                  {manifest.simulationResultSnapshot.runId} (r
+                  {manifest.scenarioSnapshot.scenarioRevision})
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-600 dark:text-slate-300">Content Hash</dt>
-                <dd className="font-bold" data-testid="manifest-content-hash">
+                <dt className="text-slate-600 dark:text-slate-300">SHA-256 Digest</dt>
+                <dd className="truncate font-bold" data-testid="manifest-content-hash">
                   {manifest.deterministicContentHash}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-600 dark:text-slate-300">Units & Time</dt>
-                <dd className="font-bold">SI / {manifest.timeSystem}</dd>
+                <dt className="text-slate-600 dark:text-slate-300">Scenario Snapshot</dt>
+                <dd className="font-bold">
+                  {manifest.scenarioSnapshot.departureBodyId}→
+                  {manifest.scenarioSnapshot.destinationBodyId} (ret{' '}
+                  {manifest.scenarioSnapshot.returnTransitDays}d)
+                </dd>
               </div>
               <div>
                 <dt className="text-slate-600 dark:text-slate-300">Telemetry Rows</dt>
-                <dd className="font-bold">{simulation.samples.length}</dd>
+                <dd className="font-bold">{manifest.simulationResultSnapshot.samples.length}</dd>
               </div>
             </dl>
+
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              {manifest.integrityNotice}
+            </p>
 
             <div className="flex flex-wrap gap-2">
               <button
@@ -108,8 +136,8 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
                 data-testid="download-manifest-json-btn"
                 onClick={() =>
                   triggerDownload(
-                    `${scenario.id}-manifest-v3.json`,
-                    exportSimulationManifestJson(manifest),
+                    `${manifest.scenarioSnapshot.id}-manifest-v3.json`,
+                    exportSimulationManifestJson(manifest, true),
                     'application/json',
                   )
                 }
@@ -122,8 +150,8 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
                 data-testid="download-samples-csv-btn"
                 onClick={() =>
                   triggerDownload(
-                    `${scenario.id}-telemetry.csv`,
-                    exportSimulationSamplesCsv(simulation),
+                    `${manifest.scenarioSnapshot.id}-telemetry.csv`,
+                    exportSimulationSamplesCsv(manifest.simulationResultSnapshot),
                     'text/csv',
                   )
                 }
@@ -136,7 +164,7 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
                 data-testid="download-report-md-btn"
                 onClick={() =>
                   triggerDownload(
-                    `${scenario.id}-engineering-report.md`,
+                    `${manifest.scenarioSnapshot.id}-engineering-report.md`,
                     exportSimulationReportMarkdown(manifest),
                     'text/markdown',
                   )
@@ -149,21 +177,21 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
           </>
         ) : (
           <p className="text-amber-700 dark:text-amber-300">
-            Run Stage 3 simulation first to generate a signed reproducible manifest for download.
+            No completed simulation envelope available. Run a completed Stage 3 simulation before
+            exporting (cancelled or failed runs cannot be exported as completed manifests).
           </p>
         )}
       </section>
 
-      {/* Import Validator */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900/60">
         <h3 className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-          Validate & Import External Simulation Manifest (512 KB Limit)
+          Validate & Import External Simulation Manifest (512 KB Limit, SHA-256 Verified)
         </h3>
         <textarea
           rows={4}
           value={importJson}
           onChange={(e) => setImportJson(e.target.value)}
-          placeholder="Paste a terrabeyond-mission-simulation-v3 JSON manifest here to validate schema, depth, catalog IDs, and content hash..."
+          placeholder="Paste a terrabeyond-mission-simulation-v3 JSON manifest here..."
           aria-label="Paste simulation manifest JSON"
           className="w-full rounded border border-slate-300 bg-transparent p-2 font-mono text-[11px] dark:border-slate-700"
         />
@@ -205,7 +233,6 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
         ) : null}
       </section>
 
-      {/* NASA-STD-7009B Aligned Model Credibility Records */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900/60">
         <h3 className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
           Model Credibility Records (NASA-STD-7009B Aligned Documentation)

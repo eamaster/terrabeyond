@@ -101,10 +101,24 @@ const MAX_MISSION_DRAFTS = 25;
 const MAX_SIMULATION_RUNS = 10;
 const MAX_DESIGN_ALTERNATIVES = 20;
 let dbPromise: Promise<IDBPDatabase<TerraBeyondDbSchema>> | null = null;
+let lastPersistenceWarning: string | null = null;
+
+export function getLastPersistenceWarning(): string | null {
+  return lastPersistenceWarning;
+}
 
 async function getDb() {
   if (!dbPromise) {
     dbPromise = openDB<TerraBeyondDbSchema>('terrabeyond-db', 3, {
+      blocking(_currentVersion, _blockedVersion, event) {
+        const db = event.target as unknown as IDBDatabase | null;
+        db?.close?.();
+        dbPromise = null;
+      },
+      blocked() {
+        lastPersistenceWarning =
+          'IndexedDB upgrade blocked by another open TerraBeyond tab; close other tabs or export your data.';
+      },
       upgrade(db) {
         if (!db.objectStoreNames.contains('notes')) {
           db.createObjectStore('notes', { keyPath: 'id' });
@@ -134,6 +148,11 @@ async function getDb() {
           db.createObjectStore('designAlternatives', { keyPath: 'id' });
         }
       },
+    }).catch((err) => {
+      dbPromise = null;
+      lastPersistenceWarning =
+        err instanceof Error ? `IndexedDB open failed: ${err.message}` : 'IndexedDB open failed.';
+      throw err;
     });
   }
   return dbPromise;
@@ -325,7 +344,7 @@ export async function saveMissionDraft(scenario: MissionScenario): Promise<Missi
   memoryDrafts.set(record.id, record);
   try {
     const db = await getDb();
-    const all = await db.getAll('missionDrafts');
+    const all = (await db.getAll('missionDrafts')).filter((item) => item.id !== record.id);
     if (all.length >= MAX_MISSION_DRAFTS) {
       all.sort((a, b) => a.updatedAtUtc.localeCompare(b.updatedAtUtc));
       for (const old of all.slice(0, all.length - MAX_MISSION_DRAFTS + 1)) {
@@ -333,8 +352,9 @@ export async function saveMissionDraft(scenario: MissionScenario): Promise<Missi
       }
     }
     await db.put('missionDrafts', record);
-  } catch {
-    // Non-fatal fallback to memoryDrafts
+    lastPersistenceWarning = null;
+  } catch (err) {
+    lastPersistenceWarning = `Mission draft stored in session fallback only (${err instanceof Error ? err.message : 'IndexedDB quota/unavailable'}). Export JSON backup if needed.`;
   }
   return record;
 }
@@ -389,7 +409,7 @@ export async function listSimulationRuns(): Promise<SimulationRunRecord[]> {
 
 export async function saveSimulationRun(state: SimulationState): Promise<SimulationRunRecord> {
   const record: SimulationRunRecord = {
-    id: `${state.scenarioId}-r${state.scenarioRevision}`,
+    id: state.runId || `${state.scenarioId}-r${state.scenarioRevision}`,
     savedAtUtc: state.completedAtUtc ?? new Date().toISOString(),
     scenarioId: state.scenarioId,
     state,
@@ -397,7 +417,7 @@ export async function saveSimulationRun(state: SimulationState): Promise<Simulat
   memorySimRuns.set(record.id, record);
   try {
     const db = await getDb();
-    const all = await db.getAll('simulationRuns');
+    const all = (await db.getAll('simulationRuns')).filter((item) => item.id !== record.id);
     if (all.length >= MAX_SIMULATION_RUNS) {
       all.sort((a, b) => a.savedAtUtc.localeCompare(b.savedAtUtc));
       for (const old of all.slice(0, all.length - MAX_SIMULATION_RUNS + 1)) {
@@ -405,8 +425,9 @@ export async function saveSimulationRun(state: SimulationState): Promise<Simulat
       }
     }
     await db.put('simulationRuns', record);
-  } catch {
-    // Non-fatal
+    lastPersistenceWarning = null;
+  } catch (err) {
+    lastPersistenceWarning = `Simulation run cached in memory only (${err instanceof Error ? err.message : 'IndexedDB unavailable'}).`;
   }
   return record;
 }
@@ -425,7 +446,7 @@ export async function saveDesignAlternative(alt: DesignAlternative): Promise<voi
   memoryAlternatives.set(alt.id, alt);
   try {
     const db = await getDb();
-    const all = await db.getAll('designAlternatives');
+    const all = (await db.getAll('designAlternatives')).filter((item) => item.id !== alt.id);
     if (all.length >= MAX_DESIGN_ALTERNATIVES) {
       all.sort((a, b) => a.savedAtUtc.localeCompare(b.savedAtUtc));
       for (const old of all.slice(0, all.length - MAX_DESIGN_ALTERNATIVES + 1)) {
@@ -433,8 +454,9 @@ export async function saveDesignAlternative(alt: DesignAlternative): Promise<voi
       }
     }
     await db.put('designAlternatives', alt);
-  } catch {
-    // Non-fatal
+    lastPersistenceWarning = null;
+  } catch (err) {
+    lastPersistenceWarning = `Design alternative cached in memory only (${err instanceof Error ? err.message : 'IndexedDB unavailable'}).`;
   }
 }
 

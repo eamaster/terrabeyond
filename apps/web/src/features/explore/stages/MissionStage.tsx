@@ -8,6 +8,7 @@ import {
   requireCelestialBody,
 } from '@terrabeyond/domain';
 import {
+  computeCanonicalMassBudget,
   computeHohmannTransfer,
   computeLambertMissionTransfer,
   computeMarsIceOverburdenSensitivity,
@@ -78,12 +79,8 @@ export function MissionStage({
   );
 
   const dryMassKg = useMemo(
-    () =>
-      scenario.spacecraft.modules.reduce(
-        (acc, m) => (m.enabled ? acc + m.quantity * 1200 : acc),
-        28000,
-      ),
-    [scenario.spacecraft.modules],
+    () => Math.max(1, computeCanonicalMassBudget(scenario, null, 0).dryMassTotalKg),
+    [scenario],
   );
 
   const hohmannEval = useMemo(() => {

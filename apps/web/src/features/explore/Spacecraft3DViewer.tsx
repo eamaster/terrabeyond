@@ -11,12 +11,14 @@ export interface Spacecraft3DViewerProps {
   onSelectComponent: (componentId: string) => void;
   exploded: boolean;
   onToggleExploded: () => void;
+  onWebglContextLost?: () => void;
 }
 
 interface PlacedMesh {
   key: string;
   component: ComponentDefinition;
   quantity: number;
+  unitIndex: number;
   position: [number, number, number];
 }
 
@@ -52,12 +54,23 @@ function computeModuleLayout(spacecraft: SpacecraftConfiguration, exploded: bool
         : 0;
     const stackY = zone === 'port_wing' || zone === 'starboard_wing' ? slot * 1.15 : 0;
 
-    placed.push({
-      key: def.id,
-      component: def,
-      quantity: mod.quantity,
-      position: [ax * explodeFactor, ay * explodeFactor + stackY, az * explodeFactor + stackZ],
-    });
+    // Render individual physical units cleanly so quantity changes correspond 1:1 to 3D hardware units.
+    for (let u = 0; u < mod.quantity; u++) {
+      const unitOffset = mod.quantity > 1 ? (u - (mod.quantity - 1) / 2) * 0.95 : 0;
+      const ux = zone === 'port_wing' ? -u * 1.6 : zone === 'starboard_wing' ? u * 1.6 : unitOffset;
+      const uy = zone === 'dorsal_mast' || zone === 'ventral_radiator' ? u * 0.65 : 0;
+      placed.push({
+        key: `${def.id}-${u}`,
+        component: def,
+        quantity: mod.quantity,
+        unitIndex: u,
+        position: [
+          ax * explodeFactor + ux,
+          ay * explodeFactor + stackY + uy,
+          az * explodeFactor + stackZ,
+        ],
+      });
+    }
   }
 
   return placed;
@@ -72,7 +85,7 @@ function ComponentMesh({
   isSelected: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { component, position, quantity } = item;
+  const { component, position, quantity, unitIndex } = item;
   const { shape, dimensionsM, colorHex } = component.geometry;
   const sx = Math.max(0.5, Math.min(7.5, dimensionsM.x * 0.48));
   const sy = Math.max(0.35, Math.min(5.0, dimensionsM.y * 0.48));
@@ -121,7 +134,7 @@ function ComponentMesh({
           emissiveIntensity={isSelected ? 0.45 : 0}
         />
       </mesh>
-      {isSelected && (
+      {isSelected && unitIndex === 0 && (
         <Html distanceFactor={14} center>
           <div className="pointer-events-none whitespace-nowrap rounded bg-slate-950/90 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shadow ring-1 ring-cyan-500/60">
             {component.name.split('(')[0]!.trim()} ×{quantity}
@@ -138,12 +151,14 @@ function SpacecraftRig({
   onSelectComponent,
   exploded,
   resetSignal,
+  reduceMotion,
 }: {
   spacecraft: SpacecraftConfiguration;
   selectedComponentId: string | null;
   onSelectComponent: (id: string) => void;
   exploded: boolean;
   resetSignal: number;
+  reduceMotion: boolean;
 }) {
   const groupRef = useRef<THREE.Group | null>(null);
   const { camera } = useThree();
@@ -155,7 +170,7 @@ function SpacecraftRig({
   }, [camera, resetSignal]);
 
   useFrame((_, delta) => {
-    if (groupRef.current) {
+    if (groupRef.current && !reduceMotion) {
       groupRef.current.rotation.y += delta * 0.08;
     }
   });
@@ -176,14 +191,19 @@ function SpacecraftRig({
           />
         ))}
       </group>
-      <OrbitControls enableDamping dampingFactor={0.08} minDistance={5} maxDistance={35} />
+      <OrbitControls
+        enableDamping={!reduceMotion}
+        dampingFactor={0.08}
+        minDistance={5}
+        maxDistance={35}
+      />
     </>
   );
 }
 
 /**
  * Interactive procedural Three.js modular spacecraft assembly viewer.
- * Lazy-loaded under Explore Spacecraft stage; shares the existing `three-engine` vendor chunk.
+ * Handles WebGL context loss, `prefers-reduced-motion`, 1:1 module quantity rendering, and GPU disposal.
  */
 export default function Spacecraft3DViewer({
   spacecraft,
@@ -191,24 +211,43 @@ export default function Spacecraft3DViewer({
   onSelectComponent,
   exploded,
   onToggleExploded,
+  onWebglContextLost,
 }: Spacecraft3DViewerProps) {
   const [resetSignal, setResetSignal] = useState(0);
+  const [contextLost, setContextLost] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-950 p-3 text-slate-100 dark:border-slate-800">
+    <div
+      className="space-y-2 rounded-xl border border-slate-200 bg-slate-950 p-3 text-slate-100 dark:border-slate-800"
+      data-testid="spacecraft-3d-viewer"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
           <span className="font-semibold text-cyan-300">
             3D Procedural Modular Spacecraft Assembly
           </span>
-          <span className="ml-2 text-slate-400">
-            Click subsystem to inspect — conceptual geometry only
+          <span className="ml-2 text-slate-300">
+            Click subsystem to inspect — conceptual schematic geometry (not CAD/FEA)
           </span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleExploded}
+            data-testid="spacecraft-3d-explode-btn"
             className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium hover:bg-slate-800"
           >
             {exploded ? 'Assemble' : 'Explode'}
@@ -216,6 +255,7 @@ export default function Spacecraft3DViewer({
           <button
             type="button"
             onClick={() => setResetSignal((n) => n + 1)}
+            data-testid="spacecraft-3d-reset-btn"
             className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium hover:bg-slate-800"
           >
             Reset View
@@ -223,14 +263,38 @@ export default function Spacecraft3DViewer({
         </div>
       </div>
 
+      {contextLost ? (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-500/60 bg-amber-950/50 p-4 text-xs text-amber-200"
+        >
+          WebGL context lost — switch to 2D Schematic or wait for GPU recovery.
+        </div>
+      ) : null}
+
       <div className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-        <Canvas camera={{ position: [11.5, 6.8, 12.5], fov: 44 }} dpr={[1, 2]}>
+        <Canvas
+          camera={{ position: [11.5, 6.8, 12.5], fov: 44 }}
+          dpr={[1, 2]}
+          onCreated={({ gl }) => {
+            const canvas = gl.domElement;
+            canvas.addEventListener('webglcontextlost', (e) => {
+              e.preventDefault();
+              setContextLost(true);
+              onWebglContextLost?.();
+            });
+            canvas.addEventListener('webglcontextrestored', () => {
+              setContextLost(false);
+            });
+          }}
+        >
           <SpacecraftRig
             spacecraft={spacecraft}
             selectedComponentId={selectedComponentId}
             onSelectComponent={onSelectComponent}
             exploded={exploded}
             resetSignal={resetSignal}
+            reduceMotion={reduceMotion}
           />
         </Canvas>
       </div>
