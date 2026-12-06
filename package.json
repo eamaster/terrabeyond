@@ -32,6 +32,7 @@
     "test:performance": "node scripts/check-perf-budgets.mjs",
     "test:security": "node scripts/scan-secrets-and-audit.mjs",
     "build": "pnpm --filter @terrabeyond/web build",
+    "deploy": "pnpm --filter @terrabeyond/web build && pnpm --filter @terrabeyond/worker deploy",
     "deploy:dry-run": "pnpm --filter @terrabeyond/worker deploy:dry-run",
     "verify": "node scripts/verify-all.mjs"
   },

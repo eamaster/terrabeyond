@@ -4,6 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-03-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
   "observability": {
     "enabled": true,
   },
@@ -18,6 +19,6 @@
     "WORKERS_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "CACHE_TTL_DATASETS_SECONDS": "21600",
     "CACHE_TTL_SPACE_WEATHER_SECONDS": "900",
-    "TERRABEYOND_USER_AGENT": "TerraBeyond/1.0 (https://github.com/terrabeyond/terrabeyond)",
+    "TERRABEYOND_USER_AGENT": "TerraBeyond/1.0 (https://github.com/eamaster/terrabeyond)",
   },
 }

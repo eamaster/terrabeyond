@@ -2,6 +2,8 @@
 
 **Observe further. Understand better. Explore smarter.**
 
+**Live Observatory:** https://terrabeyond.smah0085.workers.dev
+
 TerraBeyond is an open-source 3D solar system observatory and planetary scientific intelligence platform. Rather than acting as a passive sky simulator or static factsheet, TerraBeyond connects real planetary observations, deterministic astronomical calculations, scientific knowledge-gap identification, future observation prioritisation, and preliminary interplanetary exploration analysis inside a browser-first, offline-capable application built for the Cloudflare Free plan.
 
 ## Core Scientific Capabilities
