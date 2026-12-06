@@ -1,0 +1,25 @@
+{
+  "schema": "terrabeyond-spacecraft-benchmark-v3",
+  "toleranceRelative": 1e-4,
+  "cases": {
+    "solarFlux1AuWM2": 1361.0,
+    "solarFluxMarsMeanAu": 1.523679,
+    "solarFluxMarsWM2": 586.23,
+    "solarFluxJupiterMeanAu": 5.2044,
+    "solarFluxJupiterWM2": 50.25,
+    "stefanBoltzmannReference": {
+      "emissivity": 0.88,
+      "areaM2": 70.0,
+      "tempK": 280.0,
+      "expectedRejectionW": 21471.73
+    },
+    "friisKaBandReference": {
+      "band": "Ka",
+      "freqGHz": 32.0,
+      "distanceKm": 225000000,
+      "expectedFsplDb": 289.6,
+      "expectedLightTimeSec": 750.52
+    },
+    "massConservationMaxResidualKg": 1e-6
+  }
+}

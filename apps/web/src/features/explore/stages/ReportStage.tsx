@@ -55,12 +55,17 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
       });
       return;
     }
+    if (!res.hashVerified) {
+      setImportStatus({
+        ok: false,
+        message: `Rejected manifest: deterministicContentHash verification failed (payload altered or forged).`,
+      });
+      return;
+    }
     onImportScenario(res.manifest.scenarioSnapshot, res.manifest.simulationResultSnapshot);
     setImportStatus({
       ok: true,
-      message: res.hashVerified
-        ? `Manifest verified cleanly (content hash ${res.manifest.deterministicContentHash}). Loaded into Explore workflow.`
-        : `Manifest schema valid, but deterministicContentHash mismatch detected (edited payload). Loaded snapshot carefully.`,
+      message: `Manifest verified cleanly (content hash ${res.manifest.deterministicContentHash}). Loaded into Explore workflow.`,
     });
   }
 
@@ -76,23 +81,23 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
           <>
             <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 p-3 font-mono text-[11px] sm:grid-cols-4 dark:border-slate-800">
               <div>
-                <dt className="text-slate-500">Engine / Catalog</dt>
+                <dt className="text-slate-600 dark:text-slate-300">Engine / Catalog</dt>
                 <dd className="font-bold">
                   v{manifest.engineVersion} / v{manifest.catalogVersion}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Content Hash</dt>
+                <dt className="text-slate-600 dark:text-slate-300">Content Hash</dt>
                 <dd className="font-bold" data-testid="manifest-content-hash">
                   {manifest.deterministicContentHash}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Units & Time</dt>
+                <dt className="text-slate-600 dark:text-slate-300">Units & Time</dt>
                 <dd className="font-bold">SI / {manifest.timeSystem}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Telemetry Rows</dt>
+                <dt className="text-slate-600 dark:text-slate-300">Telemetry Rows</dt>
                 <dd className="font-bold">{simulation.samples.length}</dd>
               </div>
             </dl>
@@ -108,7 +113,7 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
                     'application/json',
                   )
                 }
-                className="rounded-lg bg-cyan-600 px-3 py-1.5 font-semibold text-white hover:bg-cyan-500"
+                className="rounded-lg bg-sky-700 px-3 py-1.5 font-semibold text-white hover:bg-sky-800"
               >
                 Download Manifest JSON
               </button>
@@ -166,7 +171,7 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
           <button
             type="button"
             onClick={handleValidateAndLoad}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white dark:bg-cyan-600"
+            className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white dark:bg-sky-700"
           >
             Validate & Load Manifest
           </button>
@@ -222,10 +227,10 @@ export function ReportStage({ scenario, simulation, onImportScenario }: ReportSt
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-300">{rec.intendedUse}</p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[10px] text-slate-600 dark:text-slate-300">
                 <strong>Domain:</strong> {rec.validityDomain}
               </p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[10px] text-slate-600 dark:text-slate-300">
                 <strong>Limits:</strong> {rec.knownLimitations.join(' ')}
               </p>
             </div>

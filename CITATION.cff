@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: 'TerraBeyond: Observation-Driven Spacecraft Engineering and Interplanetary Mission Research Platform'
+message: 'If you use TerraBeyond in academic research or conceptual mission studies, please cite this software and acknowledge its status as unaccredited open-source research software.'
+type: software
+version: 3.0.0
+date-released: '2026-12-06'
+license: MIT
+repository-code: 'https://github.com/eamaster/terrabeyond'
+url: 'https://hesam.me/terrabeyond/'
+authors:
+  - alias: 'eamaster'
+    name: 'Hesam'
+keywords:
+  - spacecraft engineering
+  - planetary science
+  - astrodynamics
+  - mission analysis
+  - open-source observatory
+  - NASA PDS
+  - three.js
+abstract: >-
+  TerraBeyond transforms archived planetary observations, ephemeris mechanics, and systems
+  engineering budgets into an open-source browser-first laboratory connecting planetary knowledge
+  gaps to conceptual spacecraft subsystem architecture and reproducible mission simulation manifests.

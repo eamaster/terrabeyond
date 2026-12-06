@@ -227,7 +227,7 @@ export function MissionStage({
               <button
                 type="button"
                 onClick={onNextStage}
-                className="rounded bg-cyan-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-cyan-500"
+                className="rounded bg-sky-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-800"
               >
                 Build Spacecraft →
               </button>
@@ -499,7 +499,7 @@ export function MissionStage({
 
           {drafts.length > 0 ? (
             <div className="border-t border-slate-200 pt-2 text-[11px] dark:border-slate-800">
-              <div className="mb-1 font-semibold text-slate-500">
+              <div className="mb-1 font-semibold text-slate-600 dark:text-slate-300">
                 Saved Mission Drafts ({drafts.length})
               </div>
               <div className="max-h-24 space-y-1 overflow-y-auto">
@@ -734,7 +734,7 @@ export function MissionStage({
               Human Exploration & Consumables (NASA BVAD)
             </h2>
             {scenario.crewSize === 0 ? (
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                 Uncrewed robotic mission class (crew size 0): metabolic consumables not applicable.
               </p>
             ) : survival.result ? (

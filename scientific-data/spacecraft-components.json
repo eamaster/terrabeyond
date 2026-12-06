@@ -220,7 +220,7 @@
     "minCount": 0,
     "maxCount": 2,
     "requiresCategories": ["propellant_storage", "thermal_management"],
-    "incompatibleTechnologyIds": ["tech-theoretical-fusion"],
+    "incompatibleTechnologyIds": ["tech-sep-hall", "tech-theoretical-fusion"],
     "propulsionRegime": "chemical_impulsive",
     "specificImpulseS": 318,
     "geometry": {
@@ -273,7 +273,7 @@
     "minCount": 0,
     "maxCount": 2,
     "requiresCategories": ["propellant_storage", "power_generation", "thermal_management"],
-    "incompatibleTechnologyIds": ["tech-chem-lox-ch4"],
+    "incompatibleTechnologyIds": ["tech-chem-lox-ch4", "tech-chem-hypergolic"],
     "propulsionRegime": "solar_electric_low_thrust",
     "specificImpulseS": 2800,
     "geometry": {

@@ -180,6 +180,10 @@ describe('V3.0/V3.1 Subsystem Physics, Conservation & Phase Invariants', () => {
     for (let i = 1; i < phases.length; i++) {
       expect(phases[i]!.startDay).toBeCloseTo(phases[i - 1]!.endDay, 9);
     }
+    expect(phases[phases.length - 1]!.endDay).toBeCloseTo(
+      sim.consumablesBudget.totalMissionDays,
+      9,
+    );
 
     const bodyCheck = ALL_CELESTIAL_BODIES.find((b) => b.id === 'mars');
     expect(bodyCheck).toBeDefined();

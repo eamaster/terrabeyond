@@ -73,7 +73,7 @@ export function AnalysisStage({
             type="button"
             onClick={() => onSaveAlternative(altLabel || scenario.name, simulation)}
             data-testid="save-design-alternative-btn"
-            className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 dark:bg-cyan-600 dark:hover:bg-cyan-500"
+            className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 dark:bg-sky-700 dark:hover:bg-sky-800"
           >
             Save Current Design Alternative
           </button>
@@ -108,7 +108,9 @@ export function AnalysisStage({
               <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
                 {c.marginDescription}
               </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">{c.remediationHint}</p>
+              <p className="mt-0.5 text-[10px] text-slate-600 dark:text-slate-300">
+                {c.remediationHint}
+              </p>
             </div>
           ))}
         </section>
@@ -139,7 +141,7 @@ export function AnalysisStage({
                 Next Observation: {link.recommendedObservationAction}
               </p>
               {link.supportingDatasetIds.length > 0 ? (
-                <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                <p className="mt-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
                   Datasets: {link.supportingDatasetIds.join(', ')}
                 </p>
               ) : null}
@@ -162,7 +164,9 @@ export function AnalysisStage({
               <div className="font-semibold">
                 {sweep.parameterName} ({sweep.unit})
               </div>
-              <p className="mt-0.5 text-[10px] text-slate-500">{sweep.decisionFlipNote}</p>
+              <p className="mt-0.5 text-[10px] text-slate-600 dark:text-slate-300">
+                {sweep.decisionFlipNote}
+              </p>
               <table className="mt-2 w-full font-mono text-[10px]">
                 <thead>
                   <tr className="border-b border-slate-200 text-left dark:border-slate-800">
@@ -201,7 +205,7 @@ export function AnalysisStage({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[11px]">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+              <tr className="border-b border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-300">
                 <th className="py-1.5 pr-3">Contingency Case</th>
                 <th className="py-1.5 pr-3">Assumed Condition (Disclosure)</th>
                 <th className="py-1.5 pr-3">Power Margin</th>
@@ -213,7 +217,9 @@ export function AnalysisStage({
               {impact.contingencyResults.map((c) => (
                 <tr key={c.id} className="border-b border-slate-100 dark:border-slate-800/60">
                   <td className="py-1.5 pr-3 font-medium">{c.label}</td>
-                  <td className="py-1.5 pr-3 text-slate-500">{c.assumptionDisclosure}</td>
+                  <td className="py-1.5 pr-3 text-slate-600 dark:text-slate-300">
+                    {c.assumptionDisclosure}
+                  </td>
                   <td className="py-1.5 pr-3 font-mono">{c.powerMarginW.toFixed(0)} W</td>
                   <td className="py-1.5 pr-3 font-mono">
                     {c.wetMassDeltaKg !== null ? `${c.wetMassDeltaKg.toFixed(0)} kg` : 'N/A'}
@@ -240,14 +246,14 @@ export function AnalysisStage({
           Saved Design Alternatives & Pareto Mass-Duration Front ({rankedAlternatives.length})
         </h3>
         {rankedAlternatives.length === 0 ? (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-600 dark:text-slate-300">
             Save 2+ design alternatives above to compare wet mass vs mission duration tradeoffs.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-[11px]">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+                <tr className="border-b border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-300">
                   <th className="py-1.5 pr-3">Label</th>
                   <th className="py-1.5 pr-3">Duration</th>
                   <th className="py-1.5 pr-3">Wet Mass</th>

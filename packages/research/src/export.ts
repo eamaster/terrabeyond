@@ -73,7 +73,7 @@ export function buildResearchManifest(input: ResearchExportInput): ResearchResul
 }
 
 export function escapeCsvCell(raw: unknown): string {
-  const rawStr = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  const rawStr = raw === undefined ? '' : typeof raw === 'string' ? raw : JSON.stringify(raw);
   // Prevent CSV/spreadsheet formula injection (=, +, -, @, tab, CR) on untrusted strings
   const neutralized = /^[=+\-@\t\r]/.test(rawStr.trimStart()) ? `'${rawStr}` : rawStr;
   if (/[",\n\r]/.test(neutralized) || neutralized !== rawStr) {

@@ -151,6 +151,23 @@ export function validateSpacecraftDependencies(scenario: MissionScenario): Engin
     });
   }
 
+  const distinctPropRegimes = new Set(
+    resolvedComponents
+      .filter((c) => c.def.category === 'propulsion' && c.def.propulsionRegime)
+      .map((c) => c.def.propulsionRegime!),
+  );
+  if (distinctPropRegimes.size > 1) {
+    constraints.push({
+      id: 'dep-mixed-propulsion-regimes',
+      category: 'dependency',
+      label: 'Mixed Incompatible Propulsion Regimes',
+      state: 'unsatisfied',
+      marginDescription: `Simultaneous incompatible propulsion regimes selected (${Array.from(distinctPropRegimes).join(', ')}).`,
+      remediationHint: 'Select a single cohesive primary propulsion regime.',
+      supportingDatasetIds: [],
+    });
+  }
+
   // Trajectory compatibility check for propulsion regime & maturity.
   if (!scenario.spacecraft.propulsion.supportsImpulsiveHohmannLambert) {
     constraints.push({

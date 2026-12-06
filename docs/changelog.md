@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.0.0] — 2026-12-06
+
+### Added — Observation-Driven Spacecraft Engineering & Mission Simulation Platform
+
+- **Canonical Spacecraft & Credibility Domain (`@terrabeyond/domain`):** Added Zodiac/Zod schemas for `TechnologyDefinition`, `ComponentDefinition` (13 subsystem categories), `ModelCredibilityRecord` (NASA-STD-7009B aligned documentation), `SpacecraftConfiguration`, `MissionScenario`, `MissionPhase`, `MassBudget`, `PowerBudget`, `ThermalBudget`, `ConsumablesBudget`, `SimulationState`, `DesignAlternative`, `MissionImpactAssessment`, and `ReproducibleSimulationManifest`.
+- **Attributed Technology & Component Catalogues (`scientific-data/`):** Added `spacecraft-technologies.json` (11 NASA/ESA referenced technologies with honest maturity & human-rated notes), `spacecraft-components.json` (17 conceptual modular subsystems with 3D `geometry` metadata & uncertainty bounds), and `model-credibility.json`.
+- **Systems Engineering & Deterministic Simulation Core (`@terrabeyond/mission/src/spacecraft/`):** Implemented dependency & incompatibility validation, mutually exclusive Tsiolkovsky mass conservation (`residual < 1e-6 kg`), inverse-square solar power & battery eclipse storage, Stefan-Boltzmann radiative thermal rejection, Friis S/X/Ka free-space path loss links, BVAD-coupled consumables, deterministic trajectory-synced simulator with `AbortSignal` cancellation, observation-to-engineering evidence traceability, 3 parameter sensitivity sweeps, 9 assumed contingency checks, and Pareto optimality comparison.
+- **Reproducible Manifest Export & Hardened Importer (`@terrabeyond/research`):** Added deterministic FNV-1a manifest hashing, JSON/CSV/Markdown exports, and security-validated JSON manifest import (`<= 512 KB`, depth `<= 12`, prototype-pollution key rejection, catalog component ID verification).
+- **Web Worker, Procedural 3D/2D Spacecraft Viewers & 5-Stage `Explore` Workflow (`apps/web`):** Migrated IndexedDB safely from `v2` to `v3` preserving existing v2 notes/observations; added revision-locked `missionSimulation.worker.ts`, lazy `Spacecraft3DViewer.tsx` + `Spacecraft2DFallback.tsx`, and refactored `ExploreWorkspace` into `1. Mission -> 2. Spacecraft -> 3. Simulation -> 4. Analysis -> 5. Research Report`.
+- **Benchmarks, E2E & Governance:** Added `benchmarks/fixtures/spacecraft-reference-cases.json`, Section 6 spacecraft benchmarks, Playwright E2E/a11y/offline/DB-upgrade tests (`tests/e2e/spacecraft-engineering.spec.ts`), `CITATION.cff`, `docs/model-credibility-records.md`, and `docs/migration-and-rollback.md`.
+
+## [2.2.0] — 2026-12-06
+
+### Fixed — Confirmed Scientific Defect Remediation
+
+- Removed silent Mars fallback in `getMissionEvidenceGraph` (`null` + explicit `unavailable` status in `getMissionEvidenceGraphStatus`).
+- Replaced arbitrary `+30/+15` mission-duration offsets with explicit `MissionPhaseDurations`; separated transit, orbital, and surface GCR dose tracking (returning `null` for Jovian/Saturnian belts and unmeasured surfaces).
+- Removed Earth/Mars physical constant fallbacks (`AstrodynamicsError('MISSING_BODY_PARAMETER')`), added flyby vs capture `deltaVCaptureArrKmS` differentiation, strict `UNCONVERGED_TRAJECTORY` rejection, and `Math.exp` overflow guards.
+- Restricted `observationProductsToEvidenceDatasets` strictly to `verified_calibrated_footprint`, removed unverified EPIC/Helioviewer publication claims, added MOXIE O2 & Apollo lunar sample PDS datasets, and neutralized CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+
 ## [2.1.0] — 2026-12-06
 
 ### Added & Changed

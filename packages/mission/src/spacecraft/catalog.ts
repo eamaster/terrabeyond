@@ -95,6 +95,7 @@ export function buildSpacecraftFromModules(
   const enabledModules = modules.filter((m) => m.enabled && m.quantity > 0);
 
   let primaryRegime: PropulsionRegime = overrides.propulsionRegimeOverride ?? 'chemical_impulsive';
+  const activeRegimes = new Set<PropulsionRegime>();
   let weightedIspSum = 0;
   let propUnitCount = 0;
   let propulsionLabel = 'Conceptual Chemical Propulsion';
@@ -122,8 +123,11 @@ export function buildSpacecraftFromModules(
     if (!def) continue;
 
     if (def.category === 'propulsion') {
-      if (def.propulsionRegime && !overrides.propulsionRegimeOverride) {
-        primaryRegime = def.propulsionRegime;
+      if (def.propulsionRegime) {
+        activeRegimes.add(def.propulsionRegime);
+        if (!overrides.propulsionRegimeOverride) {
+          primaryRegime = def.propulsionRegime;
+        }
       }
       if (def.specificImpulseS) {
         weightedIspSum += def.specificImpulseS * mod.quantity;
@@ -177,6 +181,9 @@ export function buildSpacecraftFromModules(
     }
   }
 
+  const hasNonImpulsiveProp = Array.from(activeRegimes).some(
+    (r) => r !== 'chemical_impulsive' && r !== 'nuclear_thermal_conceptual',
+  );
   const ispSeconds =
     overrides.ispSecondsOverride ??
     (propUnitCount > 0 ? Math.round(weightedIspSum / propUnitCount) : 318);
@@ -189,11 +196,17 @@ export function buildSpacecraftFromModules(
     catalogVersion: CATALOG_VERSION,
     modules,
     propulsion: {
-      regime: primaryRegime,
+      regime: hasNonImpulsiveProp
+        ? (Array.from(activeRegimes).find(
+            (r) => r !== 'chemical_impulsive' && r !== 'nuclear_thermal_conceptual',
+          ) ?? primaryRegime)
+        : primaryRegime,
       ispSeconds,
       propellantTypeLabel: propulsionLabel,
       supportsImpulsiveHohmannLambert:
-        primaryRegime === 'chemical_impulsive' || primaryRegime === 'nuclear_thermal_conceptual',
+        !hasNonImpulsiveProp &&
+        activeRegimes.size <= 1 &&
+        (primaryRegime === 'chemical_impulsive' || primaryRegime === 'nuclear_thermal_conceptual'),
     },
     power: {
       solarArrayAreaM2: solarAreaM2,

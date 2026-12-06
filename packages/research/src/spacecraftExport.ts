@@ -26,13 +26,15 @@ function computeManifestContentDigest(
     engineVersion: ENGINE_VERSION,
     catalogVersion: CATALOG_VERSION,
     scenario,
+    lifecycle: simulation.lifecycle,
+    phases: simulation.phases,
+    constraints: simulation.constraints,
+    events: simulation.events,
     massBudget: simulation.massBudget,
     minPowerBudget: simulation.minPowerBudget,
     thermalBudget: simulation.thermalBudget,
     consumablesBudget: simulation.consumablesBudget,
-    sampleCount: simulation.samples.length,
-    firstSample: simulation.samples[0] ?? null,
-    lastSample: simulation.samples[simulation.samples.length - 1] ?? null,
+    samples: simulation.samples,
     datasetIds: [...datasetIds].sort(),
   });
 }

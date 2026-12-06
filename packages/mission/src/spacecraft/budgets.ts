@@ -53,17 +53,21 @@ export function buildMissionPhases(scenario: MissionScenario): MissionPhase[] {
     cursorDay = endDay;
   };
 
+  const depOrbitDays = Math.min(1, scenario.outboundTransitDays * 0.05);
   pushPhase(
     'departure_orbit',
     `Parking Orbit (${scenario.departureBodyId.toUpperCase()} ${scenario.parkingOrbitAltitudeKm} km)`,
-    1,
+    depOrbitDays,
     'Body-Centric Equatorial J2000',
     'Circular parking orbit baseline before departure injection.',
-    ['Pre-injection countdown & checkout simplified into a 1-day epoch marker.'],
+    ['Pre-injection countdown & checkout simplified into parking departure arc.'],
     true,
   );
 
-  const manoeuvreDays = Math.min(1, scenario.outboundTransitDays * 0.05);
+  const manoeuvreDays = Math.min(
+    1,
+    Math.max(0.1, (scenario.outboundTransitDays - depOrbitDays) * 0.05),
+  );
   pushPhase(
     'departure_manoeuvre',
     'Hyperbolic Departure Injection Burn',
@@ -74,7 +78,10 @@ export function buildMissionPhases(scenario: MissionScenario): MissionPhase[] {
     true,
   );
 
-  const outboundCruiseDays = Math.max(0.5, scenario.outboundTransitDays - manoeuvreDays - 1);
+  const outboundCruiseDays = Math.max(
+    0,
+    scenario.outboundTransitDays - depOrbitDays - manoeuvreDays,
+  );
   pushPhase(
     'interplanetary_transfer',
     'Outbound Interplanetary Coast & TCM Windows',
@@ -85,12 +92,14 @@ export function buildMissionPhases(scenario: MissionScenario): MissionPhase[] {
     true,
   );
 
+  const arrivalDurationDays =
+    scenario.orbitalStayDays > 0 ? Math.min(1, scenario.orbitalStayDays * 0.1) : 0;
   pushPhase(
     'arrival',
     scenario.missionClass === 'flyby'
       ? `Closest Approach Flyby (${scenario.destinationBodyId})`
       : `Arrival & Capture (${scenario.arrivalOrbitAltitudeKm} km)`,
-    1,
+    arrivalDurationDays,
     `${scenario.destinationBodyId.toUpperCase()} Body-Centric`,
     scenario.missionClass === 'flyby'
       ? 'Zero-capture flyby (deltaV_capture = 0 km/s).'
@@ -99,11 +108,12 @@ export function buildMissionPhases(scenario: MissionScenario): MissionPhase[] {
     true,
   );
 
-  if (scenario.orbitalStayDays > 0) {
+  const orbitalOpsDays = Math.max(0, scenario.orbitalStayDays - arrivalDurationDays);
+  if (orbitalOpsDays > 0) {
     pushPhase(
       'orbital_operations',
       'Target Orbital Science & Relay Operations',
-      scenario.orbitalStayDays,
+      orbitalOpsDays,
       `${scenario.destinationBodyId.toUpperCase()} Body-Centric`,
       'Ephemeris tracking around destination heliocentric distance + eclipse duty cycle.',
       ['Assumes fixed daily eclipse budget rather than full beta-angle orbital precession.'],
@@ -139,7 +149,7 @@ export function buildMissionPhases(scenario: MissionScenario): MissionPhase[] {
     pushPhase(
       'return_transfer',
       'Inbound Interplanetary Cruise to Earth',
-      Math.max(0.5, scenario.returnTransitDays - returnBurnDays),
+      Math.max(0, scenario.returnTransitDays - returnBurnDays),
       'Heliocentric Ecliptic J2000',
       'Heliocentric cruise back to 1 AU.',
       ['Direct Earth atmospheric reentry TPS heating excluded from mass ledger.'],
@@ -221,14 +231,19 @@ export function computePowerAndEnergyBudget(
     (eclipseNetLoadW * eclipseHours) / scenario.spacecraft.energyStorage.dischargeEfficiency;
   const dailyEnergyGeneratedWh =
     instantaneousSolarGenerationW * sunlitHours + auxiliaryNuclearGenerationW * 24;
-  const dailyEnergyDemandWh = nominalDemandW * 24;
+  // Daily generation target covers sunlit demand, nuclear eclipse offset, and battery round-trip recharge losses.
+  const requiredDailyEnergyWh =
+    nominalDemandW * sunlitHours +
+    Math.min(auxiliaryNuclearGenerationW, nominalDemandW) * eclipseHours +
+    eclipseEnergyDeficitWh / scenario.spacecraft.energyStorage.chargeEfficiency;
+  const dailyEnergyDemandWh = requiredDailyEnergyWh;
 
   const storageCapacityWh = scenario.spacecraft.energyStorage.totalCapacityWh;
   const usableStorageWh =
     storageCapacityWh * (1 - scenario.spacecraft.energyStorage.minReserveSocFraction);
 
   const powerState =
-    instantaneousNetPowerW >= 0 && dailyEnergyGeneratedWh >= dailyEnergyDemandWh
+    instantaneousNetPowerW >= 0 && dailyEnergyGeneratedWh >= requiredDailyEnergyWh
       ? 'satisfied_within_model'
       : 'unsatisfied';
 
@@ -358,19 +373,34 @@ export function computeConsumablesBudget(scenario: MissionScenario): Consumables
     };
   }
 
-  const survival = evaluateHumanSurvivalScenario({
-    destinationBodyId: scenario.destinationBodyId,
-    crewSize: scenario.crewSize,
-    phaseDurations: {
-      outboundTransitDays: scenario.outboundTransitDays,
-      orbitalStayDays: scenario.orbitalStayDays,
-      surfaceStayDays: scenario.surfaceStayDays,
-      returnTransitDays: scenario.returnTransitDays,
-    },
-    waterRecyclingEfficiency: scenario.spacecraft.lifeSupport.waterRecyclingEfficiency,
-    oxygenRecyclingEfficiency: scenario.spacecraft.lifeSupport.oxygenRecyclingEfficiency,
-    habitatShieldingGcm2: scenario.spacecraft.habitat.shieldingGcm2,
-  });
+  let survival;
+  try {
+    survival = evaluateHumanSurvivalScenario({
+      destinationBodyId: scenario.destinationBodyId,
+      crewSize: scenario.crewSize,
+      phaseDurations: {
+        outboundTransitDays: scenario.outboundTransitDays,
+        orbitalStayDays: scenario.orbitalStayDays,
+        surfaceStayDays: scenario.surfaceStayDays,
+        returnTransitDays: scenario.returnTransitDays,
+      },
+      waterRecyclingEfficiency: scenario.spacecraft.lifeSupport.waterRecyclingEfficiency,
+      oxygenRecyclingEfficiency: scenario.spacecraft.lifeSupport.oxygenRecyclingEfficiency,
+      habitatShieldingGcm2: scenario.spacecraft.habitat.shieldingGcm2,
+    });
+  } catch {
+    return {
+      applicable: true,
+      totalMissionDays,
+      netWaterKg: 0,
+      netOxygenKg: 0,
+      dryFoodKg: 0,
+      sparePartsKg: 0,
+      totalConsumablesKg: 0,
+      estimatedTotalGcrSv: null,
+      state: 'unsupported',
+    };
+  }
 
   const surfaceFraction = totalMissionDays > 0 ? scenario.surfaceStayDays / totalMissionDays : 0;
   const waterReductionFactor = 1 - (scenario.isruWaterReductionPct / 100) * surfaceFraction;

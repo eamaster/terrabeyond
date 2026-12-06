@@ -90,7 +90,7 @@ export function SimulationStage({
             onClick={onRunSimulation}
             disabled={isRunning}
             data-testid="run-simulation-btn"
-            className="rounded-lg bg-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="rounded-lg bg-sky-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
           >
             {isRunning
               ? `Simulating (${progressPct}%)...`
@@ -120,7 +120,7 @@ export function SimulationStage({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[11px] text-slate-600 dark:text-slate-300">
             Zero external API calls during simulation & playback
           </span>
           <button
@@ -163,7 +163,7 @@ export function SimulationStage({
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
                   data-testid="simulation-play-toggle"
-                  className="rounded bg-slate-900 px-3 py-1 font-semibold text-white dark:bg-cyan-600"
+                  className="rounded bg-slate-900 px-3 py-1 font-semibold text-white dark:bg-sky-700"
                 >
                   {isPlaying ? 'Pause' : 'Play'}
                 </button>
@@ -269,48 +269,48 @@ export function SimulationStage({
               </h3>
               <dl className="grid grid-cols-2 gap-3 font-mono text-[11px] sm:grid-cols-3">
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Solar Distance</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Solar Distance</dt>
                   <dd className="font-bold">
                     {currentSample.heliocentricDistanceAu.toFixed(3)} AU
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Earth Distance</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Earth Distance</dt>
                   <dd className="font-bold">
                     {(currentSample.earthDistanceKm / 1e6).toFixed(2)} M km
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">1-Way Light Time</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">1-Way Light Time</dt>
                   <dd className="font-bold">{formatLightTime(currentSample.oneWayLightTimeSec)}</dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Power Gen / Demand</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Power Gen / Demand</dt>
                   <dd className="font-bold">
                     {currentSample.powerGeneratedW.toFixed(0)} /{' '}
                     {currentSample.powerDemandW.toFixed(0)} W
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Battery SoC</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Battery SoC</dt>
                   <dd className="font-bold">
                     {(currentSample.batterySocWh / 1000).toFixed(1)} kWh
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Spacecraft Mass</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Spacecraft Mass</dt>
                   <dd className="font-bold">
                     {(currentSample.remainingSpacecraftMassKg / 1000).toFixed(2)} t
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Remaining Consumables</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Remaining Consumables</dt>
                   <dd className="font-bold">
                     {currentSample.remainingConsumablesKg.toFixed(0)} kg
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Cumulative GCR</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Cumulative GCR</dt>
                   <dd className="font-bold">
                     {currentSample.cumulativeGcrSv !== null
                       ? `${currentSample.cumulativeGcrSv.toFixed(3)} Sv`
@@ -318,7 +318,7 @@ export function SimulationStage({
                   </dd>
                 </div>
                 <div className="rounded border border-slate-200 p-2 dark:border-slate-800">
-                  <dt className="text-slate-500">Mass Residual</dt>
+                  <dt className="text-slate-600 dark:text-slate-300">Mass Residual</dt>
                   <dd className="font-bold">
                     {simulation.massBudget.conservationResidualKg !== null
                       ? `${simulation.massBudget.conservationResidualKg.toExponential(1)} kg`
@@ -328,7 +328,7 @@ export function SimulationStage({
               </dl>
 
               <div className="pt-2">
-                <h4 className="mb-1 text-[11px] font-bold uppercase text-slate-500">
+                <h4 className="mb-1 text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300">
                   Mission Phases ({simulation.phases.length}) & Events ({simulation.events.length})
                 </h4>
                 <div className="max-h-36 space-y-1 overflow-y-auto text-[11px]">

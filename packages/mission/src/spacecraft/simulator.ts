@@ -51,6 +51,28 @@ function interpolateVec3(
   };
 }
 
+function interpolatePolarHeliocentric(
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+  t: number,
+): { x: number; y: number; z: number } {
+  const s = Math.max(0, Math.min(1, t));
+  const ra = Math.hypot(a.x, a.y);
+  const rb = Math.hypot(b.x, b.y);
+  const ta = Math.atan2(a.y, a.x);
+  const tb = Math.atan2(b.y, b.x);
+  let dTheta = tb - ta;
+  while (dTheta < 0) dTheta += Math.PI * 2;
+  if (dTheta < 0.05) dTheta = Math.PI;
+  const theta = ta + dTheta * s;
+  const r = ra + (rb - ra) * s;
+  return {
+    x: r * Math.cos(theta),
+    y: r * Math.sin(theta),
+    z: a.z + (b.z - a.z) * s,
+  };
+}
+
 function samplePolyline(
   pts: ReadonlyArray<{ x: number; y: number; z: number }>,
   fraction: number,
@@ -75,7 +97,7 @@ function distanceAu(
 
 function phaseAtDay(phases: ReturnType<typeof buildMissionPhases>, day: number): string {
   for (const p of phases) {
-    if (day >= p.startDay && day <= p.endDay && p.durationDays > 0) {
+    if (p.durationDays > 0 && day >= p.startDay && day < p.endDay) {
       return p.id;
     }
   }
@@ -374,12 +396,16 @@ export function runDeterministicMissionSimulation(
       positionEclipticAu =
         trajectoryPolyline.length > 1
           ? samplePolyline(trajectoryPolyline, frac)
-          : interpolateVec3(depEph.heliocentricEclipticAu, destEph.heliocentricEclipticAu, frac);
+          : interpolatePolarHeliocentric(
+              depEph.heliocentricEclipticAu,
+              destEph.heliocentricEclipticAu,
+              frac,
+            );
     } else if (elapsedDays <= stayEndDay) {
       positionEclipticAu = destEph.heliocentricEclipticAu;
     } else {
       const frac = (elapsedDays - stayEndDay) / Math.max(1, validScenario.returnTransitDays);
-      positionEclipticAu = interpolateVec3(
+      positionEclipticAu = interpolatePolarHeliocentric(
         destEph.heliocentricEclipticAu,
         earthEph.heliocentricEclipticAu,
         frac,
@@ -411,14 +437,15 @@ export function runDeterministicMissionSimulation(
       minPowerBudget = powerAtSample;
     }
 
-    // Track deterministic daily eclipse battery cycle without breaking energy conservation.
+    // Track deterministic eclipse battery balance scaled by actual simulation step width dtDays.
     const capWh = validScenario.spacecraft.energyStorage.totalCapacityWh;
-    const dischargeWh = powerAtSample.eclipseEnergyDeficitWh;
-    const surplusSunlitWh =
+    const dtDays = i === 0 ? 0 : totalMissionDays / maxSteps;
+    const netDailyWh =
       Math.max(0, powerAtSample.instantaneousNetPowerW) *
-      (24 - validScenario.eclipseDurationHoursPerDay) *
-      validScenario.spacecraft.energyStorage.chargeEfficiency;
-    batterySocWh = Math.max(0, Math.min(capWh, batterySocWh - dischargeWh + surplusSunlitWh));
+        (24 - validScenario.eclipseDurationHoursPerDay) *
+        validScenario.spacecraft.energyStorage.chargeEfficiency -
+      powerAtSample.eclipseEnergyDeficitWh;
+    batterySocWh = Math.max(0, Math.min(capWh, batterySocWh + netDailyWh * dtDays));
 
     const remainingFrac =
       totalMissionDays > 0 ? Math.max(0, 1 - elapsedDays / totalMissionDays) : 0;

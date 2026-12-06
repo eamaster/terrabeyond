@@ -160,10 +160,12 @@ export function ExploreWorkspace() {
   }
 
   function handleCancelSimulation() {
-    if (workerRef.current && activeRunIdRef.current) {
+    const cancelledRunId = activeRunIdRef.current;
+    activeRunIdRef.current = '';
+    if (workerRef.current && cancelledRunId) {
       const req: SimulationWorkerRequest = {
         type: 'cancel',
-        runId: activeRunIdRef.current,
+        runId: cancelledRunId,
       };
       workerRef.current.postMessage(req);
     }
@@ -236,7 +238,7 @@ export function ExploreWorkspace() {
                 aria-current={active ? 'step' : undefined}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'bg-cyan-600 text-white shadow-sm'
+                    ? 'bg-sky-700 text-white shadow-sm'
                     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
               >

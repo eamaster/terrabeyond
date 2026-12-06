@@ -223,21 +223,29 @@ export function SpacecraftStage({
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/60">
             <dl className="flex flex-wrap gap-4 font-mono">
               <div>
-                <dt className="text-[10px] uppercase text-slate-500">Dry Mass</dt>
+                <dt className="text-[10px] uppercase text-slate-600 dark:text-slate-300">
+                  Dry Mass
+                </dt>
                 <dd className="font-bold" data-testid="spacecraft-dry-mass">
                   {dryMassKg.toFixed(0)} kg
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase text-slate-500">Nominal Demand</dt>
+                <dt className="text-[10px] uppercase text-slate-600 dark:text-slate-300">
+                  Nominal Demand
+                </dt>
                 <dd className="font-bold">{nominalDemandW.toFixed(0)} W</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase text-slate-500">Internal Heat</dt>
+                <dt className="text-[10px] uppercase text-slate-600 dark:text-slate-300">
+                  Internal Heat
+                </dt>
                 <dd className="font-bold">{nominalHeatW.toFixed(0)} W</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase text-slate-500">Propulsion Isp</dt>
+                <dt className="text-[10px] uppercase text-slate-600 dark:text-slate-300">
+                  Propulsion Isp
+                </dt>
                 <dd className="font-bold">
                   {scenario.spacecraft.propulsion.ispSeconds} s (
                   {scenario.spacecraft.propulsion.regime.replace(/_/g, ' ')})
@@ -252,7 +260,7 @@ export function SpacecraftStage({
                 aria-pressed={viewerMode === '3d'}
                 className={`rounded px-2.5 py-1 font-medium ${
                   viewerMode === '3d'
-                    ? 'bg-cyan-600 text-white'
+                    ? 'bg-sky-700 text-white'
                     : 'border border-slate-300 dark:border-slate-700'
                 }`}
               >
@@ -264,7 +272,7 @@ export function SpacecraftStage({
                 aria-pressed={viewerMode === '2d'}
                 className={`rounded px-2.5 py-1 font-medium ${
                   viewerMode === '2d'
-                    ? 'bg-cyan-600 text-white'
+                    ? 'bg-sky-700 text-white'
                     : 'border border-slate-300 dark:border-slate-700'
                 }`}
               >
@@ -340,7 +348,7 @@ export function SpacecraftStage({
               <button
                 type="button"
                 onClick={onNextStage}
-                className="rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-500"
+                className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800"
               >
                 Proceed to Simulation →
               </button>

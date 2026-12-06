@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import horizonsFixture from './fixtures/jpl-horizons-de441.json' with { type: 'json' };
 import missionFixture from './fixtures/mission-reference-cases.json' with { type: 'json' };
+import spacecraftFixture from './fixtures/spacecraft-reference-cases.json' with { type: 'json' };
 import {
   PRIMARY_SOLAR_SYSTEM_IDS,
   evaluateFreshnessStatus,
@@ -28,11 +29,18 @@ import {
   projectEclipticAuToScene,
 } from '../packages/visualisation/src/index.ts';
 import {
+  buildSpacecraftFromModules,
+  computeCommunicationsLinkBudget,
   computeHohmannTransfer,
   computeLambertMissionTransfer,
+  computePowerAndEnergyBudget,
+  computeThermalBudget,
   computeTsiolkovskyMass,
+  createDefaultMissionScenario,
+  runDeterministicMissionSimulation,
   validateMissionCapability,
 } from '../packages/mission/src/index.ts';
+import { buildSimulationManifest } from '../packages/research/src/index.ts';
 import { CURATED_DATASETS } from '../packages/providers/src/index.ts';
 import {
   SEED_RESEARCH_QUESTIONS,
@@ -349,6 +357,72 @@ async function main() {
     if (!ok) failures++;
   }
 
+  // 6. V3.0/V3.1 Spacecraft Systems & Mission Simulation Benchmarks
+  const v3Ref = spacecraftFixture.cases;
+  const marsScenario = createDefaultMissionScenario('mars', 'crewed_surface');
+  const pwr1Au = computePowerAndEnergyBudget(marsScenario, 1.0, 0);
+  const pwrMars = computePowerAndEnergyBudget(marsScenario, v3Ref.solarFluxMarsMeanAu, 0);
+  const pwrJup = computePowerAndEnergyBudget(marsScenario, v3Ref.solarFluxJupiterMeanAu, 0);
+  const inverseSquareOk =
+    Math.abs(pwr1Au.solarFluxWM2 - v3Ref.solarFlux1AuWM2) < 0.01 &&
+    Math.abs(pwrMars.solarFluxWM2 - v3Ref.solarFluxMarsWM2) < 0.5 &&
+    Math.abs(pwrJup.solarFluxWM2 - v3Ref.solarFluxJupiterWM2) < 0.5;
+
+  const thermalMars = computeThermalBudget(marsScenario, 1.0);
+  const stefanOk =
+    Math.abs(
+      thermalMars.radiativeRejectionCapacityW - v3Ref.stefanBoltzmannReference.expectedRejectionW,
+    ) < 5.0;
+
+  const kaLink = computeCommunicationsLinkBudget(
+    'Ka',
+    420,
+    3.0,
+    v3Ref.friisKaBandReference.distanceKm,
+  );
+  const friisOk =
+    Math.abs(kaLink.freeSpacePathLossDb - v3Ref.friisKaBandReference.expectedFsplDb) < 0.1 &&
+    Math.abs(kaLink.oneWayLightTimeSec - v3Ref.friisKaBandReference.expectedLightTimeSec) < 0.1;
+
+  const sim1 = runDeterministicMissionSimulation(marsScenario, { maxSteps: 60 });
+  const sim2 = runDeterministicMissionSimulation(marsScenario, { maxSteps: 60 });
+  const man1 = buildSimulationManifest(marsScenario, sim1, []);
+  const man2 = buildSimulationManifest(marsScenario, sim2, []);
+  const deterministicOk =
+    sim1.lifecycle === 'completed' &&
+    sim1.massBudget.isComplete &&
+    (sim1.massBudget.conservationResidualKg ?? 99) < v3Ref.massConservationMaxResidualKg &&
+    man1.deterministicContentHash === man2.deterministicContentHash;
+
+  const sepModules = marsScenario.spacecraft.modules.map((m) =>
+    m.componentId === 'comp-prop-methalox'
+      ? { componentId: 'comp-prop-sep-hall', quantity: 1, enabled: true }
+      : m,
+  );
+  const sepSim = runDeterministicMissionSimulation(
+    {
+      ...marsScenario,
+      spacecraft: buildSpacecraftFromModules('sep-bench', 'SEP Bench', sepModules),
+    },
+    { maxSteps: 24 },
+  );
+  const nonImpulsiveGuardOk =
+    !sepSim.massBudget.isComplete &&
+    sepSim.massBudget.propellantMassKg === null &&
+    sepSim.constraints.some((c) => c.state === 'unsupported');
+
+  const spacecraftChecks = [
+    ['inverse_square_solar_flux_1au_mars_jupiter', inverseSquareOk],
+    ['stefan_boltzmann_radiator_rejection', stefanOk],
+    ['friis_ka_band_fspl_and_light_time', friisOk],
+    ['mass_conservation_and_deterministic_replay_hash', deterministicOk],
+    ['non_impulsive_sep_explicit_unsupported_guard', nonImpulsiveGuardOk],
+  ] as const;
+
+  for (const [, ok] of spacecraftChecks) {
+    if (!ok) failures++;
+  }
+
   const md = [
     '# TerraBeyond Scientific Benchmark Report',
     '',
@@ -398,6 +472,10 @@ async function main() {
     '## 5. Planetary Geodesy, Tile Matrix & Freshness Invariants',
     '',
     ...geodesyChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
+    '',
+    '## 6. V3.0/V3.1 Spacecraft Systems & Mission Simulation Benchmarks',
+    '',
+    ...spacecraftChecks.map(([name, ok]) => `- \`${name}\`: **${ok ? 'PASS' : 'FAIL'}**`),
     '',
   ].join('\n');
 
