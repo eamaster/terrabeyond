@@ -22,6 +22,6 @@
     "WORKERS_AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "CACHE_TTL_DATASETS_SECONDS": "21600",
     "CACHE_TTL_SPACE_WEATHER_SECONDS": "900",
-    "TERRABEYOND_USER_AGENT": "TerraBeyond/1.0 (https://github.com/eamaster/terrabeyond)",
+    "TERRABEYOND_USER_AGENT": "TerraBeyond/2.1 (https://github.com/eamaster/terrabeyond)",
   },
 }

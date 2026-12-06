@@ -5,12 +5,12 @@
 
 ## Initial Shell & Asset Measurements
 
-| Budget | Target | Measured | Status |
-| :--- | ---: | ---: | :--- |
-| Initial Shell JS incl. modulepreload (gzip) | <= 250.0 KB | 181.97 KB | PASS |
-| Initial Shell Transfer (HTML/JS/CSS gzip) | <= 500.0 KB | 188.58 KB | PASS |
-| Default 3D Overview Textures | <= 3,072.0 KB | 178.05 KB | PASS |
-| Max Single Static Asset (Cloudflare 25 MiB cap) | <= 25,600.0 KB | 949.54 KB (assets\three-engine-DD5cObsm.js) | PASS |
+| Budget                                          |         Target |                                    Measured | Status |
+| :---------------------------------------------- | -------------: | ------------------------------------------: | :----- |
+| Initial Shell JS incl. modulepreload (gzip)     |    <= 250.0 KB |                                   181.97 KB | PASS   |
+| Initial Shell Transfer (HTML/JS/CSS gzip)       |    <= 500.0 KB |                                   188.58 KB | PASS   |
+| Default 3D Overview Textures                    |  <= 3,072.0 KB |                                   178.05 KB | PASS   |
+| Max Single Static Asset (Cloudflare 25 MiB cap) | <= 25,600.0 KB | 949.54 KB (assets\three-engine-DD5cObsm.js) | PASS   |
 
 ## Entry Shell Assets
 
