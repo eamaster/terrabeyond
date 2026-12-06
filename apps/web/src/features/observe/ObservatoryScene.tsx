@@ -10,8 +10,10 @@ import {
   type ObservationFootprint,
   type Vector3,
 } from '@terrabeyond/domain';
+import { computeBodyEphemeris } from '@terrabeyond/astronomy';
 import {
   LruTextureBudget,
+  computeMoonRelativeOrbitPath,
   computeRadialRingUvs,
   computeRenderOrbitPath,
   computeRenderSceneState,
@@ -84,8 +86,21 @@ function loadManagedTexture(
   );
 }
 
+function getFloatingOriginAu(selectedBodyId: string, epoch: Date, scaleMode: ScaleMode): Vector3 {
+  if (scaleMode !== 'physical_distance') return { x: 0, y: 0, z: 0 };
+  return computeBodyEphemeris(selectedBodyId, epoch).heliocentricEclipticAu;
+}
+
+function SimulationClockDriver() {
+  useFrame((_, delta) => {
+    simulationClock.advanceFrame(delta);
+  });
+  return null;
+}
+
 function PlanetMesh({
   bodyId,
+  selectedBodyId,
   isSelected,
   focusMode,
   scaleMode,
@@ -98,6 +113,7 @@ function PlanetMesh({
   onUpdateBodyPosition,
 }: {
   bodyId: string;
+  selectedBodyId: string;
   isSelected: boolean;
   focusMode: boolean;
   scaleMode: ScaleMode;
@@ -179,39 +195,30 @@ function PlanetMesh({
   // Compute initial position synchronously so static paused render is immediately accurate
   const initialState = useMemo(() => {
     const epoch = simulationClock.getEpochDate();
-    const floatingOrigin =
-      scaleMode === 'physical_distance'
-        ? computeRenderSceneState([bodyId], epoch, 'overview')[0]!.scientificHeliocentricEclipticAu
-        : undefined;
-    return computeRenderSceneState(
-      [bodyId],
-      epoch,
-      scaleMode,
-      scaleMode === 'physical_distance' ? floatingOrigin : undefined,
-    )[0]!;
-  }, [bodyId, scaleMode]);
+    const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
+    return computeRenderSceneState([bodyId], epoch, scaleMode, floatingOrigin)[0]!;
+  }, [bodyId, selectedBodyId, scaleMode]);
 
-  useFrame((_, delta) => {
-    const epochMs = simulationClock.getEpochMs();
-    const floatingOrigin =
-      scaleMode === 'physical_distance'
-        ? computeRenderSceneState(
-            [isSelected ? bodyId : 'earth'],
-            new Date(epochMs),
-            'overview',
-          )[0]!.scientificHeliocentricEclipticAu
-        : { x: 0, y: 0, z: 0 };
+  useEffect(() => {
+    onUpdateBodyPosition(
+      bodyId,
+      initialState.renderPosition.x,
+      initialState.renderPosition.y,
+      initialState.renderPosition.z,
+    );
+  }, [bodyId, initialState, onUpdateBodyPosition]);
 
-    const st = computeRenderSceneState([bodyId], new Date(epochMs), scaleMode, floatingOrigin)[0]!;
+  useFrame(() => {
+    const epoch = simulationClock.getEpochDate();
+    const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
+    const st = computeRenderSceneState([bodyId], epoch, scaleMode, floatingOrigin)[0]!;
 
     if (groupRef.current) {
       groupRef.current.position.set(st.renderPosition.x, st.renderPosition.y, st.renderPosition.z);
       onUpdateBodyPosition(bodyId, st.renderPosition.x, st.renderPosition.y, st.renderPosition.z);
     }
     if (spinMeshRef.current) {
-      // Combine IAU prime meridian spin with continuous visual rotation when animated
-      spinMeshRef.current.rotation.y =
-        st.spinAngleRad + (simulationClock.isPlaying() ? delta * 0.2 : 0);
+      spinMeshRef.current.rotation.y = st.spinAngleRad;
     }
   });
 
@@ -227,6 +234,7 @@ function PlanetMesh({
         initialState.renderPosition.z,
       ]}
     >
+      {bodyId === 'sun' ? <pointLight intensity={2.6} decay={0} color="#fff7ed" /> : null}
       <group rotation={[obliquityRad, 0, 0]}>
         <mesh
           ref={spinMeshRef}
@@ -320,21 +328,22 @@ function OrbitLines({
   selectedBodyId: string;
   showOrbits: boolean;
 }) {
-  const epoch = simulationClock.getEpochDate();
-  const epochDayKey = epoch.toISOString().slice(0, 10);
-  const orbits = useMemo(() => {
-    if (!showOrbits) return [];
-    const dayEpoch = new Date(`${epochDayKey}T00:00:00Z`);
-    const floatingOrigin =
-      scaleMode === 'physical_distance'
-        ? computeRenderSceneState([selectedBodyId], dayEpoch, 'overview')[0]!
-            .scientificHeliocentricEclipticAu
-        : { x: 0, y: 0, z: 0 };
+  const helioOrbitsGroupRef = useRef<THREE.Group>(null);
+  const moonOrbitGroupRef = useRef<THREE.Group>(null);
+  const [orbitSampleEpochMs, setOrbitSampleEpochMs] = useState(() => simulationClock.getEpochMs());
+  const orbitSampleEpochRef = useRef(orbitSampleEpochMs);
 
-    return ALL_CELESTIAL_BODIES.filter((b) => b.id !== 'sun').map((b) => {
-      const pts = computeRenderOrbitPath(b.id, dayEpoch, scaleMode, floatingOrigin, 128).map(
-        (p) => [p.x, p.y, p.z] as [number, number, number],
-      );
+  const helioOrbits = useMemo(() => {
+    if (!showOrbits) return [];
+    const sampleEpoch = new Date(orbitSampleEpochMs);
+    return ALL_CELESTIAL_BODIES.filter((b) => b.id !== 'sun' && b.id !== 'moon').map((b) => {
+      const pts = computeRenderOrbitPath(
+        b.id,
+        sampleEpoch,
+        scaleMode,
+        { x: 0, y: 0, z: 0 },
+        128,
+      ).map((p) => [p.x, p.y, p.z] as [number, number, number]);
       return {
         id: b.id,
         color: b.id === selectedBodyId ? '#38bdf8' : b.rendering.accentHex,
@@ -342,24 +351,116 @@ function OrbitLines({
         pts,
       };
     });
-  }, [scaleMode, selectedBodyId, showOrbits, epochDayKey]);
+  }, [scaleMode, selectedBodyId, showOrbits, orbitSampleEpochMs]);
+
+  const moonOrbitPts = useMemo(() => {
+    if (!showOrbits) return [];
+    return computeMoonRelativeOrbitPath(new Date(orbitSampleEpochMs), scaleMode, 128).map(
+      (p) => [p.x, p.y, p.z] as [number, number, number],
+    );
+  }, [scaleMode, showOrbits, orbitSampleEpochMs]);
+
+  const initialOffsets = useMemo(() => {
+    const epoch = new Date(orbitSampleEpochMs);
+    const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
+    const earthPos = computeRenderSceneState(['earth'], epoch, scaleMode, floatingOrigin)[0]!
+      .renderPosition;
+    const originThree =
+      scaleMode === 'physical_distance'
+        ? eclipticAuToThreeCoords(floatingOrigin)
+        : { x: 0, y: 0, z: 0 };
+    const helioOffset: [number, number, number] =
+      scaleMode === 'physical_distance'
+        ? [-originThree.x * 40, -originThree.y * 40, -originThree.z * 40]
+        : [0, 0, 0];
+    return {
+      earthPos: [earthPos.x, earthPos.y, earthPos.z] as [number, number, number],
+      helioOffset,
+    };
+  }, [orbitSampleEpochMs, selectedBodyId, scaleMode]);
+
+  useFrame(() => {
+    const epochMs = simulationClock.getEpochMs();
+    const epoch = new Date(epochMs);
+    const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
+    const [earthState, moonState] = computeRenderSceneState(
+      ['earth', 'moon'],
+      epoch,
+      scaleMode,
+      floatingOrigin,
+    );
+
+    if (helioOrbitsGroupRef.current) {
+      if (scaleMode === 'physical_distance') {
+        const originThree = eclipticAuToThreeCoords(floatingOrigin);
+        helioOrbitsGroupRef.current.position.set(
+          -originThree.x * 40,
+          -originThree.y * 40,
+          -originThree.z * 40,
+        );
+      } else {
+        helioOrbitsGroupRef.current.position.set(0, 0, 0);
+      }
+    }
+
+    if (moonOrbitGroupRef.current && earthState) {
+      moonOrbitGroupRef.current.position.set(
+        earthState.renderPosition.x,
+        earthState.renderPosition.y,
+        earthState.renderPosition.z,
+      );
+    }
+
+    if (typeof window !== 'undefined' && earthState && moonState && moonOrbitGroupRef.current) {
+      (window as unknown as { __TB_SCENE_SYNC__?: unknown }).__TB_SCENE_SYNC__ = {
+        epochMs,
+        scaleMode,
+        earthPos: earthState.renderPosition,
+        moonPos: moonState.renderPosition,
+        moonOrbitCenter: {
+          x: moonOrbitGroupRef.current.position.x,
+          y: moonOrbitGroupRef.current.position.y,
+          z: moonOrbitGroupRef.current.position.z,
+        },
+      };
+    }
+
+    // Refresh nodal orbital geometry only every ~14 simulated days to keep React updates off 60 FPS hot path
+    if (Math.abs(epochMs - orbitSampleEpochRef.current) > 14 * 86_400_000) {
+      orbitSampleEpochRef.current = epochMs;
+      setOrbitSampleEpochMs(epochMs);
+    }
+  });
 
   if (!showOrbits) return null;
 
   return (
     <>
-      {orbits.map((o) =>
-        o.pts.length > 1 ? (
+      <group ref={helioOrbitsGroupRef} position={initialOffsets.helioOffset}>
+        {helioOrbits.map((o) =>
+          o.pts.length > 1 ? (
+            <Line
+              key={o.id}
+              points={o.pts}
+              color={o.color}
+              lineWidth={o.id === selectedBodyId ? 1.5 : 0.8}
+              transparent
+              opacity={o.opacity}
+            />
+          ) : null,
+        )}
+      </group>
+      {moonOrbitPts.length > 1 ? (
+        <group ref={moonOrbitGroupRef} position={initialOffsets.earthPos}>
           <Line
-            key={o.id}
-            points={o.pts}
-            color={o.color}
-            lineWidth={o.id === selectedBodyId ? 1.5 : 0.8}
+            points={moonOrbitPts}
+            color={selectedBodyId === 'moon' ? '#38bdf8' : '#cbd5e1'}
+            lineWidth={selectedBodyId === 'moon' ? 1.5 : 0.8}
             transparent
-            opacity={o.opacity}
+            opacity={selectedBodyId === 'moon' ? 0.72 : 0.35}
           />
-        ) : null,
-      )}
+        </group>
+      ) : null}
     </>
   );
 }
@@ -409,11 +510,20 @@ function CameraController({
   const animGoalRef = useRef<{ target: THREE.Vector3; camPos: THREE.Vector3 } | null>(null);
 
   useEffect(() => {
+    return simulationClock.subscribe(() => {
+      if (!simulationClock.isPlaying()) invalidate();
+    });
+  }, [invalidate]);
+
+  useEffect(() => {
     const targetVec = bodyPositionMap.current[selectedBodyId]?.clone();
+    const epoch = simulationClock.getEpochDate();
+    const floatingOrigin = getFloatingOriginAu(selectedBodyId, epoch, scaleMode);
     const fallback = computeRenderSceneState(
       [selectedBodyId],
-      simulationClock.getEpochDate(),
+      epoch,
       scaleMode,
+      floatingOrigin,
     )[0]!;
     const target =
       targetVec ??
@@ -450,8 +560,6 @@ function CameraController({
   }, [selectedBodyId, focusTrigger, focusMode, scaleMode, camera, invalidate, bodyPositionMap]);
 
   useFrame((_, delta) => {
-    simulationClock.advanceFrame(delta);
-
     if (animGoalRef.current && controlsRef.current) {
       const alpha = Math.min(1, delta * 5.5);
       controlsRef.current.target.lerp(animGoalRef.current.target, alpha);
@@ -511,7 +619,6 @@ export default function ObservatoryScene({
   }, []);
 
   const scaleMeta = getScaleModeMetadata(scaleMode);
-  const sunEcliptic = useMemo(() => eclipticAuToThreeCoords({ x: 0, y: 0, z: 0 }), []);
 
   return (
     <div
@@ -553,17 +660,13 @@ export default function ObservatoryScene({
           >
             <color attach="background" args={['#040710']} />
             <ambientLight intensity={0.28} />
-            <pointLight
-              position={[sunEcliptic.x, sunEcliptic.y, sunEcliptic.z]}
-              intensity={2.6}
-              decay={0}
-              color="#fff7ed"
-            />
+            <SimulationClockDriver />
 
             {PRIMARY_SOLAR_SYSTEM_IDS.map((id) => (
               <PlanetMesh
                 key={id}
                 bodyId={id}
+                selectedBodyId={selectedBodyId}
                 isSelected={selectedBodyId === id}
                 focusMode={focusMode}
                 scaleMode={scaleMode}

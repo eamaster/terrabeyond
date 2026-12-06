@@ -108,4 +108,97 @@ test.describe('3D Solar System Observatory & 2D Fallback', () => {
     await page.getByTestId('observe-mode-globe').click();
     await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
   });
+
+  test('keeps Moon orbital circle synchronized with Earth during live 3D playback and 2D fallback', async ({
+    page,
+  }, testInfo) => {
+    await page.goto('/');
+    await expect(page.getByTestId('observatory-3d-container')).toBeVisible();
+    await page.waitForFunction(
+      () => performance.getEntriesByName('terrabeyond:3d-ready').length > 0,
+    );
+
+    // Select Earth and verify illumination is Not Applicable (Observer), not Self-luminous
+    await page.getByTestId('select-body-earth').click();
+    await expect(page.getByTestId('inspector-body-name')).toHaveText('Earth');
+    await expect(page.getByTestId('inspector-illumination')).toContainText(
+      'Not Applicable (Observer)',
+    );
+
+    // Record initial scene positions before Play
+    await page.waitForFunction(() =>
+      Boolean((window as unknown as { __TB_SCENE_SYNC__?: unknown }).__TB_SCENE_SYNC__),
+    );
+    const before = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __TB_SCENE_SYNC__: {
+              epochMs: number;
+              earthPos: { x: number; y: number; z: number };
+              moonPos: { x: number; y: number; z: number };
+              moonOrbitCenter: { x: number; y: number; z: number };
+            };
+          }
+        ).__TB_SCENE_SYNC__,
+    );
+
+    // Accelerate speed and play so Earth advances noticeably along its solar orbit
+    await page.locator('#sim-speed-select').selectOption('180');
+    await page.getByTestId('timeline-play-pause').click();
+    await page.waitForTimeout(750);
+
+    // Capture live playback frame while STILL PLAYING (before pause!)
+    await page.screenshot({ path: testInfo.outputPath('moon-orbit-live-playback.png') });
+
+    const duringPlay = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __TB_SCENE_SYNC__: {
+              epochMs: number;
+              earthPos: { x: number; y: number; z: number };
+              moonPos: { x: number; y: number; z: number };
+              moonOrbitCenter: { x: number; y: number; z: number };
+            };
+          }
+        ).__TB_SCENE_SYNC__,
+    );
+
+    const earthMovedDist = Math.hypot(
+      duringPlay.earthPos.x - before.earthPos.x,
+      duringPlay.earthPos.y - before.earthPos.y,
+      duringPlay.earthPos.z - before.earthPos.z,
+    );
+    expect(earthMovedDist).toBeGreaterThan(0.4);
+
+    // Critical invariant: Moon orbit ring center MUST track moving Earth within < 1e-5 during playback
+    const centerError = Math.hypot(
+      duringPlay.moonOrbitCenter.x - duringPlay.earthPos.x,
+      duringPlay.moonOrbitCenter.y - duringPlay.earthPos.y,
+      duringPlay.moonOrbitCenter.z - duringPlay.earthPos.z,
+    );
+    expect(centerError).toBeLessThan(1e-5);
+
+    // Moon itself remains on its clearance circle radius from Earth during playback
+    const moonDistFromCenter = Math.hypot(
+      duringPlay.moonPos.x - duringPlay.moonOrbitCenter.x,
+      duringPlay.moonPos.y - duringPlay.moonOrbitCenter.y,
+      duringPlay.moonPos.z - duringPlay.moonOrbitCenter.z,
+    );
+    expect(moonDistFromCenter).toBeCloseTo(1.06, 4);
+
+    // Verify 2D fallback Moon orbit circle also renders and tracks Earth while playing
+    await page.getByTestId('switch-2d-button').click();
+    await expect(page.getByTestId('observatory-2d-fallback')).toBeVisible();
+    const moonCircle = page.getByTestId('orbit-2d-moon');
+    await expect(moonCircle).toBeVisible();
+    const cx1 = Number(await moonCircle.getAttribute('cx'));
+    await page.waitForTimeout(350);
+    const cx2 = Number(await moonCircle.getAttribute('cx'));
+    expect(Math.abs(cx2 - cx1)).toBeGreaterThan(0.05);
+
+    // Pause before finishing
+    await page.getByTestId('timeline-play-pause').click();
+  });
 });

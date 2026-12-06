@@ -191,6 +191,36 @@ export function computeRenderSceneState(
 }
 
 /**
+ * Computes Moon's orbital path relative to Earth in Three.js scene offsets (centered at [0,0,0] Earth),
+ * so 3D rendering can translate the orbital ring imperatively with Earth at 60 FPS.
+ */
+export function computeMoonRelativeOrbitPath(
+  epoch: Date,
+  scaleMode: ScaleMode,
+  segments = 128,
+): Vector3[] {
+  const pts = sampleOrbitalPathEclipticAu('moon', epoch, segments);
+  if (scaleMode === 'physical_distance') {
+    const scale = 40;
+    return pts.map((geo) => {
+      const t = eclipticAuToThreeCoords(geo);
+      return { x: t.x * scale, y: t.y * scale, z: t.z * scale };
+    });
+  }
+  const clearance =
+    computeVisualRadius('earth', scaleMode) + computeVisualRadius('moon', scaleMode) + 0.55;
+  return pts.map((geo) => {
+    const t = eclipticAuToThreeCoords(geo);
+    const len = Math.hypot(t.x, t.y, t.z) || 1;
+    return {
+      x: (t.x / len) * clearance,
+      y: (t.y / len) * clearance,
+      z: (t.z / len) * clearance,
+    };
+  });
+}
+
+/**
  * Computes real orbital path vertices in scene coordinates from ephemeris samples.
  */
 export function computeRenderOrbitPath(
@@ -208,31 +238,11 @@ export function computeRenderOrbitPath(
       scaleMode,
       floatingOriginAu,
     );
-    const pts = sampleOrbitalPathEclipticAu('moon', epoch, segments);
-    if (scaleMode === 'physical_distance') {
-      return pts.map((geo) =>
-        projectEclipticAuToScene(
-          {
-            x: earthEph.heliocentricEclipticAu.x + geo.x,
-            y: earthEph.heliocentricEclipticAu.y + geo.y,
-            z: earthEph.heliocentricEclipticAu.z + geo.z,
-          },
-          scaleMode,
-          floatingOriginAu,
-        ),
-      );
-    }
-    const clearance =
-      computeVisualRadius('earth', scaleMode) + computeVisualRadius('moon', scaleMode) + 0.55;
-    return pts.map((geo) => {
-      const t = eclipticAuToThreeCoords(geo);
-      const len = Math.hypot(t.x, t.y, t.z) || 1;
-      return {
-        x: earthScene.x + (t.x / len) * clearance,
-        y: earthScene.y + (t.y / len) * clearance,
-        z: earthScene.z + (t.z / len) * clearance,
-      };
-    });
+    return computeMoonRelativeOrbitPath(epoch, scaleMode, segments).map((rel) => ({
+      x: earthScene.x + rel.x,
+      y: earthScene.y + rel.y,
+      z: earthScene.z + rel.z,
+    }));
   }
 
   return sampleOrbitalPathEclipticAu(bodyId, epoch, segments).map((pt) =>

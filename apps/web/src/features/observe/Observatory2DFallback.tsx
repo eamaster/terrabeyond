@@ -96,6 +96,9 @@ export function Observatory2DFallback({
       .join(' ');
   }, [trajectoryAu, scaleMode]);
 
+  const earthBodyPos = bodiesData.find((b) => b.body.id === 'earth') ?? null;
+  const moonBodyDef = ALL_CELESTIAL_BODIES.find((b) => b.id === 'moon')!;
+
   const viewHalf = 410 / zoom;
 
   return (
@@ -164,6 +167,19 @@ export function Observatory2DFallback({
             strokeWidth={(o.id === selectedBodyId ? 1.8 : 0.9) / zoom}
           />
         ))}
+
+        {showOrbits && earthBodyPos ? (
+          <circle
+            data-testid="orbit-2d-moon"
+            cx={earthBodyPos.x}
+            cy={earthBodyPos.y}
+            r={14}
+            fill="none"
+            stroke={selectedBodyId === 'moon' ? '#38bdf8' : moonBodyDef.rendering.accentHex}
+            strokeOpacity={selectedBodyId === 'moon' ? 0.85 : 0.4}
+            strokeWidth={(selectedBodyId === 'moon' ? 1.6 : 0.85) / zoom}
+          />
+        ) : null}
 
         {trajPoints ? (
           <polyline points={trajPoints} fill="none" stroke="#22d3ee" strokeWidth={2.2 / zoom} />

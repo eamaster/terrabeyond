@@ -196,11 +196,16 @@ export function InspectorPanel({
           </div>
           <div>
             <dt className="text-slate-500 dark:text-slate-400">Illumination / Mag</dt>
-            <dd className="font-mono font-semibold tabular-nums">
-              {ephemeris.illuminatedFraction !== null
-                ? `${(ephemeris.illuminatedFraction * 100).toFixed(0)}%`
-                : 'Self-luminous'}
-              {ephemeris.visualMagnitude !== null
+            <dd
+              className="font-mono font-semibold tabular-nums"
+              data-testid="inspector-illumination"
+            >
+              {body.id === 'earth'
+                ? 'Not Applicable (Observer)'
+                : ephemeris.illuminatedFraction !== null
+                  ? `${(ephemeris.illuminatedFraction * 100).toFixed(0)}%`
+                  : 'Self-luminous'}
+              {body.id !== 'earth' && ephemeris.visualMagnitude !== null
                 ? ` (${ephemeris.visualMagnitude.toFixed(1)}m)`
                 : ''}
             </dd>

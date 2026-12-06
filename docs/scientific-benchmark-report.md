@@ -1,6 +1,6 @@
 # TerraBeyond Scientific Benchmark Report
 
-- **Generated At (UTC):** `2026-12-06T05:57:18.407Z`
+- **Generated At (UTC):** `2026-12-06T06:33:33.109Z`
 - **Overall Benchmark Status:** PASS (0 failures)
 
 ## 1. Astronomical Ephemeris vs NASA/JPL Horizons DE441
@@ -11,48 +11,48 @@
 - **Measured Max Angular Error:** 0.2945 arcmin (RMS: 0.1260 arcmin)
 - **Measured Max Relative Distance Error:** 6.003e-5
 
-| Body    | Epoch (UTC)          | Angle Error (arcmin) | Rel Distance Error | Status |
-| :------ | :------------------- | -------------------: | -----------------: | :----- |
-| mercury | 2000-01-01T12:00:00Z |               0.1125 |            1.66e-5 | PASS   |
-| mercury | 2020-07-30T00:00:00Z |               0.1213 |            6.00e-5 | PASS   |
-| mercury | 2025-01-01T00:00:00Z |               0.2253 |            7.51e-6 | PASS   |
-| mercury | 2033-05-01T00:00:00Z |               0.1963 |            9.92e-6 | PASS   |
-| venus   | 2000-01-01T12:00:00Z |               0.0799 |            5.78e-7 | PASS   |
-| venus   | 2020-07-30T00:00:00Z |               0.0423 |            3.79e-6 | PASS   |
-| venus   | 2025-01-01T00:00:00Z |               0.1239 |            1.48e-7 | PASS   |
-| venus   | 2033-05-01T00:00:00Z |               0.0484 |            9.63e-6 | PASS   |
-| earth   | 2000-01-01T12:00:00Z |               0.0387 |            1.40e-5 | PASS   |
-| earth   | 2020-07-30T00:00:00Z |               0.0356 |            5.95e-6 | PASS   |
-| earth   | 2025-01-01T00:00:00Z |               0.0659 |            8.72e-7 | PASS   |
-| earth   | 2033-05-01T00:00:00Z |               0.0565 |            4.82e-6 | PASS   |
-| moon    | 2000-01-01T12:00:00Z |               0.0380 |            1.44e-5 | PASS   |
-| moon    | 2020-07-30T00:00:00Z |               0.0365 |            5.58e-6 | PASS   |
-| moon    | 2025-01-01T00:00:00Z |               0.0644 |            1.06e-6 | PASS   |
-| moon    | 2033-05-01T00:00:00Z |               0.0550 |            5.09e-6 | PASS   |
-| mars    | 2000-01-01T12:00:00Z |               0.0728 |            4.23e-6 | PASS   |
-| mars    | 2020-07-30T00:00:00Z |               0.0370 |            8.18e-6 | PASS   |
-| mars    | 2025-01-01T00:00:00Z |               0.0112 |            5.25e-6 | PASS   |
-| mars    | 2033-05-01T00:00:00Z |               0.0485 |            4.15e-6 | PASS   |
-| jupiter | 2000-01-01T12:00:00Z |               0.1089 |            2.17e-5 | PASS   |
-| jupiter | 2020-07-30T00:00:00Z |               0.0424 |            2.08e-5 | PASS   |
-| jupiter | 2025-01-01T00:00:00Z |               0.0543 |            5.02e-6 | PASS   |
-| jupiter | 2033-05-01T00:00:00Z |               0.0709 |            1.41e-5 | PASS   |
-| saturn  | 2000-01-01T12:00:00Z |               0.0328 |            2.31e-5 | PASS   |
-| saturn  | 2020-07-30T00:00:00Z |               0.1478 |            4.25e-5 | PASS   |
-| saturn  | 2025-01-01T00:00:00Z |               0.1289 |            3.86e-5 | PASS   |
-| saturn  | 2033-05-01T00:00:00Z |               0.2327 |            1.73e-5 | PASS   |
-| uranus  | 2000-01-01T12:00:00Z |               0.2076 |            3.87e-7 | PASS   |
-| uranus  | 2020-07-30T00:00:00Z |               0.0636 |            2.43e-5 | PASS   |
-| uranus  | 2025-01-01T00:00:00Z |               0.0638 |            1.39e-5 | PASS   |
-| uranus  | 2033-05-01T00:00:00Z |               0.2807 |            1.80e-5 | PASS   |
-| neptune | 2000-01-01T12:00:00Z |               0.2026 |            3.80e-6 | PASS   |
-| neptune | 2020-07-30T00:00:00Z |               0.2945 |            2.26e-5 | PASS   |
-| neptune | 2025-01-01T00:00:00Z |               0.2498 |            2.12e-5 | PASS   |
-| neptune | 2033-05-01T00:00:00Z |               0.1594 |            1.53e-5 | PASS   |
-| pluto   | 2000-01-01T12:00:00Z |               0.0022 |            2.43e-6 | PASS   |
-| pluto   | 2020-07-30T00:00:00Z |               0.0137 |            1.96e-5 | PASS   |
-| pluto   | 2025-01-01T00:00:00Z |               0.0217 |            2.37e-5 | PASS   |
-| pluto   | 2033-05-01T00:00:00Z |               0.0414 |            2.97e-5 | PASS   |
+| Body | Epoch (UTC) | Angle Error (arcmin) | Rel Distance Error | Status |
+| :--- | :--- | ---: | ---: | :--- |
+| mercury | 2000-01-01T12:00:00Z | 0.1125 | 1.66e-5 | PASS |
+| mercury | 2020-07-30T00:00:00Z | 0.1213 | 6.00e-5 | PASS |
+| mercury | 2025-01-01T00:00:00Z | 0.2253 | 7.51e-6 | PASS |
+| mercury | 2033-05-01T00:00:00Z | 0.1963 | 9.92e-6 | PASS |
+| venus | 2000-01-01T12:00:00Z | 0.0799 | 5.78e-7 | PASS |
+| venus | 2020-07-30T00:00:00Z | 0.0423 | 3.79e-6 | PASS |
+| venus | 2025-01-01T00:00:00Z | 0.1239 | 1.48e-7 | PASS |
+| venus | 2033-05-01T00:00:00Z | 0.0484 | 9.63e-6 | PASS |
+| earth | 2000-01-01T12:00:00Z | 0.0387 | 1.40e-5 | PASS |
+| earth | 2020-07-30T00:00:00Z | 0.0356 | 5.95e-6 | PASS |
+| earth | 2025-01-01T00:00:00Z | 0.0659 | 8.72e-7 | PASS |
+| earth | 2033-05-01T00:00:00Z | 0.0565 | 4.82e-6 | PASS |
+| moon | 2000-01-01T12:00:00Z | 0.0380 | 1.44e-5 | PASS |
+| moon | 2020-07-30T00:00:00Z | 0.0365 | 5.58e-6 | PASS |
+| moon | 2025-01-01T00:00:00Z | 0.0644 | 1.06e-6 | PASS |
+| moon | 2033-05-01T00:00:00Z | 0.0550 | 5.09e-6 | PASS |
+| mars | 2000-01-01T12:00:00Z | 0.0728 | 4.23e-6 | PASS |
+| mars | 2020-07-30T00:00:00Z | 0.0370 | 8.18e-6 | PASS |
+| mars | 2025-01-01T00:00:00Z | 0.0112 | 5.25e-6 | PASS |
+| mars | 2033-05-01T00:00:00Z | 0.0485 | 4.15e-6 | PASS |
+| jupiter | 2000-01-01T12:00:00Z | 0.1089 | 2.17e-5 | PASS |
+| jupiter | 2020-07-30T00:00:00Z | 0.0424 | 2.08e-5 | PASS |
+| jupiter | 2025-01-01T00:00:00Z | 0.0543 | 5.02e-6 | PASS |
+| jupiter | 2033-05-01T00:00:00Z | 0.0709 | 1.41e-5 | PASS |
+| saturn | 2000-01-01T12:00:00Z | 0.0328 | 2.31e-5 | PASS |
+| saturn | 2020-07-30T00:00:00Z | 0.1478 | 4.25e-5 | PASS |
+| saturn | 2025-01-01T00:00:00Z | 0.1289 | 3.86e-5 | PASS |
+| saturn | 2033-05-01T00:00:00Z | 0.2327 | 1.73e-5 | PASS |
+| uranus | 2000-01-01T12:00:00Z | 0.2076 | 3.87e-7 | PASS |
+| uranus | 2020-07-30T00:00:00Z | 0.0636 | 2.43e-5 | PASS |
+| uranus | 2025-01-01T00:00:00Z | 0.0638 | 1.39e-5 | PASS |
+| uranus | 2033-05-01T00:00:00Z | 0.2807 | 1.80e-5 | PASS |
+| neptune | 2000-01-01T12:00:00Z | 0.2026 | 3.80e-6 | PASS |
+| neptune | 2020-07-30T00:00:00Z | 0.2945 | 2.26e-5 | PASS |
+| neptune | 2025-01-01T00:00:00Z | 0.2498 | 2.12e-5 | PASS |
+| neptune | 2033-05-01T00:00:00Z | 0.1594 | 1.53e-5 | PASS |
+| pluto | 2000-01-01T12:00:00Z | 0.0022 | 2.43e-6 | PASS |
+| pluto | 2020-07-30T00:00:00Z | 0.0137 | 1.96e-5 | PASS |
+| pluto | 2025-01-01T00:00:00Z | 0.0217 | 2.37e-5 | PASS |
+| pluto | 2033-05-01T00:00:00Z | 0.0414 | 2.97e-5 | PASS |
 
 ## 2. 3D Scientific Consistency Checks
 
@@ -64,13 +64,13 @@
 
 ## 3. Preliminary Mission Astrodynamics Benchmarks
 
-| Case                    | Measured TOF (days) |     Measured Total Δv (km/s) | Status |
-| :---------------------- | ------------------: | ---------------------------: | :----- |
-| hohmann-earth-mars      |              258.87 |                        5.594 | PASS   |
-| hohmann-earth-venus     |              146.08 |                        5.202 | PASS   |
-| hohmann-earth-jupiter   |              997.87 |                       14.437 | PASS   |
-| hohmann-earth-moon      |                4.98 |                        4.663 | PASS   |
-| lambert-earth-mars-210d |               210.0 | 8.147 (residual 2.95e-10 AU) | PASS   |
+| Case | Measured TOF (days) | Measured Total Δv (km/s) | Status |
+| :--- | ---: | ---: | :--- |
+| hohmann-earth-mars | 258.87 | 5.594 | PASS |
+| hohmann-earth-venus | 146.08 | 5.202 | PASS |
+| hohmann-earth-jupiter | 997.87 | 14.437 | PASS |
+| hohmann-earth-moon | 4.98 | 4.663 | PASS |
+| lambert-earth-mars-210d | 210.0 | 8.147 (residual 2.95e-10 AU) | PASS |
 
 - Tsiolkovsky mass conservation: **PASS**
 - Gas/ice giant landing guard & invalid negative Δv guard: **PASS**
